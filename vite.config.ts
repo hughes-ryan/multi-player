@@ -5,8 +5,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        lobby: resolve(__dirname, 'lobby.html'),
-        game: resolve(__dirname, 'game.html'),
+        lobby: resolve(__dirname, 'public/lobby.html'),
+        game: resolve(__dirname, 'public/game.html'),
       },
     },
   },
