@@ -1,0 +1,48 @@
+:root {
+  --board-width: 1280px;
+  --board-height: 720px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+}
+
+#container {
+  background-color: #111;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+#board {
+  background-color: black;
+  position: relative;
+  width: var(--board-width);
+  height: var(--board-height);
+  overflow: hidden;
+}
+
+#player {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  top: 0px;
+  left: 0px;
+  border-radius: 5px;
+  background-color: orange;
+}
