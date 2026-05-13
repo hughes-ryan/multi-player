@@ -1,9 +1,9 @@
 import handlePlayerMovement from './handlePlayerMovement';
 
-// Reuse board dimension defined in css
+// Reuse board dimension defined in CSS
 const styles = getComputedStyle(document.documentElement);
-const BOARD_WIDTH = parseInt(styles.getPropertyValue('--board-width'));
-const BOARD_HEIGHT = parseInt(styles.getPropertyValue('--board-height'));
+const BOARD_WIDTH = Number.parseInt(styles.getPropertyValue('--board-width'));
+const BOARD_HEIGHT = Number.parseInt(styles.getPropertyValue('--board-height'));
 
 const board = document.getElementById('board')!;
 function resizeBoard() {
@@ -23,7 +23,7 @@ const coordinates = {
   y: 50,
 };
 
-// Keyboard Event Listeners and associated types from handlePlayerMovements
+// Player Movement
 type MovementKeys = 'w' | 'a' | 's' | 'd';
 const keys: Record<MovementKeys, boolean> = {
   w: false,
@@ -42,20 +42,20 @@ globalThis.addEventListener('keyup', (e: KeyboardEvent) => {
   if (key in keys) keys[key] = false;
 });
 
+function update(deltaTime: number) {
+  handlePlayerMovement(keys, coordinates, deltaTime);
+}
+
 // Game Loop
 let lastTime = performance.now();
-
-function update(dt: number) {
-  handlePlayerMovement(keys, coordinates, dt);
-}
 
 function render() {
   player.style.transform = `translate(${coordinates.x}px, ${coordinates.y}px)`;
 }
 
 function gameLoop(timestamp: number) {
-  const dt = (timestamp - lastTime) / 1000;
-  update(dt);
+  const deltaTime = (timestamp - lastTime) / 1000;
+  update(deltaTime);
   render();
   lastTime = timestamp;
   requestAnimationFrame(gameLoop);
