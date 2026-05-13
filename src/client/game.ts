@@ -43,13 +43,21 @@ globalThis.addEventListener('keyup', (e: KeyboardEvent) => {
 });
 
 // Game Loop
+let lastTime = performance.now();
+
+function update(dt: number) {
+  handlePlayerMovement(keys, coordinates, dt);
+}
+
 function render() {
   player.style.transform = `translate(${coordinates.x}px, ${coordinates.y}px)`;
 }
 
-function gameLoop() {
-  handlePlayerMovement(keys, coordinates);
+function gameLoop(timestamp: number) {
+  const dt = (timestamp - lastTime) / 1000;
+  update(dt);
   render();
+  lastTime = timestamp;
   requestAnimationFrame(gameLoop);
 }
-gameLoop();
+requestAnimationFrame(gameLoop);
