@@ -1,6 +1,7 @@
 import '../styling/game.css';
 import type { MovementKeys, ActiveKeys, Coordinates } from '../shared/types';
 import handlePlayerMovement from './handlePlayerMovement';
+import checkAABBCollision from './checkAABBCollision';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
@@ -51,6 +52,18 @@ function update(deltaTime: number): void {
   handlePlayerMovement(keys, coordinates, deltaTime);
 }
 
+// Collisions
+function checkCollision(): void {
+  const playerRect = player.getBoundingClientRect();
+  const walls = document.getElementsByClassName('wall');
+  for (const wall of walls) {
+    const wallRect = wall.getBoundingClientRect();
+    if (checkAABBCollision(playerRect, wallRect)) {
+      console.log('Colliding!');
+    }
+  }
+}
+
 // Game Loop
 let lastTime: number = performance.now();
 
@@ -62,6 +75,7 @@ function gameLoop(timestamp: number): void {
   const deltaTime: number = (timestamp - lastTime) / 1000;
   update(deltaTime);
   render();
+  checkCollision();
   lastTime = timestamp;
   requestAnimationFrame(gameLoop);
 }
