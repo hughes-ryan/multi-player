@@ -11,3 +11,10 @@ export type Coordinates = {
   x: number;
   y: number;
 };
+
+export type HitBox = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};

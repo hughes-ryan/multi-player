@@ -1,7 +1,7 @@
 import '../styling/game.css';
 import type { MovementKeys, ActiveKeys, Coordinates } from '../shared/types';
-import handlePlayerMovement from './handlePlayerMovement';
-import checkAABBCollision from './checkAABBCollision';
+import { getMovement } from './playerMovement';
+import { handleObjectWallCollision } from './handleCollisions';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
@@ -49,19 +49,15 @@ globalThis.addEventListener('keyup', (e: KeyboardEvent): void => {
 });
 
 function update(deltaTime: number): void {
-  handlePlayerMovement(keys, coordinates, deltaTime);
-}
-
-// Collisions
-function checkCollision(): void {
-  const playerRect = player.getBoundingClientRect();
-  const walls = document.getElementsByClassName('wall');
-  for (const wall of walls) {
-    const wallRect = wall.getBoundingClientRect();
-    if (checkAABBCollision(playerRect, wallRect)) {
-      console.log('Colliding!');
-    }
-  }
+  const { dx, dy } = getMovement(keys, deltaTime);
+  const wallElements: NodeListOf<HTMLElement> =
+    document.querySelectorAll<HTMLElement>('.wall');
+  // Update X
+  coordinates.x += dx;
+  handleObjectWallCollision(player, coordinates, 'x', dx, wallElements);
+  // Update Y
+  coordinates.y += dy;
+  handleObjectWallCollision(player, coordinates, 'y', dy, wallElements);
 }
 
 // Game Loop
@@ -75,7 +71,6 @@ function gameLoop(timestamp: number): void {
   const deltaTime: number = (timestamp - lastTime) / 1000;
   update(deltaTime);
   render();
-  checkCollision();
   lastTime = timestamp;
   requestAnimationFrame(gameLoop);
 }
