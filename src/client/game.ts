@@ -10,6 +10,7 @@ import {
   handleCoinCollision,
   handleSolidEntityCollision,
 } from './handleCollisions';
+import './socketClient';
 import { renderPlayer } from './renderWorld';
 import { renderScore } from './renderUI';
 
