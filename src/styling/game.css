@@ -37,14 +37,14 @@ body {
   overflow: hidden;
 }
 
-#player {
+.player {
   position: absolute;
   width: 32px;
   height: 32px;
   top: 0;
   left: 0;
   border-radius: 5px;
-  background-color: orange;
+  background-color: turquoise;
 }
 
 .wall {
@@ -55,4 +55,14 @@ body {
   left: 50%;
   border-radius: 5px;
   background-color: lightgrey;
+}
+
+.coin {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  top: 25%;
+  left: 25%;
+  border-radius: 50%;
+  background-color: gold;
 }

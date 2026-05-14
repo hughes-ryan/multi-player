@@ -17,9 +17,10 @@ export function handleSolidEntityCollision(
   delta: number,
   entities: NodeListOf<HTMLElement>,
 ): void {
+  const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
+
   for (const entity of entities) {
     const entityHitBox: HitBox = getEntityHitBox(entity);
-    const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
 
     if (!checkAABBCollision(playerHitBox, entityHitBox)) continue;
 
@@ -34,5 +35,20 @@ export function handleSolidEntityCollision(
           ? entityHitBox.top - player.offsetHeight
           : entityHitBox.bottom;
     }
+  }
+}
+
+export function handleCoinCollision(
+  player: HTMLElement,
+  coordinates: Coordinates,
+  coins: NodeListOf<HTMLElement>,
+): void {
+  const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
+  for (const coin of coins) {
+    const coinHitBox: HitBox = getEntityHitBox(coin);
+
+    if (!checkAABBCollision(playerHitBox, coinHitBox)) continue;
+
+    coin.remove();
   }
 }

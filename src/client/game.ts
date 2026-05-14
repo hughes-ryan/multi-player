@@ -1,7 +1,10 @@
 import '../styling/game.css';
 import type { MovementKeys, ActiveKeys, Coordinates } from '../shared/types';
 import { getDeltaMovement } from './playerMovement';
-import { handleSolidEntityCollision } from './handleCollisions';
+import {
+  handleCoinCollision,
+  handleSolidEntityCollision,
+} from './handleCollisions';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
@@ -24,14 +27,14 @@ globalThis.addEventListener('resize', resizeBoard);
 resizeBoard();
 
 // Set player initial position
-const player: HTMLElement = document.getElementById('player')!;
+const player: HTMLElement = document.querySelector('.player')!;
 const coordinates: Coordinates = {
   x: 50,
   y: 50,
 };
 
 // Player Movement
-const keys: ActiveKeys = {
+const keyState: ActiveKeys = {
   w: false,
   a: false,
   s: false,
@@ -40,32 +43,36 @@ const keys: ActiveKeys = {
 
 globalThis.addEventListener('keydown', (e: KeyboardEvent): void => {
   const key = e.key.toLowerCase() as MovementKeys;
-  if (key in keys) keys[key] = true;
+  if (key in keyState) keyState[key] = true;
 });
 
 globalThis.addEventListener('keyup', (e: KeyboardEvent): void => {
   const key = e.key.toLowerCase() as MovementKeys;
-  if (key in keys) keys[key] = false;
+  if (key in keyState) keyState[key] = false;
 });
 
 function update(deltaTime: number): void {
-  const { dx, dy } = getDeltaMovement(keys, deltaTime);
+  const { dx, dy } = getDeltaMovement(keyState, deltaTime);
   const wallElements: NodeListOf<HTMLElement> =
     document.querySelectorAll<HTMLElement>('.wall');
+  const coinElements: NodeListOf<HTMLElement> =
+    document.querySelectorAll<HTMLElement>('.coin');
   // Update X
   coordinates.x += dx;
   handleSolidEntityCollision(player, coordinates, 'x', dx, wallElements);
   // Update Y
   coordinates.y += dy;
   handleSolidEntityCollision(player, coordinates, 'y', dy, wallElements);
-}
 
-// Game Loop
-let lastTime: number = performance.now();
+  handleCoinCollision(player, coordinates, coinElements);
+}
 
 function render(): void {
   player.style.transform = `translate(${coordinates.x}px, ${coordinates.y}px)`;
 }
+
+// Game Loop
+let lastTime: number = performance.now();
 
 function gameLoop(timestamp: number): void {
   const deltaTime: number = (timestamp - lastTime) / 1000;
