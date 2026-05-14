@@ -66,3 +66,11 @@ body {
   border-radius: 50%;
   background-color: gold;
 }
+
+.score {
+  position: absolute;
+  top: 50px;
+  right: 50px;
+  color: white;
+  font-size: 3rem;
+}
