@@ -1,4 +1,4 @@
-import type { ActiveKeys } from '../shared/types';
+import type { KeyState } from '../shared/types';
 import { playerSpeed } from '../shared/gameConfig';
 
 type DeltaDistance = {
@@ -9,7 +9,7 @@ type DeltaDistance = {
 const diagonalSpeed: number = playerSpeed / Math.sqrt(2);
 
 export function getDeltaMovement(
-  keys: ActiveKeys,
+  keys: KeyState,
   deltaTime: number,
 ): DeltaDistance {
   const verticalMovement = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);

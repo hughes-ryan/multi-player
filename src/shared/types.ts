@@ -1,6 +1,6 @@
 export type MovementKeys = 'w' | 'a' | 's' | 'd';
 
-export type ActiveKeys = {
+export type KeyState = {
   w: boolean;
   a: boolean;
   s: boolean;
@@ -17,4 +17,14 @@ export type HitBox = {
   right: number;
   top: number;
   bottom: number;
+};
+
+export type PlayerState = {
+  coordinates: Coordinates;
+  score: number;
+};
+
+export type Player = {
+  element: HTMLElement;
+  state: PlayerState;
 };
