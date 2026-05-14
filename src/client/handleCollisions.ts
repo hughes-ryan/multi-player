@@ -1,4 +1,4 @@
-import type { Coordinates, EntityType, HitBox } from '../shared/types';
+import type { Coordinates, HitBox } from '../shared/types';
 import { getEntityHitBox, getPlayerHitBox } from './getHitBox';
 
 function checkAABBCollision(player: HitBox, object: HitBox): boolean {
@@ -10,28 +10,20 @@ function checkAABBCollision(player: HitBox, object: HitBox): boolean {
   );
 }
 
-export function handleEntityCollision(
+export function handleSolidEntityCollision(
   player: HTMLElement,
   coordinates: Coordinates,
   axis: 'x' | 'y',
   delta: number,
   entities: NodeListOf<HTMLElement>,
-  entityType: EntityType,
 ): void {
+  const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
+
   for (const entity of entities) {
     const entityHitBox: HitBox = getEntityHitBox(entity);
-    const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
 
     if (!checkAABBCollision(playerHitBox, entityHitBox)) continue;
 
-    // for coins
-    if (entityType === 'coin') {
-      console.log('coin earned!');
-      entity.remove();
-      continue;
-    }
-
-    // for solid entities
     if (axis === 'x') {
       coordinates.x =
         delta > 0 ? entityHitBox.left - player.offsetWidth : entityHitBox.right;
@@ -43,5 +35,20 @@ export function handleEntityCollision(
           ? entityHitBox.top - player.offsetHeight
           : entityHitBox.bottom;
     }
+  }
+}
+
+export function handleCoinCollision(
+  player: HTMLElement,
+  coordinates: Coordinates,
+  coins: NodeListOf<HTMLElement>,
+): void {
+  const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
+  for (const coin of coins) {
+    const coinHitBox: HitBox = getEntityHitBox(coin);
+
+    if (!checkAABBCollision(playerHitBox, coinHitBox)) continue;
+
+    coin.remove();
   }
 }
