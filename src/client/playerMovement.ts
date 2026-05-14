@@ -1,11 +1,11 @@
 import type { ActiveKeys } from '../shared/types';
+import { playerSpeed } from '../shared/gameConfig';
 
 type DeltaDistance = {
   dx: number;
   dy: number;
 };
 
-const playerSpeed: number = 200;
 const diagonalSpeed: number = playerSpeed / Math.sqrt(2);
 
 export function getDeltaMovement(

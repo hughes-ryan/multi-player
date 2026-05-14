@@ -5,6 +5,7 @@ import {
   handleCoinCollision,
   handleSolidEntityCollision,
 } from './handleCollisions';
+import './socketClient';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
