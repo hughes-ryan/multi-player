@@ -10,7 +10,8 @@ import {
   handleCoinCollision,
   handleSolidEntityCollision,
 } from './handleCollisions';
-import { renderPlayer, renderScore } from './render';
+import { renderPlayer } from './renderWorld';
+import { renderScore } from './renderUI';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
