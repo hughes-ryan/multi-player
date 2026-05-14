@@ -1,6 +1,6 @@
 export type MovementKeys = 'w' | 'a' | 's' | 'd';
 
-export type ActiveKeys = {
+export type KeyState = {
   w: boolean;
   a: boolean;
   s: boolean;

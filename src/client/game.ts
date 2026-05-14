@@ -1,5 +1,5 @@
 import '../styling/game.css';
-import type { MovementKeys, ActiveKeys, Coordinates } from '../shared/types';
+import type { MovementKeys, KeyState, Coordinates } from '../shared/types';
 import { getDeltaMovement } from './playerMovement';
 import {
   handleCoinCollision,
@@ -34,7 +34,7 @@ const coordinates: Coordinates = {
 };
 
 // Player Movement
-const keyState: ActiveKeys = {
+const keyState: KeyState = {
   w: false,
   a: false,
   s: false,
