@@ -10,6 +10,7 @@ import {
   handleCoinCollision,
   handleSolidEntityCollision,
 } from './handleCollisions';
+import { renderPlayer, renderScore } from './render';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
@@ -40,6 +41,7 @@ const player: Player = {
     score: 0,
   },
 };
+const scoreElement: HTMLElement = document.querySelector('.score')!;
 
 // Player Movement
 const keyState: KeyState = {
@@ -67,28 +69,12 @@ function update(deltaTime: number): void {
     document.querySelectorAll<HTMLElement>('.coin');
   // Update X
   player.state.coordinates.x += dx;
-  handleSolidEntityCollision(
-    playerElement,
-    player.state.coordinates,
-    'x',
-    dx,
-    wallElements,
-  );
+  handleSolidEntityCollision(player, 'x', dx, wallElements);
   // Update Y
   player.state.coordinates.y += dy;
-  handleSolidEntityCollision(
-    playerElement,
-    player.state.coordinates,
-    'y',
-    dy,
-    wallElements,
-  );
+  handleSolidEntityCollision(player, 'y', dy, wallElements);
 
-  handleCoinCollision(playerElement, player.state.coordinates, coinElements);
-}
-
-function render(): void {
-  playerElement.style.transform = `translate(${player.state.coordinates.x}px, ${player.state.coordinates.y}px)`;
+  handleCoinCollision(player, coinElements);
 }
 
 // Game Loop
@@ -97,7 +83,8 @@ let lastTime: number = performance.now();
 function gameLoop(timestamp: number): void {
   const deltaTime: number = (timestamp - lastTime) / 1000;
   update(deltaTime);
-  render();
+  renderPlayer(player);
+  renderScore(scoreElement, player);
   lastTime = timestamp;
   requestAnimationFrame(gameLoop);
 }

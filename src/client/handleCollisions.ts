@@ -1,4 +1,4 @@
-import type { Coordinates, HitBox } from '../shared/types';
+import type { Coordinates, HitBox, Player } from '../shared/types';
 import { getEntityHitBox, getPlayerHitBox } from './getHitBox';
 
 function checkAABBCollision(player: HitBox, object: HitBox): boolean {
@@ -11,13 +11,15 @@ function checkAABBCollision(player: HitBox, object: HitBox): boolean {
 }
 
 export function handleSolidEntityCollision(
-  player: HTMLElement,
-  coordinates: Coordinates,
+  player: Player,
   axis: 'x' | 'y',
   delta: number,
   entities: NodeListOf<HTMLElement>,
 ): void {
-  const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
+  const playerHitBox: HitBox = getPlayerHitBox(
+    player.element,
+    player.state.coordinates,
+  );
 
   for (const entity of entities) {
     const entityHitBox: HitBox = getEntityHitBox(entity);
@@ -25,30 +27,35 @@ export function handleSolidEntityCollision(
     if (!checkAABBCollision(playerHitBox, entityHitBox)) continue;
 
     if (axis === 'x') {
-      coordinates.x =
-        delta > 0 ? entityHitBox.left - player.offsetWidth : entityHitBox.right;
+      player.state.coordinates.x =
+        delta > 0
+          ? entityHitBox.left - player.element.offsetWidth
+          : entityHitBox.right;
     }
 
     if (axis === 'y') {
-      coordinates.y =
+      player.state.coordinates.y =
         delta > 0
-          ? entityHitBox.top - player.offsetHeight
+          ? entityHitBox.top - player.element.offsetHeight
           : entityHitBox.bottom;
     }
   }
 }
 
 export function handleCoinCollision(
-  player: HTMLElement,
-  coordinates: Coordinates,
+  player: Player,
   coins: NodeListOf<HTMLElement>,
 ): void {
-  const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
+  const playerHitBox: HitBox = getPlayerHitBox(
+    player.element,
+    player.state.coordinates,
+  );
   for (const coin of coins) {
     const coinHitBox: HitBox = getEntityHitBox(coin);
 
     if (!checkAABBCollision(playerHitBox, coinHitBox)) continue;
 
     coin.remove();
+    player.state.score++;
   }
 }
