@@ -12,11 +12,11 @@ export function getPlayerHitBox(
   };
 }
 
-export function getObjectHitBox(object: HTMLElement): HitBox {
+export function getEntityHitBox(entity: HTMLElement): HitBox {
   return {
-    left: object.offsetLeft,
-    right: object.offsetLeft + object.offsetWidth,
-    top: object.offsetTop,
-    bottom: object.offsetTop + object.offsetHeight,
+    left: entity.offsetLeft,
+    right: entity.offsetLeft + entity.offsetWidth,
+    top: entity.offsetTop,
+    bottom: entity.offsetTop + entity.offsetHeight,
   };
 }

@@ -1,7 +1,7 @@
 import '../styling/game.css';
 import type { MovementKeys, ActiveKeys, Coordinates } from '../shared/types';
-import { getMovement } from './playerMovement';
-import { handleObjectWallCollision } from './handleCollisions';
+import { getDeltaMovement } from './playerMovement';
+import { handleSolidEntityCollision } from './handleCollisions';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
@@ -49,15 +49,15 @@ globalThis.addEventListener('keyup', (e: KeyboardEvent): void => {
 });
 
 function update(deltaTime: number): void {
-  const { dx, dy } = getMovement(keys, deltaTime);
+  const { dx, dy } = getDeltaMovement(keys, deltaTime);
   const wallElements: NodeListOf<HTMLElement> =
     document.querySelectorAll<HTMLElement>('.wall');
   // Update X
   coordinates.x += dx;
-  handleObjectWallCollision(player, coordinates, 'x', dx, wallElements);
+  handleSolidEntityCollision(player, coordinates, 'x', dx, wallElements);
   // Update Y
   coordinates.y += dy;
-  handleObjectWallCollision(player, coordinates, 'y', dy, wallElements);
+  handleSolidEntityCollision(player, coordinates, 'y', dy, wallElements);
 }
 
 // Game Loop

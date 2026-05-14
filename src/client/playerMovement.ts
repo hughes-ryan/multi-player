@@ -8,7 +8,7 @@ type DeltaDistance = {
 const playerSpeed: number = 200;
 const diagonalSpeed: number = playerSpeed / Math.sqrt(2);
 
-export function getMovement(
+export function getDeltaMovement(
   keys: ActiveKeys,
   deltaTime: number,
 ): DeltaDistance {

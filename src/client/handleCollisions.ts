@@ -1,5 +1,5 @@
 import type { Coordinates, HitBox } from '../shared/types';
-import { getObjectHitBox, getPlayerHitBox } from './getHitBox';
+import { getEntityHitBox, getPlayerHitBox } from './getHitBox';
 
 function checkAABBCollision(player: HitBox, object: HitBox): boolean {
   return (
@@ -10,31 +10,29 @@ function checkAABBCollision(player: HitBox, object: HitBox): boolean {
   );
 }
 
-export function handleObjectWallCollision(
+export function handleSolidEntityCollision(
   player: HTMLElement,
   coordinates: Coordinates,
   axis: 'x' | 'y',
-  direction: number,
-  objects: NodeListOf<HTMLElement>,
+  delta: number,
+  entities: NodeListOf<HTMLElement>,
 ): void {
-  for (const object of objects) {
-    const objectHitBox: HitBox = getObjectHitBox(object);
+  for (const entity of entities) {
+    const entityHitBox: HitBox = getEntityHitBox(entity);
     const playerHitBox: HitBox = getPlayerHitBox(player, coordinates);
 
-    if (!checkAABBCollision(playerHitBox, objectHitBox)) continue;
+    if (!checkAABBCollision(playerHitBox, entityHitBox)) continue;
 
     if (axis === 'x') {
       coordinates.x =
-        direction > 0
-          ? objectHitBox.left - player.offsetWidth
-          : objectHitBox.right;
+        delta > 0 ? entityHitBox.left - player.offsetWidth : entityHitBox.right;
     }
 
     if (axis === 'y') {
       coordinates.y =
-        direction > 0
-          ? objectHitBox.top - player.offsetHeight
-          : objectHitBox.bottom;
+        delta > 0
+          ? entityHitBox.top - player.offsetHeight
+          : entityHitBox.bottom;
     }
   }
 }
