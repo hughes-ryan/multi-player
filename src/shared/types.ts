@@ -18,3 +18,5 @@ export type HitBox = {
   top: number;
   bottom: number;
 };
+
+export type EntityType = 'coin' | 'solidEntity';

@@ -1,7 +1,7 @@
 import '../styling/game.css';
 import type { MovementKeys, ActiveKeys, Coordinates } from '../shared/types';
 import { getDeltaMovement } from './playerMovement';
-import { handleSolidEntityCollision } from './handleCollisions';
+import { handleEntityCollision } from './handleCollisions';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
@@ -24,7 +24,7 @@ globalThis.addEventListener('resize', resizeBoard);
 resizeBoard();
 
 // Set player initial position
-const player: HTMLElement = document.getElementById('player')!;
+const player: HTMLElement = document.querySelector('.player')!;
 const coordinates: Coordinates = {
   x: 50,
   y: 50,
@@ -52,12 +52,30 @@ function update(deltaTime: number): void {
   const { dx, dy } = getDeltaMovement(keys, deltaTime);
   const wallElements: NodeListOf<HTMLElement> =
     document.querySelectorAll<HTMLElement>('.wall');
+  const coinElements: NodeListOf<HTMLElement> =
+    document.querySelectorAll<HTMLElement>('.coin');
   // Update X
   coordinates.x += dx;
-  handleSolidEntityCollision(player, coordinates, 'x', dx, wallElements);
+  handleEntityCollision(
+    player,
+    coordinates,
+    'x',
+    dx,
+    wallElements,
+    'solidEntity',
+  );
   // Update Y
   coordinates.y += dy;
-  handleSolidEntityCollision(player, coordinates, 'y', dy, wallElements);
+  handleEntityCollision(
+    player,
+    coordinates,
+    'y',
+    dy,
+    wallElements,
+    'solidEntity',
+  );
+
+  handleEntityCollision(player, coordinates, 'x', dx, coinElements, 'coin');
 }
 
 // Game Loop
