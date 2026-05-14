@@ -18,3 +18,13 @@ export type HitBox = {
   top: number;
   bottom: number;
 };
+
+export type PlayerState = {
+  coordinates: Coordinates;
+  score: number;
+};
+
+export type Player = {
+  element: HTMLElement;
+  state: PlayerState;
+};

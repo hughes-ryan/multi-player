@@ -1,5 +1,10 @@
 import '../styling/game.css';
-import type { MovementKeys, KeyState, Coordinates } from '../shared/types';
+import type {
+  MovementKeys,
+  KeyState,
+  Coordinates,
+  Player,
+} from '../shared/types';
 import { getDeltaMovement } from './playerMovement';
 import {
   handleCoinCollision,
@@ -27,10 +32,13 @@ globalThis.addEventListener('resize', resizeBoard);
 resizeBoard();
 
 // Set player initial position
-const player: HTMLElement = document.querySelector('.player')!;
-const coordinates: Coordinates = {
-  x: 50,
-  y: 50,
+const playerElement: HTMLElement = document.querySelector('.player')!;
+const player: Player = {
+  element: playerElement,
+  state: {
+    coordinates: { x: 50, y: 50 },
+    score: 0,
+  },
 };
 
 // Player Movement
@@ -58,17 +66,29 @@ function update(deltaTime: number): void {
   const coinElements: NodeListOf<HTMLElement> =
     document.querySelectorAll<HTMLElement>('.coin');
   // Update X
-  coordinates.x += dx;
-  handleSolidEntityCollision(player, coordinates, 'x', dx, wallElements);
+  player.state.coordinates.x += dx;
+  handleSolidEntityCollision(
+    playerElement,
+    player.state.coordinates,
+    'x',
+    dx,
+    wallElements,
+  );
   // Update Y
-  coordinates.y += dy;
-  handleSolidEntityCollision(player, coordinates, 'y', dy, wallElements);
+  player.state.coordinates.y += dy;
+  handleSolidEntityCollision(
+    playerElement,
+    player.state.coordinates,
+    'y',
+    dy,
+    wallElements,
+  );
 
-  handleCoinCollision(player, coordinates, coinElements);
+  handleCoinCollision(playerElement, player.state.coordinates, coinElements);
 }
 
 function render(): void {
-  player.style.transform = `translate(${coordinates.x}px, ${coordinates.y}px)`;
+  playerElement.style.transform = `translate(${player.state.coordinates.x}px, ${player.state.coordinates.y}px)`;
 }
 
 // Game Loop
