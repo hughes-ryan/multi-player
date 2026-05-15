@@ -37,10 +37,15 @@ resizeBoard();
 // Set player initial position
 const playerElement: HTMLElement = document.querySelector('.player')!;
 const player: Player = {
-  element: playerElement,
-  state: {
-    coordinates: { x: 50, y: 50 },
-    score: 0,
+  coordinates: { x: 50, y: 50 },
+  score: 0,
+  size: 50,
+  id: '',
+  input: {
+    w: false,
+    a: false,
+    s: false,
+    d: false,
   },
 };
 const scoreElement: HTMLElement = document.querySelector('.score')!;
@@ -70,10 +75,10 @@ function update(deltaTime: number): void {
   const coinElements: NodeListOf<HTMLElement> =
     document.querySelectorAll<HTMLElement>('.coin');
   // Update X
-  player.state.coordinates.x += dx;
+  player.coordinates.x += dx;
   handleSolidEntityCollision(player, 'x', dx, wallElements);
   // Update Y
-  player.state.coordinates.y += dy;
+  player.coordinates.y += dy;
   handleSolidEntityCollision(player, 'y', dy, wallElements);
 
   handleCoinCollision(player, coinElements);
