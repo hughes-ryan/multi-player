@@ -1,6 +1,6 @@
 import { gameDuration } from '../shared/gameConfig';
 
-export function startGame(onEnd: () => void): void {
+export function startGame(onStart: () => void, onEnd: () => void): void {
   const timerStart: number = Date.now();
   const timerEnd: number = timerStart + gameDuration;
 

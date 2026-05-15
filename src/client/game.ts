@@ -1,10 +1,5 @@
 import '../styling/game.css';
-import type {
-  MovementKeys,
-  KeyState,
-  Coordinates,
-  Player,
-} from '../shared/types';
+import type { MovementKeys, KeyState, Player } from '../shared/types';
 import { getDeltaMovement } from './playerMovement';
 import {
   handleCoinCollision,
@@ -13,6 +8,8 @@ import {
 import './socketClient';
 import { renderPlayer } from './renderWorld';
 import { renderScore } from './renderUI';
+import { renderTimer } from './renderUI';
+import handleGameCountdown from './handleGameCountdown';
 
 // Reuse board dimension defined in CSS
 const styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
@@ -79,6 +76,13 @@ function update(deltaTime: number): void {
   handleCoinCollision(player, coinElements);
 }
 
+// Timer
+const timerElement: HTMLElement = document.querySelector('.countdown')!;
+let timeRemaining: number = 0;
+handleGameCountdown((remaining: number) => {
+  timeRemaining = remaining;
+});
+
 // Game Loop
 let lastTime: number = performance.now();
 
@@ -87,6 +91,7 @@ function gameLoop(timestamp: number): void {
   update(deltaTime);
   renderPlayer(player);
   renderScore(scoreElement, player);
+  renderTimer(timerElement, timeRemaining);
   lastTime = timestamp;
   requestAnimationFrame(gameLoop);
 }
