@@ -19,8 +19,7 @@ export type HitBox = {
   bottom: number;
 };
 
-export type PlayerState = {
-  coordinates: Coordinates;
+export type PlayerState = GameEntity & {
   score: number;
 };
 
@@ -28,3 +27,10 @@ export type Player = {
   element: HTMLElement;
   state: PlayerState;
 };
+
+export type Coin = GameEntity;
+
+export interface GameEntity {
+  coordinates: Coordinates;
+  size: number;
+}
