@@ -1,4 +1,5 @@
-import '../styling/game.css';
+import '../../styling/game.css';
+import { startGame } from '../game';
 
 export function mount(container: HTMLElement) {
   container.innerHTML =
@@ -10,4 +11,6 @@ export function mount(container: HTMLElement) {
     '        <div class="score"></div>\n' +
     '      </div>\n' +
     '    </div>';
+
+  startGame();
 }

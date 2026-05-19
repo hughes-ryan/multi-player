@@ -1,5 +1,5 @@
-import socket from './socketClient';
-import type { RouteName } from '../shared/types';
+import socket from '../socketClient';
+import type { RouteName } from '../../shared/types';
 
 export function mount(
   container: HTMLElement,
