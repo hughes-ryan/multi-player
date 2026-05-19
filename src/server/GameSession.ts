@@ -1,0 +1,130 @@
+import {
+  COIN_SIZE,
+  MAX_COIN_GENERATION_ATTEMPTS,
+  PLAYER_SIZE,
+  TICK_RATE,
+} from '../shared/gameConfig';
+import type {
+  Coin,
+  GameEntity,
+  GameState,
+  HitBox,
+  Player,
+} from '../shared/types';
+import {
+  checkAABBCollision,
+  generateCoinCoordinates,
+  getDeltaMovement,
+  getEntityHitBox,
+  keepWithinBounds,
+  playerSpawnPositions,
+} from './gameUtils';
+
+export class GameSession {
+  private players: Map<string, Player>;
+  private coins: Coin[];
+  private gameLoopId: NodeJS.Timeout | null = null;
+
+  constructor() {
+    this.players = new Map();
+    this.coins = [];
+  }
+
+  addPlayer(playerId: string): void {
+    if (this.players.size >= 4)
+      throw new Error('Cannot add more than 4 players.');
+    const spawnPosition = playerSpawnPositions[this.players.size]!;
+    this.players.set(playerId, {
+      id: playerId,
+      coordinates: { ...spawnPosition },
+      size: PLAYER_SIZE,
+      score: 0,
+      input: { w: false, a: false, s: false, d: false },
+    });
+  }
+
+  createCoins(count: number): void {
+    for (let i = 0; i < count; i++) {
+      let coin: Coin;
+      let attempts = 0;
+      while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
+        coin = { coordinates: generateCoinCoordinates(), size: COIN_SIZE };
+        attempts++;
+        if (this.isFreePosition(coin)) {
+          this.coins.push(coin);
+          break;
+        }
+      }
+    }
+  }
+
+  startGameLoop(onTick: (state: GameState) => void): void {
+    let lastTick = Date.now();
+    const tick = () => {
+      const currentTick = Date.now();
+      const deltaTime = (currentTick - lastTick) / 1000;
+      lastTick = currentTick;
+      this.updatePlayerPosition(deltaTime);
+      this.handleCoinCollision();
+      onTick(this.getState());
+    };
+    this.gameLoopId = setInterval(tick, 1000 / TICK_RATE);
+  }
+
+  endGame() {
+    if (this.gameLoopId) {
+      clearInterval(this.gameLoopId);
+      this.gameLoopId = null;
+    }
+  }
+
+  getState(): GameState {
+    return {
+      players: Array.from(this.players.values()).map((player) => ({
+        id: player.id,
+        coordinates: player.coordinates,
+        size: player.size,
+        score: player.score,
+      })),
+      coins: this.coins,
+    };
+  }
+
+  private updatePlayerPosition(deltaTime: number): void {
+    for (const player of this.players.values()) {
+      const { dx, dy } = getDeltaMovement(player.input, deltaTime);
+      player.coordinates.x += dx;
+      player.coordinates.y += dy;
+      keepWithinBounds(player);
+    }
+  }
+
+  private handleCoinCollision(): void {
+    for (const player of this.players.values()) {
+      const playerHitBox: HitBox = getEntityHitBox(player);
+      this.coins = this.coins.filter((coin) => {
+        const coinHitBox: HitBox = getEntityHitBox(coin);
+        if (checkAABBCollision(playerHitBox, coinHitBox)) {
+          player.score++;
+          return false;
+        }
+        return true;
+      });
+    }
+  }
+
+  private isFreePosition(entity: GameEntity): boolean {
+    const entityHitBox = getEntityHitBox(entity);
+
+    for (const player of this.players.values()) {
+      const playerHitBox: HitBox = getEntityHitBox(player);
+      if (checkAABBCollision(entityHitBox, playerHitBox)) return false;
+    }
+
+    for (const coin of this.coins) {
+      const coinHitBox: HitBox = getEntityHitBox(coin);
+      if (checkAABBCollision(entityHitBox, coinHitBox)) return false;
+    }
+    return true;
+  }
+}
