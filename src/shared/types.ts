@@ -21,6 +21,7 @@ export type HitBox = {
 };
 
 export interface GameEntity {
+  element: HTMLElement;
   coordinates: Coordinates;
   size: number;
 }

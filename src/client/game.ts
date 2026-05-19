@@ -35,6 +35,7 @@ export function startGame(): void {
   // Set player initial position
   const playerElement: HTMLElement = document.querySelector('.player')!;
   const player: Player = {
+    element: playerElement,
     coordinates: { x: 50, y: 50 },
     score: 0,
     size: 50,
