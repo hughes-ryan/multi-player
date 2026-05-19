@@ -2,7 +2,7 @@ import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
   COIN_SIZE,
-  MAX_COIN_GENERATION_ATTMEPTS,
+  MAX_COIN_GENERATION_ATTEMPTS,
   PLAYER_SIZE,
   playerSpeed,
   TICK_RATE,
@@ -18,9 +18,9 @@ import type {
 } from '../shared/types';
 
 export class GameSession {
-  private players: Map<string, Player>; // Map for easier look-up
+  private players: Map<string, Player>; // Map for look-up by playerId
   private coins: Coin[];
-  private gameLoopId: NodeJS.Timeout | null = null; // gameLookId to stop game loop when game finishes
+  private gameLoopId: NodeJS.Timeout | null = null; // gameLoopId to stop game loop when game finishes
 
   constructor() {
     this.players = new Map();
@@ -30,11 +30,10 @@ export class GameSession {
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
-    const spawnPosition = this.playerSpawnPositions[this.players.size];
-    if (!spawnPosition) return;
+    const spawnPosition = this.playerSpawnPositions[this.players.size]!;
     this.players.set(playerId, {
       id: playerId,
-      coordinates: { ...spawnPosition },
+      coordinates: { ...spawnPosition }, // create a shallow copy to avoid mutating the original spawn position
       size: PLAYER_SIZE,
       score: 0,
       input: { w: false, a: false, s: false, d: false },
@@ -45,14 +44,14 @@ export class GameSession {
     for (let i = 0; i < count; i++) {
       let coin: Coin;
       let attempts = 0;
-      do {
+      while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
         coin = { coordinates: this.generateCoinCoordinates(), size: COIN_SIZE };
         attempts++;
-      } while (
-        !this.isFreePosition(coin) &&
-        attempts < MAX_COIN_GENERATION_ATTMEPTS // stop trying after many attempts in case of very crowded board
-      );
-      this.coins.push(coin);
+        if (this.isFreePosition(coin)) {
+          this.coins.push(coin);
+          break;
+        }
+      }
     }
   }
 
@@ -106,7 +105,7 @@ export class GameSession {
       const playerHitBox: HitBox = this.getEntityHitBox(player);
       this.coins = this.coins.filter((coin) => {
         const coinHitBox: HitBox = this.getEntityHitBox(coin);
-        if (!this.checkAABBCollision(playerHitBox, coinHitBox)) {
+        if (this.checkAABBCollision(playerHitBox, coinHitBox)) {
           player.score++;
           return false;
         }
@@ -124,7 +123,7 @@ export class GameSession {
     );
     player.coordinates.y = Math.max(
       half,
-      Math.min(BOARD_HEIGHT - half, player.coordinates.x),
+      Math.min(BOARD_HEIGHT - half, player.coordinates.y),
     );
   }
 
@@ -158,33 +157,36 @@ export class GameSession {
 
   // new
   private generateCoinCoordinates(): Coordinates {
-    const x = Math.floor(
-      Math.random() *
-        (Math.floor(BOARD_WIDTH - COIN_SIZE / 2) -
-          Math.ceil(COIN_SIZE / 2) +
-          1) +
-        Math.ceil(COIN_SIZE / 2),
-    );
-
-    const y = Math.floor(
-      Math.random() *
-        (Math.floor(BOARD_HEIGHT - COIN_SIZE / 2) -
-          Math.ceil(COIN_SIZE / 2) +
-          1) +
-        Math.ceil(COIN_SIZE / 2),
-    );
+    const x = this.getRandomCoordinate(COIN_SIZE, BOARD_WIDTH);
+    const y = this.getRandomCoordinate(COIN_SIZE, BOARD_HEIGHT);
     return { x, y };
+  }
+
+  // new
+  private getRandomCoordinate(
+    entitySize: number,
+    boundaryDimension: number,
+  ): number {
+    return Math.floor(
+      Math.random() *
+        (Math.floor(boundaryDimension - entitySize / 2) -
+          Math.ceil(entitySize / 2) +
+          1) +
+        Math.ceil(entitySize / 2),
+    );
   }
 
   // new
   private isFreePosition(entity: GameEntity): boolean {
     const entityHitBox = this.getEntityHitBox(entity);
 
+    // check collision with players
     for (const player of this.players.values()) {
       const playerHitBox: HitBox = this.getEntityHitBox(player);
       if (this.checkAABBCollision(entityHitBox, playerHitBox)) return false;
     }
 
+    // check collision with coins
     for (const coin of this.coins) {
       const coinHitBox: HitBox = this.getEntityHitBox(coin);
       if (this.checkAABBCollision(entityHitBox, coinHitBox)) return false;
@@ -193,12 +195,12 @@ export class GameSession {
   }
 
   // copied from frontend
-  private checkAABBCollision(entity1: HitBox, entity2: HitBox): boolean {
+  private checkAABBCollision(hitBoxA: HitBox, hitBoxB: HitBox): boolean {
     return (
-      entity1.left < entity2.right &&
-      entity1.right > entity2.left &&
-      entity1.top < entity2.bottom &&
-      entity1.bottom > entity2.top
+      hitBoxA.left < hitBoxB.right &&
+      hitBoxA.right > hitBoxB.left &&
+      hitBoxA.top < hitBoxB.bottom &&
+      hitBoxA.bottom > hitBoxB.top
     );
   }
 
