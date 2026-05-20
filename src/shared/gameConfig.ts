@@ -1,5 +1,5 @@
 export const playerSpeed = 200;
-export const gameDuration = 100000;
+export const gameDuration = 30000;
 
 export const BOARD_WIDTH = 1280;
 export const BOARD_HEIGHT = 720;

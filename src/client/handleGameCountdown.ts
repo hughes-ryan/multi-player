@@ -14,7 +14,7 @@ function handleGameCountdown(onTick: (timeRemaining: number) => void): void {
 
     const updateTimer = () => {
       const remainingMs = Math.max(0, endTime - Date.now());
-      const remainingSeconds = remainingMs / 1000;
+      const remainingSeconds = Math.ceil(remainingMs / 1000);
 
       onTick(remainingSeconds);
 
