@@ -1,4 +1,4 @@
-import type { Coordinates, HitBox, Player } from '../shared/types';
+import type { HitBox, Player } from '../shared/types';
 import { getEntityHitBox, getPlayerHitBox } from './getHitBox';
 
 function checkAABBCollision(player: HitBox, object: HitBox): boolean {
@@ -18,7 +18,7 @@ export function handleSolidEntityCollision(
 ): void {
   const playerHitBox: HitBox = getPlayerHitBox(
     player.element,
-    player.state.coordinates,
+    player.coordinates,
   );
 
   for (const entity of entities) {
@@ -27,14 +27,14 @@ export function handleSolidEntityCollision(
     if (!checkAABBCollision(playerHitBox, entityHitBox)) continue;
 
     if (axis === 'x') {
-      player.state.coordinates.x =
+      player.coordinates.x =
         delta > 0
           ? entityHitBox.left - player.element.offsetWidth
           : entityHitBox.right;
     }
 
     if (axis === 'y') {
-      player.state.coordinates.y =
+      player.coordinates.y =
         delta > 0
           ? entityHitBox.top - player.element.offsetHeight
           : entityHitBox.bottom;
@@ -48,7 +48,7 @@ export function handleCoinCollision(
 ): void {
   const playerHitBox: HitBox = getPlayerHitBox(
     player.element,
-    player.state.coordinates,
+    player.coordinates,
   );
   for (const coin of coins) {
     const coinHitBox: HitBox = getEntityHitBox(coin);
@@ -56,6 +56,6 @@ export function handleCoinCollision(
     if (!checkAABBCollision(playerHitBox, coinHitBox)) continue;
 
     coin.remove();
-    player.state.score++;
+    player.score++;
   }
 }

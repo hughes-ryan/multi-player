@@ -1,3 +1,4 @@
+// --- Game Types ---
 export type MovementKeys = 'w' | 'a' | 's' | 'd';
 
 export type KeyState = {
@@ -19,12 +20,33 @@ export type HitBox = {
   bottom: number;
 };
 
-export type PlayerState = {
+export interface GameEntity {
+  element: HTMLElement;
   coordinates: Coordinates;
+  size: number;
+}
+
+export type Coin = GameEntity;
+
+export type Player = GameEntity & {
+  id: string;
+  score: number;
+  input: KeyState;
+};
+
+export type PlayerSnapShot = GameEntity & {
+  id: string;
   score: number;
 };
 
-export type Player = {
-  element: HTMLElement;
-  state: PlayerState;
+export type GameState = {
+  players: PlayerSnapShot[];
+  coins: Coin[];
+};
+
+// --- SPA Routing Types ---
+export type RouteName = 'Home' | 'Game';
+export type ViewModule = {
+  mount: (container: HTMLElement, navigate: (name: RouteName) => void) => void;
+  unmount?: () => void;
 };
