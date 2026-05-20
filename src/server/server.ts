@@ -25,18 +25,20 @@ io.on('connection', (socket) => {
 
   socket.on('game:start', () => {
     const endTime: number = Date.now() + gameDuration;
-    socket.emit('game:start', { endTime });
+
     session.createCoins(10);
-    io.emit('game:start', session.getState());
+    io.emit('game:start', { ...session.getState(), endTime });
+
     session.startGameLoop((gameState: GameState) => {
       io.emit('game:update', gameState);
     });
+
     console.log('Game Started!');
 
     setTimeout(() => {
       socket.emit('game:end');
       console.log('Game Ended!');
-    });
+    }, gameDuration);
   });
 
   socket.on('userInput', (keyState: KeyState) => {

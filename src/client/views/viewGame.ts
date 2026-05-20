@@ -1,4 +1,10 @@
-import type { GameState, KeyState, MovementKeys } from '../../shared/types';
+import type {
+  GameStartPayload,
+  GameState,
+  KeyState,
+  MovementKeys,
+  RouteName,
+} from '../../shared/types';
 import '../../styling/game.css';
 import {
   resetGame,
@@ -9,6 +15,7 @@ import {
   updatePlayerElements,
   createScoreElements,
   updateScoreElements,
+  initTimer,
 } from '../game';
 import socket from '../socketClient';
 
@@ -24,15 +31,18 @@ export function mount(
   navigate: (name: RouteName) => void,
 ) {
   container.innerHTML =
-    '<div id="container">\n' +
-    '  <div id="score-container"></div>\n' +
-    '  <div id="board">\n';
-  '    <div class="countdown"></div>\n' + '  </div>\n' + '</div>';
+    '  <div id="container">\n' +
+    '    <div id="score-container"></div>\n' +
+    '    <div id="board">\n' +
+    '      <div class="countdown"></div>\n' +
+    '    </div>\n' +
+    '  </div>';
 
   initBoard();
 
-  socket.on('game:start', (gameState: GameState) => {
-    const { players, coins } = gameState;
+  socket.on('game:start', (GameStartPayload: GameStartPayload) => {
+    const { players, coins, endTime } = GameStartPayload;
+    initTimer(endTime);
     createPlayerElements(players);
     createCoinElements(coins);
     createScoreElements(players);
@@ -48,6 +58,10 @@ export function mount(
     updateScoreElements(players);
   });
 
+  socket.on('game:end', () => {
+    navigate('Home');
+  });
+
   globalThis.addEventListener('keydown', handleKeyDown);
   globalThis.addEventListener('keyup', handleKeyUp);
 }
@@ -55,6 +69,7 @@ export function mount(
 export function unmount() {
   socket.off('game:start');
   socket.off('game:update');
+  socket.off('game:end');
   globalThis.removeEventListener('keydown', handleKeyDown);
   globalThis.removeEventListener('keyup', handleKeyUp);
   resetGame();

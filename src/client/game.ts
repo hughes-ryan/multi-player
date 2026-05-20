@@ -2,20 +2,47 @@ import '../styling/game.css';
 import type { PlayerSnapShot, Coin } from '../shared/types';
 import './socketClient';
 import { BOARD_HEIGHT, BOARD_WIDTH } from '../shared/gameConfig';
+import { renderTimer } from './renderUI';
 
 // 'game.ts' to be renamed as 'gameRenderer.ts' later
 
 let board: HTMLElement | null = null;
+let timerElement: HTMLElement | null = null;
 let scale: number = 1;
+let endTime: number = 0;
+let interval: ReturnType<typeof setInterval> | null = null;
 const playerElements: Map<string, HTMLElement> = new Map();
 const coinElements: Map<string, HTMLElement> = new Map();
 const scoreElements: Map<string, HTMLElement> = new Map();
 
 export function initBoard(): void {
   board = document.getElementById('board')!;
+  timerElement = document.querySelector('.countdown')!;
 
   globalThis.addEventListener('resize', resizeBoard);
   resizeBoard();
+}
+
+export function initTimer(time: number) {
+  endTime = time;
+  if (interval !== null) {
+    clearInterval(interval);
+  }
+
+  const updateTimer = () => {
+    const remainingMs = Math.max(0, endTime - Date.now());
+    const remainingSeconds = Math.ceil(remainingMs / 1000);
+
+    if (remainingSeconds <= 0 && interval !== null) {
+      clearInterval(interval);
+      interval = null;
+    }
+    if (!timerElement) return;
+    renderTimer(timerElement, remainingSeconds);
+  };
+
+  updateTimer();
+  interval = setInterval(updateTimer, 1000);
 }
 
 export function createPlayerElements(players: PlayerSnapShot[]) {
@@ -112,15 +139,3 @@ function resizeBoard(): void {
   if (!board) return;
   board.style.transform = `scale(${scale})`;
 }
-// import { renderTimer } from './renderUI';
-// import handleGameCountdown from './handleGameCountdown';
-
-// Timer
-// const timerElement: HTMLElement = document.querySelector('.countdown')!;
-// let timeRemaining: number = 0;
-// handleGameCountdown((remaining: number) => {
-//   timeRemaining = remaining;
-// });
-
-// inside game loop:
-// renderTimer(timerElement, timeRemaining);
