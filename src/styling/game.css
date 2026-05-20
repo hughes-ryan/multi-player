@@ -69,8 +69,15 @@ body {
 
 .score {
   position: absolute;
-  top: 50px;
   right: 50px;
+  color: white;
+  font-size: 3rem;
+}
+
+.countdown {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%);
   color: white;
   font-size: 3rem;
 }

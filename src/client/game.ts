@@ -8,6 +8,8 @@ import {
 import './socketClient';
 import { renderPlayer } from './renderWorld';
 import { renderScore } from './renderUI';
+import { renderTimer } from './renderUI';
+import handleGameCountdown from './handleGameCountdown';
 
 export function startGame(): void {
   // Reuse board dimension defined in CSS
@@ -83,6 +85,13 @@ export function startGame(): void {
     handleCoinCollision(player, coinElements);
   }
 
+  // Timer
+  const timerElement: HTMLElement = document.querySelector('.countdown')!;
+  let timeRemaining: number = 0;
+  handleGameCountdown((remaining: number) => {
+    timeRemaining = remaining;
+  });
+
   // Game Loop
   let lastTime: number = performance.now();
 
@@ -91,6 +100,7 @@ export function startGame(): void {
     update(deltaTime);
     renderPlayer(player);
     renderScore(scoreElement, player);
+    renderTimer(timerElement, timeRemaining);
     lastTime = timestamp;
     requestAnimationFrame(gameLoop);
   }

@@ -1,7 +1,7 @@
 import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
-import { startGame } from './gameTimer';
+import { gameDuration } from '../shared/gameConfig';
 
 const port = 3000;
 const app = express();
@@ -18,11 +18,14 @@ io.on('connection', (socket) => {
   console.log(`Client connected: ${socket.id}\nplayerId: ${playerId}`);
 
   socket.on('game:start', () => {
+    const endTime: number = Date.now() + gameDuration;
+    socket.emit('game:start', { endTime });
     console.log('Game Started!');
-    startGame(() => {
+
+    setTimeout(() => {
       socket.emit('game:end');
       console.log('Game Ended!');
-    });
+    }, gameDuration);
   });
 
   socket.on('disconnect', () => {
