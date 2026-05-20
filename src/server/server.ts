@@ -1,7 +1,6 @@
 import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
-import { startGame } from './gameTimer';
 import { gameDuration } from '../shared/gameConfig';
 
 const port = 3000;
