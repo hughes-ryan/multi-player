@@ -6,8 +6,6 @@ export function mount(container: HTMLElement) {
     '<div id="container">\n' +
     '      <div id="board">\n' +
     '        <div class="wall"></div>\n' +
-    '        <div class="player"></div>\n' +
-    '        <div class="coin"></div>\n' +
     '        <div class="score"></div>\n' +
     '      </div>\n' +
     '    </div>';

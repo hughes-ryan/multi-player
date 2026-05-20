@@ -21,12 +21,13 @@ export type HitBox = {
 };
 
 export interface GameEntity {
-  element: HTMLElement;
   coordinates: Coordinates;
   size: number;
 }
 
-export type Coin = GameEntity;
+export type Coin = GameEntity & {
+  id: string;
+};
 
 export type Player = GameEntity & {
   id: string;

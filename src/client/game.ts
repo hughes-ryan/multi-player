@@ -8,91 +8,69 @@ import {
 import './socketClient';
 import { renderPlayer } from './renderWorld';
 import { renderScore } from './renderUI';
+import { BOARD_HEIGHT, BOARD_WIDTH } from '../shared/gameConfig';
+
+let board: HTMLElement | null = null;
+const playerElements: Map<string, HTMLElement> = new Map();
 
 export function startGame(): void {
-  // Reuse board dimension defined in CSS
-  const styles: CSSStyleDeclaration = getComputedStyle(
-    document.documentElement,
-  );
-  const BOARD_WIDTH: number = Number.parseInt(
-    styles.getPropertyValue('--board-width'),
-  );
-  const BOARD_HEIGHT: number = Number.parseInt(
-    styles.getPropertyValue('--board-height'),
-  );
-
-  const board: HTMLElement = document.getElementById('board')!;
+  // Resize board
+  board = document.getElementById('board')!;
   function resizeBoard(): void {
     const scale: number = Math.min(
       globalThis.innerWidth / BOARD_WIDTH,
       globalThis.innerHeight / BOARD_HEIGHT,
     );
+    if (!board) return;
     board.style.transform = `scale(${scale})`;
   }
   globalThis.addEventListener('resize', resizeBoard);
   resizeBoard();
 
-  // Set player initial position
-  const playerElement: HTMLElement = document.querySelector('.player')!;
-  const player: Player = {
-    element: playerElement,
-    coordinates: { x: 50, y: 50 },
-    score: 0,
-    size: 50,
-    id: '',
-    input: {
-      w: false,
-      a: false,
-      s: false,
-      d: false,
-    },
-  };
   const scoreElement: HTMLElement = document.querySelector('.score')!;
 
   // Player Movement
-  const keyState: KeyState = {
-    w: false,
-    a: false,
-    s: false,
-    d: false,
-  };
 
-  globalThis.addEventListener('keydown', (e: KeyboardEvent): void => {
-    const key = e.key.toLowerCase() as MovementKeys;
-    if (key in keyState) keyState[key] = true;
-  });
+  // function update(deltaTime: number): void {
+  //   const { dx, dy } = getDeltaMovement(keyState, deltaTime);
+  //   const wallElements: NodeListOf<HTMLElement> =
+  //     document.querySelectorAll<HTMLElement>('.wall');
+  //   const coinElements: NodeListOf<HTMLElement> =
+  //     document.querySelectorAll<HTMLElement>('.coin');
+  //   // Update X
+  //   player.coordinates.x += dx;
+  //   // handleSolidEntityCollision(playerElements, 'x', dx, wallElements);
+  //   // Update Y
+  //   player.coordinates.y += dy;
+  //   // handleSolidEntityCollision(playerElements, 'y', dy, wallElements);
 
-  globalThis.addEventListener('keyup', (e: KeyboardEvent): void => {
-    const key = e.key.toLowerCase() as MovementKeys;
-    if (key in keyState) keyState[key] = false;
-  });
+  // handleCoinCollision(player, coinElements);
+  // }
 
-  function update(deltaTime: number): void {
-    const { dx, dy } = getDeltaMovement(keyState, deltaTime);
-    const wallElements: NodeListOf<HTMLElement> =
-      document.querySelectorAll<HTMLElement>('.wall');
-    const coinElements: NodeListOf<HTMLElement> =
-      document.querySelectorAll<HTMLElement>('.coin');
-    // Update X
-    player.coordinates.x += dx;
-    handleSolidEntityCollision(player, 'x', dx, wallElements);
-    // Update Y
-    player.coordinates.y += dy;
-    handleSolidEntityCollision(player, 'y', dy, wallElements);
+  // // Game Loop
+  // let lastTime: number = performance.now();
 
-    handleCoinCollision(player, coinElements);
+  // function gameLoop(timestamp: number): void {
+  //   const deltaTime: number = (timestamp - lastTime) / 1000;
+  //   update(deltaTime);
+  //   renderPlayer(player);
+  //   renderScore(scoreElement, player);
+  //   lastTime = timestamp;
+  //   requestAnimationFrame(gameLoop);
+  // }
+  // requestAnimationFrame(gameLoop);
+}
+
+export function createPlayerElements(players: Player[]) {
+  for (const player of players) {
+    const playerElement = document.createElement('div');
+    playerElement.setAttribute('id', player.id);
+    playerElement.style.height = `${player.size}px`;
+    playerElement.style.width = `${player.size}px`;
+    playerElement.style.transform = `translate(${player.coordinates.x - player.size / 2}px, ${player.coordinates.y - player.size / 2}px)`;
+    playerElement.classList.add('player');
+    if (!board) return;
+    board.appendChild(playerElement);
+    playerElements.set(player.id, playerElement);
   }
-
-  // Game Loop
-  let lastTime: number = performance.now();
-
-  function gameLoop(timestamp: number): void {
-    const deltaTime: number = (timestamp - lastTime) / 1000;
-    update(deltaTime);
-    renderPlayer(player);
-    renderScore(scoreElement, player);
-    lastTime = timestamp;
-    requestAnimationFrame(gameLoop);
-  }
-  requestAnimationFrame(gameLoop);
 }

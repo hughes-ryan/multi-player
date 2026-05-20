@@ -24,15 +24,18 @@ export class GameSession {
   private players: Map<string, Player>;
   private coins: Coin[];
   private gameLoopId: NodeJS.Timeout | null = null;
+  private lastCoinId: number;
 
   constructor() {
     this.players = new Map();
     this.coins = [];
+    this.lastCoinId = 0;
   }
 
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
+    for (const player of this.players.keys()) if (playerId === player) return;
     const spawnPosition = playerSpawnPositions[this.players.size]!;
     this.players.set(playerId, {
       id: playerId,
@@ -48,10 +51,15 @@ export class GameSession {
       let coin: Coin;
       let attempts = 0;
       while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
-        coin = { coordinates: generateCoinCoordinates(), size: COIN_SIZE };
+        coin = {
+          coordinates: generateCoinCoordinates(),
+          size: COIN_SIZE,
+          id: 'coin_' + (this.lastCoinId + 1),
+        };
         attempts++;
         if (this.isFreePosition(coin)) {
           this.coins.push(coin);
+          this.lastCoinId++;
           break;
         }
       }
@@ -93,6 +101,7 @@ export class GameSession {
   private updatePlayerPosition(deltaTime: number): void {
     for (const player of this.players.values()) {
       const { dx, dy } = getDeltaMovement(player.input, deltaTime);
+      console.log('input', player.input);
       player.coordinates.x += dx;
       player.coordinates.y += dy;
       keepWithinBounds(player);
