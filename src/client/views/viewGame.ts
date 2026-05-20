@@ -46,9 +46,6 @@ export function mount(
     createPlayerElements(players);
     createCoinElements(coins);
     createScoreElements(players);
-    for (const coin of coins) {
-      console.log(coin.coordinates);
-    }
   });
 
   socket.on('game:update', (gameState: GameState) => {
