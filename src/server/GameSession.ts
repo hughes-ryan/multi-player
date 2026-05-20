@@ -9,6 +9,7 @@ import type {
   GameEntity,
   GameState,
   HitBox,
+  KeyState,
   Player,
 } from '../shared/types';
 import {
@@ -98,10 +99,15 @@ export class GameSession {
     };
   }
 
+  updateInput(playerId: string, keyState: KeyState): void {
+    const player = this.players.get(playerId);
+    if (!player) return;
+    player.input = keyState;
+  }
+
   private updatePlayerPosition(deltaTime: number): void {
     for (const player of this.players.values()) {
       const { dx, dy } = getDeltaMovement(player.input, deltaTime);
-      console.log('input', player.input);
       player.coordinates.x += dx;
       player.coordinates.y += dy;
       keepWithinBounds(player);
