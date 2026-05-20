@@ -1,14 +1,70 @@
+import type { GameState, KeyState, MovementKeys } from '../../shared/types';
 import '../../styling/game.css';
-import { startGame } from '../game';
+import {
+  resetGame,
+  createCoinElements,
+  createPlayerElements,
+  initBoard,
+  updateCoinElements,
+  updatePlayerElements,
+  createScoreElements,
+  updateScoreElements,
+} from '../game';
+import socket from '../socketClient';
+
+const keyState: KeyState = {
+  w: false,
+  a: false,
+  s: false,
+  d: false,
+};
 
 export function mount(container: HTMLElement) {
   container.innerHTML =
     '<div id="container">\n' +
-    '      <div id="board">\n' +
-    '        <div class="wall"></div>\n' +
-    '        <div class="score"></div>\n' +
-    '      </div>\n' +
-    '    </div>';
+    '  <div id="score-container"></div>\n' +
+    '  <div id="board"></div>\n' +
+    '</div>';
 
-  startGame();
+  initBoard();
+
+  socket.on('game:start', (gameState: GameState) => {
+    const { players, coins } = gameState;
+    createPlayerElements(players);
+    createCoinElements(coins);
+    createScoreElements(players);
+    for (const coin of coins) {
+      console.log(coin.coordinates);
+    }
+  });
+
+  socket.on('game:update', (gameState: GameState) => {
+    const { players, coins } = gameState;
+    updatePlayerElements(players);
+    updateCoinElements(coins);
+    updateScoreElements(players);
+  });
+
+  globalThis.addEventListener('keydown', handleKeyDown);
+  globalThis.addEventListener('keyup', handleKeyUp);
+}
+
+export function unmount() {
+  socket.off('game:start');
+  socket.off('game:update');
+  globalThis.removeEventListener('keydown', handleKeyDown);
+  globalThis.removeEventListener('keyup', handleKeyUp);
+  resetGame();
+}
+
+function handleKeyDown(e: KeyboardEvent): void {
+  const key = e.key.toLowerCase() as MovementKeys;
+  if (key in keyState) keyState[key] = true;
+  socket.emit('userInput', keyState);
+}
+
+function handleKeyUp(e: KeyboardEvent): void {
+  const key = e.key.toLowerCase() as MovementKeys;
+  if (key in keyState) keyState[key] = false;
+  socket.emit('userInput', keyState);
 }
