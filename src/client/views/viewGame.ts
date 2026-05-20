@@ -19,12 +19,15 @@ const keyState: KeyState = {
   d: false,
 };
 
-export function mount(container: HTMLElement) {
+export function mount(
+  container: HTMLElement,
+  navigate: (name: RouteName) => void,
+) {
   container.innerHTML =
     '<div id="container">\n' +
     '  <div id="score-container"></div>\n' +
-    '  <div id="board"></div>\n' +
-    '</div>';
+    '  <div id="board">\n';
+  '    <div class="countdown"></div>\n' + '  </div>\n' + '</div>';
 
   initBoard();
 

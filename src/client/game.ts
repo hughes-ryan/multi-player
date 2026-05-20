@@ -112,3 +112,15 @@ function resizeBoard(): void {
   if (!board) return;
   board.style.transform = `scale(${scale})`;
 }
+// import { renderTimer } from './renderUI';
+// import handleGameCountdown from './handleGameCountdown';
+
+// Timer
+// const timerElement: HTMLElement = document.querySelector('.countdown')!;
+// let timeRemaining: number = 0;
+// handleGameCountdown((remaining: number) => {
+//   timeRemaining = remaining;
+// });
+
+// inside game loop:
+// renderTimer(timerElement, timeRemaining);
