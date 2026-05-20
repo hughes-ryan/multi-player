@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { startGame } from './gameTimer';
 import { GameSession } from './GameSession';
+import type { GameState, KeyState } from '../shared/types';
 
 const port = 3000;
 const app = express();
@@ -25,8 +26,8 @@ io.on('connection', (socket) => {
   socket.on('game:start', () => {
     session.createCoins(10);
     io.emit('game:start', session.getState());
-    session.startGameLoop((snapshot) => {
-      io.emit('game:update', snapshot);
+    session.startGameLoop((gameState: GameState) => {
+      io.emit('game:update', gameState);
     });
     console.log('Game Started!');
 
@@ -36,8 +37,8 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('userInput', (payload) => {
-    console.log(payload);
+  socket.on('userInput', (keyState: KeyState) => {
+    session.updateInput(playerId, keyState);
   });
 
   socket.on('disconnect', () => {
