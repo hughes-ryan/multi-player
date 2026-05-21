@@ -1,8 +1,9 @@
 import { createRouter } from './src/router';
 
 import socket from './src/client/socketClient';
+
 socket.on('connect', () => {
-  console.log('connected');
+  console.log('socket connected');
 });
 
 const app = document.getElementById('app');

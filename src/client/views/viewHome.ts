@@ -1,6 +1,9 @@
 import socket from '../socketClient';
 import type { RouteName } from '../../shared/types';
 
+let startGame: HTMLElement | null = null;
+let handleStartClick: () => void = () => {};
+
 export function mount(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
@@ -11,11 +14,15 @@ export function mount(
       <button id="start-game">Start Game</button>
     </section>`;
 
-  const startGame = container.querySelector('#start-game');
-  const onClick = () => {
+  startGame = container.querySelector('#start-game');
+  handleStartClick = () => {
     socket.emit('game:start');
     navigate('Game');
   };
 
-  startGame?.addEventListener('click', onClick);
+  startGame?.addEventListener('click', handleStartClick);
+}
+
+export function unmount() {
+  startGame?.removeEventListener('click', handleStartClick);
 }
