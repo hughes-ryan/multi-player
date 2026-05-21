@@ -69,6 +69,15 @@ export function startGame(): void {
     if (key in keyState) keyState[key] = false;
   });
 
+  // Pause Game
+  let gamePaused: boolean = false;
+  globalThis.addEventListener('keydown', (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') {
+      gamePaused = !gamePaused;
+      console.log('Game Paused:', gamePaused);
+    }
+  });
+
   function update(deltaTime: number): void {
     const { dx, dy } = getDeltaMovement(keyState, deltaTime);
     const wallElements: NodeListOf<HTMLElement> =

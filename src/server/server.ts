@@ -21,12 +21,15 @@ io.on('connection', (socket) => {
     const endTime: number = Date.now() + gameDuration;
     socket.emit('game:start', { endTime });
     console.log('Game Started!');
-
     setTimeout(() => {
       socket.emit('game:end');
       console.log('Game Ended!');
     }, gameDuration);
   });
+
+  socket.on('game:pause', () => {
+
+  })
 
   socket.on('disconnect', () => {
     console.log(`Client disconnected: ${socket.id}`);
