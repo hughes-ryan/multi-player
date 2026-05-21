@@ -35,6 +35,8 @@ export type Player = GameEntity & {
   input: KeyState;
 };
 
+// --- Server Types ---
+
 export type PlayerSnapShot = GameEntity & {
   id: string;
   score: number;
@@ -43,10 +45,8 @@ export type PlayerSnapShot = GameEntity & {
 export type GameState = {
   players: PlayerSnapShot[];
   coins: Coin[];
-};
-
-export type GameStartPayload = GameState & {
-  endTime: number;
+  paused: boolean;
+  endTime: number | null;
 };
 
 // --- SPA Routing Types ---

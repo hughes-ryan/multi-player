@@ -23,11 +23,11 @@ io.on('connection', (socket) => {
   console.log(`Client connected: ${socket.id}\nplayerId: ${playerId}`);
   session.addPlayer(playerId);
 
+  let endGameTimeout: NodeJS.Timeout | undefined;
   socket.on('game:start', () => {
-    const endTime: number = Date.now() + gameDuration;
-
+    session.setEndTime();
     session.createCoins(10);
-    io.emit('game:start', { ...session.getState(), endTime });
+    io.emit('game:start', session.getState());
 
     session.startGameLoop((gameState: GameState) => {
       io.emit('game:update', gameState);
@@ -35,10 +35,25 @@ io.on('connection', (socket) => {
 
     console.log('Game Started!');
 
-    setTimeout(() => {
+    endGameTimeout = setTimeout(() => {
       socket.emit('game:end');
       console.log('Game Ended!');
     }, gameDuration);
+  });
+
+  socket.on('game:pause', () => {
+    session.pauseGame(playerId);
+    clearTimeout(endGameTimeout);
+    io.emit('game:update', session.getState());
+  });
+
+  socket.on('game:resume', () => {
+    session.resumeGame(playerId);
+    endGameTimeout = setTimeout(() => {
+      socket.emit('game:end');
+      console.log('Game Ended!');
+    }, session.getTimeLeft());
+    io.emit('game:update', session.getState());
   });
 
   socket.on('userInput', (keyState: KeyState) => {
