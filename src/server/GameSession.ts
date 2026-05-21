@@ -9,6 +9,7 @@ import type {
   GameEntity,
   GameState,
   HitBox,
+  KeyState,
   Player,
 } from '../shared/types';
 import {
@@ -24,15 +25,18 @@ export class GameSession {
   private players: Map<string, Player>;
   private coins: Coin[];
   private gameLoopId: NodeJS.Timeout | null = null;
+  private lastCoinId: number;
 
   constructor() {
     this.players = new Map();
     this.coins = [];
+    this.lastCoinId = 0;
   }
 
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
+    for (const player of this.players.keys()) if (playerId === player) return;
     const spawnPosition = playerSpawnPositions[this.players.size]!;
     this.players.set(playerId, {
       id: playerId,
@@ -48,10 +52,15 @@ export class GameSession {
       let coin: Coin;
       let attempts = 0;
       while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
-        coin = { coordinates: generateCoinCoordinates(), size: COIN_SIZE };
+        coin = {
+          coordinates: generateCoinCoordinates(),
+          size: COIN_SIZE,
+          id: 'coin_' + (this.lastCoinId + 1),
+        };
         attempts++;
         if (this.isFreePosition(coin)) {
           this.coins.push(coin);
+          this.lastCoinId++;
           break;
         }
       }
@@ -88,6 +97,12 @@ export class GameSession {
       })),
       coins: this.coins,
     };
+  }
+
+  updateInput(playerId: string, keyState: KeyState): void {
+    const player = this.players.get(playerId);
+    if (!player) return;
+    player.input = keyState;
   }
 
   private updatePlayerPosition(deltaTime: number): void {

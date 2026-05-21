@@ -1,25 +1,85 @@
+import type {
+  GameStartPayload,
+  GameState,
+  KeyState,
+  MovementKeys,
+  RouteName,
+} from '../../shared/types';
 import '../../styling/game.css';
-import { startGame } from '../game';
+import {
+  resetGame,
+  createCoinElements,
+  createPlayerElements,
+  initBoard,
+  updateCoinElements,
+  updatePlayerElements,
+  createScoreElements,
+  updateScoreElements,
+  initTimer,
+} from '../game';
 import socket from '../socketClient';
-import type { RouteName } from '../../shared/types';
+
+const keyState: KeyState = {
+  w: false,
+  a: false,
+  s: false,
+  d: false,
+};
 
 export function mount(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
 ) {
   container.innerHTML =
-    '<div id="container">\n' +
-    '      <div id="board">\n' +
-    '        <div class="wall"></div>\n' +
-    '        <div class="player"></div>\n' +
-    '        <div class="coin"></div>\n' +
-    '        <div class="score"></div>\n' +
-    '        <div class="countdown"></div>\n' +
-    '      </div>\n' +
-    '    </div>';
+    '  <div id="container">\n' +
+    '    <div id="score-container"></div>\n' +
+    '    <div id="board">\n' +
+    '      <div class="countdown"></div>\n' +
+    '    </div>\n' +
+    '  </div>';
 
-  startGame();
+  initBoard();
+
+  socket.on('game:start', (GameStartPayload: GameStartPayload) => {
+    const { players, coins, endTime } = GameStartPayload;
+    initTimer(endTime);
+    createPlayerElements(players);
+    createCoinElements(coins);
+    createScoreElements(players);
+  });
+
+  socket.on('game:update', (gameState: GameState) => {
+    const { players, coins } = gameState;
+    updatePlayerElements(players);
+    updateCoinElements(coins);
+    updateScoreElements(players);
+  });
+
   socket.on('game:end', () => {
     navigate('Home');
   });
+
+  globalThis.addEventListener('keydown', handleKeyDown);
+  globalThis.addEventListener('keyup', handleKeyUp);
+}
+
+export function unmount() {
+  socket.off('game:start');
+  socket.off('game:update');
+  socket.off('game:end');
+  globalThis.removeEventListener('keydown', handleKeyDown);
+  globalThis.removeEventListener('keyup', handleKeyUp);
+  resetGame();
+}
+
+function handleKeyDown(e: KeyboardEvent): void {
+  const key = e.key.toLowerCase() as MovementKeys;
+  if (key in keyState) keyState[key] = true;
+  socket.emit('userInput', keyState);
+}
+
+function handleKeyUp(e: KeyboardEvent): void {
+  const key = e.key.toLowerCase() as MovementKeys;
+  if (key in keyState) keyState[key] = false;
+  socket.emit('userInput', keyState);
 }

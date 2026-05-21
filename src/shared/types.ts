@@ -20,13 +20,14 @@ export type HitBox = {
   bottom: number;
 };
 
-export interface GameEntity {
-  element: HTMLElement;
+export type GameEntity = {
   coordinates: Coordinates;
   size: number;
-}
+};
 
-export type Coin = GameEntity;
+export type Coin = GameEntity & {
+  id: string;
+};
 
 export type Player = GameEntity & {
   id: string;
@@ -42,6 +43,10 @@ export type PlayerSnapShot = GameEntity & {
 export type GameState = {
   players: PlayerSnapShot[];
   coins: Coin[];
+};
+
+export type GameStartPayload = GameState & {
+  endTime: number;
 };
 
 // --- SPA Routing Types ---

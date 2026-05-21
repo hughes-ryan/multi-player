@@ -45,8 +45,9 @@ export function getRandomCoordinate(
 }
 
 export function generateCoinCoordinates(): Coordinates {
-  const x = getRandomCoordinate(COIN_SIZE, BOARD_WIDTH);
-  const y = getRandomCoordinate(COIN_SIZE, BOARD_HEIGHT);
+  const margin: number = 5;
+  const x = getRandomCoordinate(COIN_SIZE + margin, BOARD_WIDTH - margin);
+  const y = getRandomCoordinate(COIN_SIZE + 5 + margin, BOARD_HEIGHT - margin);
   return { x, y };
 }
 

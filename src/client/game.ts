@@ -1,117 +1,141 @@
 import '../styling/game.css';
-import type { MovementKeys, KeyState, Player } from '../shared/types';
-import { getDeltaMovement } from './playerMovement';
-import {
-  handleCoinCollision,
-  handleSolidEntityCollision,
-} from './handleCollisions';
+import type { PlayerSnapShot, Coin } from '../shared/types';
 import './socketClient';
-import { renderPlayer } from './renderWorld';
-import { renderScore } from './renderUI';
+import { BOARD_HEIGHT, BOARD_WIDTH } from '../shared/gameConfig';
 import { renderTimer } from './renderUI';
-import handleGameCountdown from './handleGameCountdown';
 
-export function startGame(): void {
-  // Reuse board dimension defined in CSS
-  const styles: CSSStyleDeclaration = getComputedStyle(
-    document.documentElement,
-  );
-  const BOARD_WIDTH: number = Number.parseInt(
-    styles.getPropertyValue('--board-width'),
-  );
-  const BOARD_HEIGHT: number = Number.parseInt(
-    styles.getPropertyValue('--board-height'),
-  );
+// 'game.ts' to be renamed as 'gameRenderer.ts' later
 
-  const board: HTMLElement = document.getElementById('board')!;
-  function resizeBoard(): void {
-    const scale: number = Math.min(
-      globalThis.innerWidth / BOARD_WIDTH,
-      globalThis.innerHeight / BOARD_HEIGHT,
-    );
-    board.style.transform = `scale(${scale})`;
-  }
+let board: HTMLElement | null = null;
+let timerElement: HTMLElement | null = null;
+let scale: number = 1;
+let endTime: number = 0;
+let interval: ReturnType<typeof setInterval> | null = null;
+const playerElements: Map<string, HTMLElement> = new Map();
+const coinElements: Map<string, HTMLElement> = new Map();
+const scoreElements: Map<string, HTMLElement> = new Map();
+
+export function initBoard(): void {
+  board = document.getElementById('board')!;
+  timerElement = document.querySelector('.countdown')!;
+
   globalThis.addEventListener('resize', resizeBoard);
   resizeBoard();
+}
 
-  // Set player initial position
-  const playerElement: HTMLElement = document.querySelector('.player')!;
-  const player: Player = {
-    element: playerElement,
-    coordinates: { x: 50, y: 50 },
-    score: 0,
-    size: 50,
-    id: '',
-    input: {
-      w: false,
-      a: false,
-      s: false,
-      d: false,
-    },
-  };
-  const scoreElement: HTMLElement = document.querySelector('.score')!;
+export function initTimer(time: number) {
+  endTime = time;
+  if (interval !== null) {
+    clearInterval(interval);
+  }
 
-  // Player Movement
-  const keyState: KeyState = {
-    w: false,
-    a: false,
-    s: false,
-    d: false,
-  };
+  const updateTimer = () => {
+    const remainingMs = Math.max(0, endTime - Date.now());
+    const remainingSeconds = Math.ceil(remainingMs / 1000);
 
-  globalThis.addEventListener('keydown', (e: KeyboardEvent): void => {
-    const key = e.key.toLowerCase() as MovementKeys;
-    if (key in keyState) keyState[key] = true;
-  });
-
-  globalThis.addEventListener('keyup', (e: KeyboardEvent): void => {
-    const key = e.key.toLowerCase() as MovementKeys;
-    if (key in keyState) keyState[key] = false;
-  });
-
-  // Pause Game
-  let gamePaused: boolean = false;
-  globalThis.addEventListener('keydown', (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') {
-      gamePaused = !gamePaused;
-      console.log('Game Paused:', gamePaused);
+    if (remainingSeconds <= 0 && interval !== null) {
+      clearInterval(interval);
+      interval = null;
     }
-  });
+    if (!timerElement) return;
+    renderTimer(timerElement, remainingSeconds);
+  };
 
-  function update(deltaTime: number): void {
-    const { dx, dy } = getDeltaMovement(keyState, deltaTime);
-    const wallElements: NodeListOf<HTMLElement> =
-      document.querySelectorAll<HTMLElement>('.wall');
-    const coinElements: NodeListOf<HTMLElement> =
-      document.querySelectorAll<HTMLElement>('.coin');
-    // Update X
-    player.coordinates.x += dx;
-    handleSolidEntityCollision(player, 'x', dx, wallElements);
-    // Update Y
-    player.coordinates.y += dy;
-    handleSolidEntityCollision(player, 'y', dy, wallElements);
+  updateTimer();
+  interval = setInterval(updateTimer, 1000);
+}
 
-    handleCoinCollision(player, coinElements);
+export function createPlayerElements(players: PlayerSnapShot[]) {
+  if (!board) return;
+  for (const player of players) {
+    const playerElement = document.createElement('div');
+    playerElement.setAttribute('id', player.id);
+    playerElement.classList.add('player');
+    playerElement.style.height = `${player.size}px`;
+    playerElement.style.width = `${player.size}px`;
+    playerElement.style.transform = `translate(${player.coordinates.x - player.size / 2}px, ${player.coordinates.y - player.size / 2}px)`;
+    board.appendChild(playerElement);
+    playerElements.set(player.id, playerElement);
   }
+}
 
-  // Timer
-  const timerElement: HTMLElement = document.querySelector('.countdown')!;
-  let timeRemaining: number = 0;
-  handleGameCountdown((remaining: number) => {
-    timeRemaining = remaining;
-  });
-
-  // Game Loop
-  let lastTime: number = performance.now();
-
-  function gameLoop(timestamp: number): void {
-    const deltaTime: number = (timestamp - lastTime) / 1000;
-    update(deltaTime);
-    renderPlayer(player);
-    renderScore(scoreElement, player);
-    renderTimer(timerElement, timeRemaining);
-    lastTime = timestamp;
-    requestAnimationFrame(gameLoop);
+export function updatePlayerElements(players: PlayerSnapShot[]) {
+  for (const player of players) {
+    const playerElement = playerElements.get(player.id);
+    if (!playerElement) continue;
+    playerElement.style.transform = `translate(${player.coordinates.x - player.size / 2}px, ${player.coordinates.y - player.size / 2}px)`;
   }
-  requestAnimationFrame(gameLoop);
+}
+
+export function createCoinElements(coins: Coin[]) {
+  if (!board) return;
+  for (const coin of coins) {
+    const coinElement = document.createElement('div');
+    coinElement.setAttribute('id', coin.id);
+    coinElement.classList.add('coin');
+    coinElement.style.height = `${coin.size}px`;
+    coinElement.style.width = `${coin.size}px`;
+    coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;
+    board.appendChild(coinElement);
+    coinElements.set(coin.id, coinElement);
+  }
+}
+
+export function updateCoinElements(coins: Coin[]) {
+  const coinIdSet = new Set<string>();
+  for (const coin of coins) coinIdSet.add(coin.id);
+
+  const toRemove: string[] = [];
+  for (const [id, element] of coinElements.entries()) {
+    if (!coinIdSet.has(id)) {
+      element.remove();
+      toRemove.push(id);
+    }
+  }
+  for (const id of toRemove) coinElements.delete(id);
+}
+
+export function createScoreElements(players: PlayerSnapShot[]) {
+  const scoreContainer = document.getElementById('score-container');
+  if (!scoreContainer) return;
+  for (const player of players) {
+    const scoreElement = document.createElement('div');
+    scoreElement.setAttribute('id', `${player.id}-score`);
+    scoreElement.textContent = `player ${player.id.substring(0, 3)}: ${player.score}`;
+    scoreElement.classList.add('score');
+    scoreContainer.appendChild(scoreElement);
+    scoreElements.set(player.id, scoreElement);
+  }
+}
+
+export function updateScoreElements(players: PlayerSnapShot[]) {
+  for (const player of players) {
+    const scoreElement = scoreElements.get(player.id);
+    if (!scoreElement) continue;
+    scoreElement.textContent = `player ${player.id.substring(0, 3)}: ${player.score}`;
+  }
+}
+
+export function resetGame() {
+  globalThis.removeEventListener('resize', resizeBoard);
+  scale = 1;
+  board = null;
+
+  for (const playerElement of playerElements.values()) playerElement.remove(); // remove DOM elements
+  playerElements.clear(); // clear key-value pairs from the Map
+
+  for (const coinElement of coinElements.values()) coinElement.remove();
+  coinElements.clear();
+
+  for (const scoreElement of scoreElements.values()) scoreElement.remove();
+  scoreElements.clear();
+}
+
+function resizeBoard(): void {
+  scale = Math.min(
+    globalThis.innerWidth / BOARD_WIDTH,
+    globalThis.innerHeight / BOARD_HEIGHT,
+  );
+  if (!board) return;
+  board.style.transform = `scale(${scale})`;
 }
