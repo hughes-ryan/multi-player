@@ -27,6 +27,8 @@ const keyState: KeyState = {
   d: false,
 };
 
+let gamePaused = false;
+
 export function mount(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
@@ -50,10 +52,11 @@ export function mount(
   });
 
   socket.on('game:update', (gameState: GameState) => {
-    const { players, coins } = gameState;
+    const { players, coins, paused } = gameState;
     updatePlayerElements(players);
     updateCoinElements(coins);
     updateScoreElements(players);
+    gamePaused = paused;
   });
 
   socket.on('game:end', () => {
@@ -75,22 +78,28 @@ export function unmount() {
 
 function handleKeyDown(e: KeyboardEvent): void {
   const key = e.key.toLowerCase() as MovementKeys;
-  if (key in keyState) keyState[key] = true;
-  socket.emit('userInput', keyState);
+  if (key in keyState) {
+    if (gamePaused) return;
+    keyState[key] = true;
+    socket.emit('userInput', keyState);
+  }
 }
 
 function handleKeyUp(e: KeyboardEvent): void {
   const key = e.key.toLowerCase() as MovementKeys;
-  if (key in keyState) keyState[key] = false;
-  socket.emit('userInput', keyState);
+  if (key in keyState) {
+    if (gamePaused) return;
+    keyState[key] = false;
+    socket.emit('userInput', keyState);
+  }
 }
 
 // Pause Game
-let gamePaused: boolean = false;
+let playerPaused: boolean = false;
 globalThis.addEventListener('keydown', (e: KeyboardEvent): void => {
   if (e.key === 'Escape') {
-    gamePaused = !gamePaused;
-    console.log('Game Paused:', gamePaused);
-    handlePauseGame(gamePaused);
+    playerPaused = !playerPaused;
+    console.log('Game Paused:', playerPaused);
+    handlePauseGame(playerPaused);
   }
 });

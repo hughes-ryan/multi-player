@@ -45,6 +45,7 @@ export type PlayerSnapShot = GameEntity & {
 export type GameState = {
   players: PlayerSnapShot[];
   coins: Coin[];
+  paused: boolean;
 };
 
 export type GameStartPayload = GameState & {

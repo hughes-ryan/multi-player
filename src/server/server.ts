@@ -45,14 +45,17 @@ io.on('connection', (socket) => {
   socket.on('game:pause', () => {
     session.pauseGame(playerId);
     clearTimeout(endGameTimeout);
+    io.emit('game:update', session.getState());
   });
 
   socket.on('game:resume', () => {
     session.resumeGame(playerId);
+    const endTime: number | null = session.getEndTime();
     endGameTimeout = setTimeout(() => {
       socket.emit('game:end');
       console.log('Game Ended!');
     }, session.getTimeLeft());
+    io.emit('game:update', { ...session.getState(), endTime });
   });
 
   socket.on('userInput', (keyState: KeyState) => {

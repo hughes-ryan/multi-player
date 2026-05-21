@@ -105,6 +105,7 @@ export class GameSession {
         score: player.score,
       })),
       coins: this.coins,
+      paused: this.isPaused,
     };
   }
 
