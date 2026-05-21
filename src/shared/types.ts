@@ -46,10 +46,7 @@ export type GameState = {
   players: PlayerSnapShot[];
   coins: Coin[];
   paused: boolean;
-};
-
-export type GameStartPayload = GameState & {
-  endTime: number;
+  endTime: number | null;
 };
 
 // --- SPA Routing Types ---

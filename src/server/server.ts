@@ -26,9 +26,8 @@ io.on('connection', (socket) => {
   let endGameTimeout: NodeJS.Timeout | undefined;
   socket.on('game:start', () => {
     session.setEndTime();
-    const endTime: number | null = session.getEndTime();
     session.createCoins(10);
-    io.emit('game:start', { ...session.getState(), endTime });
+    io.emit('game:start', { ...session.getState() });
 
     session.startGameLoop((gameState: GameState) => {
       io.emit('game:update', gameState);
@@ -50,12 +49,11 @@ io.on('connection', (socket) => {
 
   socket.on('game:resume', () => {
     session.resumeGame(playerId);
-    const endTime: number | null = session.getEndTime();
     endGameTimeout = setTimeout(() => {
       socket.emit('game:end');
       console.log('Game Ended!');
     }, session.getTimeLeft());
-    io.emit('game:update', { ...session.getState(), endTime });
+    io.emit('game:update', { ...session.getState() });
   });
 
   socket.on('userInput', (keyState: KeyState) => {

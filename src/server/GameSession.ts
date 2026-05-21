@@ -106,6 +106,7 @@ export class GameSession {
       })),
       coins: this.coins,
       paused: this.isPaused,
+      endTime: this.endTime,
     };
   }
 

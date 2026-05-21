@@ -10,6 +10,7 @@ let board: HTMLElement | null = null;
 let timerElement: HTMLElement | null = null;
 let scale: number = 1;
 let endTime: number = 0;
+let remainingSeconds: number = 0;
 let interval: ReturnType<typeof setInterval> | null = null;
 const playerElements: Map<string, HTMLElement> = new Map();
 const coinElements: Map<string, HTMLElement> = new Map();
@@ -31,7 +32,7 @@ export function initTimer(time: number) {
 
   const updateTimer = () => {
     const remainingMs = Math.max(0, endTime - Date.now());
-    const remainingSeconds = Math.ceil(remainingMs / 1000);
+    remainingSeconds = Math.ceil(remainingMs / 1000);
 
     if (remainingSeconds <= 0 && interval !== null) {
       clearInterval(interval);
@@ -43,6 +44,14 @@ export function initTimer(time: number) {
 
   updateTimer();
   interval = setInterval(updateTimer, 1000);
+}
+
+export function freezeTimer(): void {
+  if (interval !== null) {
+    clearInterval(interval);
+    interval = null;
+  }
+  if (timerElement) renderTimer(timerElement, remainingSeconds);
 }
 
 export function createPlayerElements(players: PlayerSnapShot[]) {
