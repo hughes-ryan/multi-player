@@ -18,6 +18,7 @@ import {
   initTimer,
 } from '../game';
 import socket from '../socketClient';
+import { handlePauseGame } from '../handlePauseGame';
 
 const keyState: KeyState = {
   w: false,
@@ -83,3 +84,13 @@ function handleKeyUp(e: KeyboardEvent): void {
   if (key in keyState) keyState[key] = false;
   socket.emit('userInput', keyState);
 }
+
+// Pause Game
+let gamePaused: boolean = false;
+globalThis.addEventListener('keydown', (e: KeyboardEvent): void => {
+  if (e.key === 'Escape') {
+    gamePaused = !gamePaused;
+    console.log('Game Paused:', gamePaused);
+    handlePauseGame(gamePaused);
+  }
+});

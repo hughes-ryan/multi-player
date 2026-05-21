@@ -1,5 +1,6 @@
 import {
   COIN_SIZE,
+  gameDuration,
   MAX_COIN_GENERATION_ATTEMPTS,
   PLAYER_SIZE,
   TICK_RATE,
@@ -26,11 +27,19 @@ export class GameSession {
   private coins: Coin[];
   private gameLoopId: NodeJS.Timeout | null = null;
   private lastCoinId: number;
+  private endTime: number | null = null;
+  private isPaused: boolean;
+  private pausedBy: number | null = null;
+  private pausedAt: number | null = null;
 
   constructor() {
     this.players = new Map();
     this.coins = [];
     this.lastCoinId = 0;
+    this.endTime = null;
+    this.isPaused = false;
+    this.pausedAt = null;
+    this.pausedBy = null;
   }
 
   addPlayer(playerId: string): void {
@@ -141,5 +150,36 @@ export class GameSession {
       if (checkAABBCollision(entityHitBox, coinHitBox)) return false;
     }
     return true;
+  }
+
+  setEndTime(): void {
+    const now: number = Date.now();
+    this.endTime = now + gameDuration;
+  }
+
+  getEndTime(): number | null {
+    return this.endTime;
+  }
+
+  getTimeLeft(): number {
+    if (this.endTime) return this.endTime - Date.now();
+    else return 0;
+  }
+
+  pauseGame(playerId: number): void {
+    this.isPaused = true;
+    this.pausedAt = Date.now();
+    this.pausedBy = playerId;
+  }
+
+  resumeGame(playerId: number): void {
+    if (this.endTime === null) return;
+    if (this.pausedAt === null || !this.isPaused) return;
+    if (playerId !== this.pausedBy) return;
+    const resumedAt: number = Date.now();
+    this.endTime = this.endTime + (resumedAt - this.pausedAt);
+    this.isPaused = false;
+    this.pausedAt = null;
+    this.pausedBy = null;
   }
 }

@@ -35,6 +35,8 @@ export type Player = GameEntity & {
   input: KeyState;
 };
 
+// --- Server Types ---
+
 export type PlayerSnapShot = GameEntity & {
   id: string;
   score: number;
