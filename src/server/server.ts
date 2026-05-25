@@ -49,6 +49,7 @@ io.on('connection', (socket) => {
       session &&
       session.getState().players.some((player) => player.id === playerId)
     ) {
+      session.updateInput(playerId, { w: false, a: false, s: false, d: false });
       socket.emit('game:rejoin:success', session.getState());
     } else {
       socket.emit('game:rejoin:failed');
