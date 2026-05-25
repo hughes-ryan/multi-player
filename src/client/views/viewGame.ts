@@ -83,7 +83,7 @@ export function mount(
 
   socket.on('game:end', () => {
     localStorage.removeItem('inGame');
-    console.log('Game Ended');
+    console.log('Game Ended!');
     navigate('Home');
   });
 

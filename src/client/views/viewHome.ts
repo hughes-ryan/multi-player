@@ -17,8 +17,11 @@ export function mount(
   startGame = container.querySelector('#start-game');
   handleStartClick = () => {
     socket.emit('game:start');
-    navigate('Game');
   };
+
+  socket.on('game:launch', () => {
+    navigate('Game');
+  });
 
   startGame?.addEventListener('click', handleStartClick);
 }
