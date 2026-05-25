@@ -45,17 +45,13 @@ io.on('connection', (socket) => {
   });
 
   socket.on('game:rejoin', (playerId) => {
-    console.log(session);
-    console.log('game:rejoin received');
     if (
       session &&
       session.getState().players.some((player) => player.id === playerId)
     ) {
       socket.emit('game:rejoin:success', session.getState());
-      console.log('rejoined succeeded');
     } else {
       socket.emit('game:rejoin:failed');
-      console.log('rejoined failed');
     }
   });
 

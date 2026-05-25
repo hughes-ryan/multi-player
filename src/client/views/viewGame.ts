@@ -48,7 +48,6 @@ export function mount(
   const playerId: string | null = localStorage.getItem('playerId') || null;
   if (localStorage.getItem('inGame') && playerId) {
     socket.emit('game:rejoin', playerId);
-    console.log('emited game:rejoin');
   }
 
   socket.on('game:start', (gameState: GameState) => {
