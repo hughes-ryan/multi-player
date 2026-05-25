@@ -90,7 +90,7 @@ export class GameSession {
     this.gameLoopId = setInterval(tick, 1000 / TICK_RATE);
   }
 
-  destroy() {
+  stopGameLoop() {
     if (this.gameLoopId) {
       clearInterval(this.gameLoopId);
       this.gameLoopId = null;

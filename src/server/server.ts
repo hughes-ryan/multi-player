@@ -16,7 +16,7 @@ const io = new Server(server, {
 });
 
 let session: GameSession | null = null;
-let playerIds: Set<string> = new Set();
+const playerIds: Set<string> = new Set();
 
 io.on('connection', (socket) => {
   const playerId = socket.handshake.auth.playerId;
@@ -39,16 +39,13 @@ io.on('connection', (socket) => {
     endGameTimeout = setTimeout(() => {
       io.emit('game:end');
       console.log('Game Ended!');
-      if (session) session.destroy();
+      session?.stopGameLoop();
       session = null;
     }, gameDuration);
   });
 
   socket.on('game:rejoin', (playerId) => {
-    if (
-      session &&
-      session.getState().players.some((player) => player.id === playerId)
-    ) {
+    if (session?.getState().players.some((player) => player.id === playerId)) {
       session.updateInput(playerId, { w: false, a: false, s: false, d: false });
       socket.emit('game:rejoin:success', session.getState());
     } else {
