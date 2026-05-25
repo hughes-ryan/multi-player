@@ -46,6 +46,9 @@ export class GameSession {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
     for (const player of this.players.keys()) if (playerId === player) return;
+    console.log(this.players);
+    console.log('incoming playerId: ', playerId);
+
     const spawnPosition = playerSpawnPositions[this.players.size]!;
     this.players.set(playerId, {
       id: playerId,
@@ -89,7 +92,7 @@ export class GameSession {
     this.gameLoopId = setInterval(tick, 1000 / TICK_RATE);
   }
 
-  endGame() {
+  destroy() {
     if (this.gameLoopId) {
       clearInterval(this.gameLoopId);
       this.gameLoopId = null;
