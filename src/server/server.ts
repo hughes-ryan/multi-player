@@ -27,6 +27,7 @@ io.on('connection', (socket) => {
   socket.on('game:start', () => {
     session.setEndTime();
     session.createCoins(10);
+    io.emit('game:launch');
     io.emit('game:start', session.getState());
 
     session.startGameLoop((gameState: GameState) => {
@@ -36,7 +37,7 @@ io.on('connection', (socket) => {
     console.log('Game Started!');
 
     endGameTimeout = setTimeout(() => {
-      socket.emit('game:end');
+      io.emit('game:end');
       console.log('Game Ended!');
     }, gameDuration);
   });
@@ -50,7 +51,7 @@ io.on('connection', (socket) => {
   socket.on('game:resume', () => {
     session.resumeGame(playerId);
     endGameTimeout = setTimeout(() => {
-      socket.emit('game:end');
+      io.emit('game:end');
       console.log('Game Ended!');
     }, session.getTimeLeft());
     io.emit('game:update', session.getState());

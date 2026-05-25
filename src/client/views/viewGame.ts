@@ -74,6 +74,7 @@ export function mount(
   });
 
   socket.on('game:end', () => {
+    console.log('Game Ended!');
     navigate('Home');
   });
 
