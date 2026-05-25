@@ -7,6 +7,7 @@ import type {
 } from '../../shared/types';
 import '../../styling/game.css';
 import '../../styling/GameOverMenu.css';
+import '../../styling/PauseMenu.css';
 import {
   resetGame,
   createCoinElements,
@@ -22,6 +23,7 @@ import {
 import socket from '../socketClient';
 import { handlePauseGame } from '../handlePauseGame';
 import { overlayEndScreen } from './overlayEndScreen';
+import { overlayPauseMenu } from './overlayPauseMenu';
 
 const keyState: KeyState = {
   w: false,
@@ -44,7 +46,7 @@ export function mount(
         <div id="board">
           <div class="countdown"></div>
         </div>
-        <section id="end-screen"></section>
+        <section id="menu"></section>
       </div>`;
 
   initBoard();
@@ -69,8 +71,16 @@ export function mount(
   });
 
   let playersArray: PlayerSnapShot[] | null = null;
-  socket.on('game:update', (gameState: GameState) => {
-    const { players, coins, paused: incomingPauseUpdate, endTime } = gameState;
+
+  const menu = container.querySelector<HTMLElement>('#menu');
+  socket.on('game:update', (gameState: GameState & { pausedBy?: string }) => {
+    const {
+      players,
+      coins,
+      paused: incomingPauseUpdate,
+      endTime,
+      pausedBy,
+    } = gameState;
     playersArray = players;
     updatePlayerElements(players);
     updateCoinElements(coins);
@@ -78,6 +88,11 @@ export function mount(
 
     if (gameIsPaused != incomingPauseUpdate && incomingPauseUpdate) {
       freezeTimer();
+      if (menu && pausedBy) overlayPauseMenu(menu, navigate, pausedBy);
+    }
+
+    if (gameIsPaused != incomingPauseUpdate && !incomingPauseUpdate) {
+      if (menu) menu.innerHTML = '';
     }
     gameIsPaused = incomingPauseUpdate;
 
@@ -91,9 +106,8 @@ export function mount(
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
     isGameOver = true;
-    const endScreen = container.querySelector<HTMLElement>('#end-screen');
-    if (isGameOver && endScreen && playersArray)
-      overlayEndScreen(endScreen, navigate, playersArray);
+    if (isGameOver && menu && playersArray)
+      overlayEndScreen(menu, navigate, playersArray);
   });
 
   globalThis.addEventListener('keydown', handleKeyDown);

@@ -175,6 +175,10 @@ export class GameSession {
     this.pausedBy = playerId;
   }
 
+  getPausedBy(){
+    return this.pausedBy;
+  }
+
   resumeGame(playerId: number): void {
     if (this.endTime === null) return;
     if (this.pausedAt === null || !this.isPaused) return;

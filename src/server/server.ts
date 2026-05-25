@@ -57,7 +57,10 @@ io.on('connection', (socket) => {
     if (session) {
       session.pauseGame(playerId);
       clearTimeout(endGameTimeout);
-      io.emit('game:update', session.getState());
+      io.emit('game:update', {
+        ...session.getState(),
+        pausedBy: session.getPausedBy(),
+      });
     }
   });
 
