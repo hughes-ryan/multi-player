@@ -30,20 +30,25 @@ const keyState: KeyState = {
 let playerPaused: boolean = false; // if this player paused
 let gameIsPaused: boolean = false; // if game is paused
 let currentEndTime: number | null = null;
+let isGameOver: boolean = false;
 
 export function mount(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
 ): void {
-  container.innerHTML =
-    '  <div id="container">\n' +
-    '    <div id="score-container"></div>\n' +
-    '    <div id="board">\n' +
-    '      <div class="countdown"></div>\n' +
-    '    </div>\n' +
-    '  </div>';
+  container.innerHTML = `<div id="container">
+        <div id="score-container"></div>
+        <div id="board">
+          <div class="countdown"></div>
+        </div>
+        <section id="end-screen"></section>
+      </div>`;
 
   initBoard();
+
+  if (isGameOver) {
+    const endScreen = container.querySelector('.end-screen');
+  }
 
   socket.on('game:start', (gameState: GameState) => {
     const { players, coins, endTime } = gameState;
