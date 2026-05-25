@@ -5,7 +5,7 @@
 }
 
 
-.pause-overlay {
+.blur-overlay {
     width: 100%;
     height: 100%;
     display: flex;
@@ -14,12 +14,16 @@
     backdrop-filter: blur(10px);
 }
 
+.menu-content {
+    color: white;
+    text-align: center;
+}
+
 .pause-message {
     color: white;
     text-align: center;
 }
 
-.paused-content {
-    color: white;
-    text-align: center;
+.winningPlayerMessage {
+    color: gold;
 }

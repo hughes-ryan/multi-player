@@ -5,8 +5,8 @@ export function overlayPauseMenu(
   navigate: (name: RouteName) => void,
   pausedBy: string,
 ) {
-  container.innerHTML = `<div class="pause-overlay">
-	      <div class="pause-menu-content">
+  container.innerHTML = `<div class="blur-overlay">
+	      <div class="menu-content">
 	        <h1 class="pause-message">Game Paused</h1>
 	        <div class="paused-content"></div>
 	        <button class="exit-btn">Exit Game</button>

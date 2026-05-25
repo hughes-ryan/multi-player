@@ -6,8 +6,8 @@ export function overlayEndScreen(
   navigate: (name: RouteName) => void,
   players: PlayerSnapShot[],
 ) {
-  container.innerHTML = `<div class="end-overlay">
-      <div class="end-content">
+  container.innerHTML = `<div class="blur-overlay">
+      <div class="menu-content">
         <h2>Game Over</h2>
         <h1 class="winningPlayerMessage"></h1>
         <p>Player Scoreboard</p>

@@ -6,8 +6,7 @@ import type {
   RouteName,
 } from '../../shared/types';
 import '../../styling/game.css';
-import '../../styling/GameOverMenu.css';
-import '../../styling/PauseMenu.css';
+import '../../styling/menu.css';
 import {
   resetGame,
   createCoinElements,
@@ -51,6 +50,8 @@ export function mount(
 
   initBoard();
 
+  const menu = container.querySelector<HTMLElement>('#menu');
+
   const playerId: string | null = localStorage.getItem('playerId') || null;
   if (localStorage.getItem('inGame') && playerId) {
     socket.emit('game:rejoin', playerId);
@@ -60,6 +61,7 @@ export function mount(
     localStorage.setItem('inGame', 'true');
     initElements(gameState);
     isGameOver = false;
+    if (menu) menu.innerHTML = '';
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
@@ -72,7 +74,6 @@ export function mount(
 
   let playersArray: PlayerSnapShot[] | null = null;
 
-  const menu = container.querySelector<HTMLElement>('#menu');
   socket.on('game:update', (gameState: GameState & { pausedBy?: string }) => {
     const {
       players,

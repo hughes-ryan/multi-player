@@ -70,6 +70,8 @@ io.on('connection', (socket) => {
       endGameTimeout = setTimeout(() => {
         io.emit('game:end');
         console.log('Game Ended!');
+        session?.stopGameLoop();
+        session = null;
       }, session.getTimeLeft());
       io.emit('game:update', session.getState());
     }
