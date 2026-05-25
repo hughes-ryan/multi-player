@@ -45,15 +45,22 @@ export function mount(
 
   initBoard();
 
+  const playerId: string | null = localStorage.getItem('playerId') || null;
+  if (localStorage.getItem('inGame') && playerId) {
+    socket.emit('game:rejoin', playerId);
+  }
+
   socket.on('game:start', (gameState: GameState) => {
-    const { players, coins, endTime } = gameState;
-    if (endTime) {
-      currentEndTime = endTime;
-      initTimer(currentEndTime);
-    }
-    createPlayerElements(players);
-    createCoinElements(coins);
-    createScoreElements(players);
+    localStorage.setItem('inGame', 'true');
+    initElements(gameState);
+  });
+
+  socket.on('game:rejoin:success', (gameState: GameState) => {
+    initElements(gameState);
+  });
+
+  socket.on('game:rejoin:failed', () => {
+    navigate('Home');
   });
 
   socket.on('game:update', (gameState: GameState) => {
@@ -74,6 +81,7 @@ export function mount(
   });
 
   socket.on('game:end', () => {
+    localStorage.removeItem('inGame');
     console.log('Game Ended!');
     navigate('Home');
   });
@@ -115,4 +123,16 @@ function handleKeyUp(e: KeyboardEvent): void {
     keyState[key] = false;
     socket.emit('userInput', keyState);
   }
+}
+
+function initElements(gameState: GameState) {
+  const { players, coins, endTime } = gameState;
+
+  if (endTime) {
+    currentEndTime = endTime;
+    initTimer(currentEndTime);
+  }
+  createPlayerElements(players);
+  createCoinElements(coins);
+  createScoreElements(players);
 }
