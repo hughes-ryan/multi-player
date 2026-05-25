@@ -57,6 +57,7 @@ export function mount(
   socket.on('game:start', (gameState: GameState) => {
     localStorage.setItem('inGame', 'true');
     initElements(gameState);
+    isGameOver = false;
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
@@ -91,7 +92,7 @@ export function mount(
     console.log('Game Ended!');
     isGameOver = true;
     const endScreen = container.querySelector<HTMLElement>('#end-screen');
-    if (endScreen && playersArray)
+    if (isGameOver && endScreen && playersArray)
       overlayEndScreen(endScreen, navigate, playersArray);
   });
 
