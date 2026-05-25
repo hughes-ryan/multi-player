@@ -9,56 +9,71 @@ const port = 3000;
 const app = express();
 const server = createServer(app);
 
-// Sockets
 const io = new Server(server, {
   cors: {
     origin: 'http://localhost:5173',
   },
 });
 
-const session = new GameSession();
+let session: GameSession | null = null;
+const playerIds: Set<string> = new Set();
 
 io.on('connection', (socket) => {
   const playerId = socket.handshake.auth.playerId;
   console.log(`Client connected: ${socket.id}\nplayerId: ${playerId}`);
-  session.addPlayer(playerId);
+  playerIds.add(playerId);
 
   let endGameTimeout: NodeJS.Timeout | undefined;
   socket.on('game:start', () => {
+    session = new GameSession();
+    for (const playerId of playerIds) session.addPlayer(playerId);
     session.setEndTime();
     session.createCoins(10);
     io.emit('game:launch');
     io.emit('game:start', session.getState());
-
     session.startGameLoop((gameState: GameState) => {
       io.emit('game:update', gameState);
     });
-
     console.log('Game Started!');
 
     endGameTimeout = setTimeout(() => {
       io.emit('game:end');
       console.log('Game Ended!');
+      session?.stopGameLoop();
+      session = null;
     }, gameDuration);
   });
 
+  socket.on('game:rejoin', (playerId) => {
+    if (session?.getState().players.some((player) => player.id === playerId)) {
+      session.updateInput(playerId, { w: false, a: false, s: false, d: false });
+      socket.emit('game:rejoin:success', session.getState());
+    } else {
+      socket.emit('game:rejoin:failed');
+    }
+  });
+
   socket.on('game:pause', () => {
-    session.pauseGame(playerId);
-    clearTimeout(endGameTimeout);
-    io.emit('game:update', session.getState());
+    if (session) {
+      session.pauseGame(playerId);
+      clearTimeout(endGameTimeout);
+      io.emit('game:update', session.getState());
+    }
   });
 
   socket.on('game:resume', () => {
-    session.resumeGame(playerId);
-    endGameTimeout = setTimeout(() => {
-      io.emit('game:end');
-      console.log('Game Ended!');
-    }, session.getTimeLeft());
-    io.emit('game:update', session.getState());
+    if (session) {
+      session.resumeGame(playerId);
+      endGameTimeout = setTimeout(() => {
+        io.emit('game:end');
+        console.log('Game Ended!');
+      }, session.getTimeLeft());
+      io.emit('game:update', session.getState());
+    }
   });
 
   socket.on('userInput', (keyState: KeyState) => {
-    session.updateInput(playerId, keyState);
+    if (session) session.updateInput(playerId, keyState);
   });
 
   socket.on('disconnect', () => {
