@@ -18,6 +18,7 @@ import {
   updateScoreElements,
   initTimer,
   freezeTimer,
+  clearElements,
 } from '../game';
 import socket from '../socketClient';
 import { handlePauseGame } from '../handlePauseGame';
@@ -56,11 +57,13 @@ export function mount(
 
   socket.on('game:start', (gameState: GameState) => {
     localStorage.setItem('inGame', 'true');
+    clearElements();
     initElements(gameState);
     isGameOver = false;
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
+    clearElements();
     initElements(gameState);
   });
 
