@@ -1,7 +1,50 @@
-export function overlayEndScree(container: HTMLElement): void {
-  container.innerHTML =
-    `<section>
-      <h1>Game Over</h1>
-      <h2>Player Wins!</h2>
-    </section>`
+import type { PlayerSnapShot, RouteName } from '../../shared/types';
+import socket from '../socketClient';
+
+export function overlayEndScreen(
+  container: HTMLElement,
+  navigate: (name: RouteName) => void,
+  players: PlayerSnapShot[],
+) {
+  container.innerHTML = `<div class="end-overlay">
+      <div class="end-content">
+        <h2>Game Over</h2>
+        <h1 class="winningPlayerMessage"></h1>
+        <p>Player Scoreboard</p>
+        <div class="scoreboard"></div>
+        <button class="replay-btn">Play Again</button>
+        <button class="exit-btn">Exit Game</button>
+      </div>
+    </div>
+`;
+
+  const playersSortedByScore = [...players].sort((a, b) => b.score - a.score);
+  const winner = playersSortedByScore[0];
+
+  const winningPlayerMessage = container.querySelector<HTMLElement>(
+    '.winningPlayerMessage',
+  );
+  if (winningPlayerMessage && winner) {
+    winningPlayerMessage.textContent = `Player ${winner.id.substring(0, 3)} Wins!`;
+  }
+
+  const scoreboard = container.querySelector<HTMLElement>('.scoreboard');
+  if (scoreboard) {
+    scoreboard.innerHTML = '';
+    for (const player of playersSortedByScore) {
+      const row = document.createElement('div');
+      row.textContent = `player ${player.id.substring(0, 3)}: ${player.score}`;
+      scoreboard.appendChild(row);
+    }
+  }
+
+  const exitBtn = container.querySelector('.exit-btn');
+  exitBtn?.addEventListener('click', () => {
+    navigate('Home');
+  });
+
+  const replayBtn = container.querySelector('.replay-btn');
+  replayBtn?.addEventListener('click', () => {
+    socket.emit('game:start');
+  });
 }

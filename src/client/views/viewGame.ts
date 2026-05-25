@@ -2,9 +2,11 @@ import type {
   GameState,
   KeyState,
   MovementKeys,
+  PlayerSnapShot,
   RouteName,
 } from '../../shared/types';
 import '../../styling/game.css';
+import '../../styling/GameOverMenu.css';
 import {
   resetGame,
   createCoinElements,
@@ -19,6 +21,7 @@ import {
 } from '../game';
 import socket from '../socketClient';
 import { handlePauseGame } from '../handlePauseGame';
+import { overlayEndScreen } from './overlayEndScreen';
 
 const keyState: KeyState = {
   w: false,
@@ -46,10 +49,6 @@ export function mount(
 
   initBoard();
 
-  if (isGameOver) {
-    const endScreen = container.querySelector('.end-screen');
-  }
-
   socket.on('game:start', (gameState: GameState) => {
     const { players, coins, endTime } = gameState;
     if (endTime) {
@@ -61,8 +60,10 @@ export function mount(
     createScoreElements(players);
   });
 
+  let playersArray: PlayerSnapShot[] | null = null;
   socket.on('game:update', (gameState: GameState) => {
     const { players, coins, paused: incomingPauseUpdate, endTime } = gameState;
+    playersArray = players;
     updatePlayerElements(players);
     updateCoinElements(coins);
     updateScoreElements(players);
@@ -80,7 +81,10 @@ export function mount(
 
   socket.on('game:end', () => {
     console.log('Game Ended!');
-    navigate('Home');
+    isGameOver = true;
+    const endScreen = container.querySelector<HTMLElement>('#end-screen');
+    if (endScreen && playersArray)
+      overlayEndScreen(endScreen, navigate, playersArray);
   });
 
   globalThis.addEventListener('keydown', handleKeyDown);
@@ -97,6 +101,7 @@ export function unmount() {
 }
 
 function handleKeyDown(e: KeyboardEvent): void {
+  if (isGameOver) return;
   // Pause
   if (e.key === 'Escape') {
     playerPaused = !playerPaused;
@@ -113,6 +118,7 @@ function handleKeyDown(e: KeyboardEvent): void {
 }
 
 function handleKeyUp(e: KeyboardEvent): void {
+  if (isGameOver) return;
   // Stop Movement
   const key = e.key.toLowerCase() as MovementKeys;
   if (key in keyState) {
