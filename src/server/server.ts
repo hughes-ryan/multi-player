@@ -1,7 +1,7 @@
 import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
-import { gameDuration } from '../shared/gameConfig';
+import { COIN_NUMBER, gameDuration } from '../shared/gameConfig';
 import { GameSession } from './GameSession';
 import type { GameState, KeyState } from '../shared/types';
 
@@ -27,7 +27,7 @@ io.on('connection', (socket) => {
     session = new GameSession();
     for (const playerId of playerIds) session.addPlayer(playerId);
     session.setEndTime();
-    session.createCoins(10);
+    session.createCoins(COIN_NUMBER);
     io.emit('game:launch');
     io.emit('game:start', session.getState());
     session.startGameLoop((gameState: GameState) => {

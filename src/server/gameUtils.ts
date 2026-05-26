@@ -12,6 +12,8 @@ import type {
   Player,
 } from '../shared/types';
 
+// Collision
+
 export function getEntityHitBox(entity: GameEntity): HitBox {
   const half = entity.size / 2;
   return {
@@ -31,7 +33,9 @@ export function checkAABBCollision(hitBoxA: HitBox, hitBoxB: HitBox): boolean {
   );
 }
 
-export function getRandomCoordinate(
+// Spawning
+
+function getRandomCoordinate(
   entitySize: number,
   boundaryDimension: number,
 ): number {
@@ -58,6 +62,8 @@ export const playerSpawnPositions: Coordinates[] = [
   { x: BOARD_WIDTH - 50, y: BOARD_HEIGHT - 50 },
 ];
 
+// Position/Movement
+
 export function getDeltaMovement(
   keyState: KeyState,
   deltaTime: number,
@@ -77,7 +83,6 @@ export function getDeltaMovement(
   return { dx, dy };
 }
 
-// to be moved to frontend
 export function keepWithinBounds(player: Player): void {
   const half = player.size / 2;
   player.coordinates.x = Math.max(
