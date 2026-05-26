@@ -2,7 +2,6 @@ import type {
   GameState,
   KeyState,
   MovementKeys,
-  PlayerSnapShot,
   RouteName,
 } from '../../shared/types';
 import '../../styling/game.css';
@@ -35,7 +34,7 @@ const keyState: KeyState = {
 let playerPaused: boolean = false; // if this player paused
 let gameIsPaused: boolean = false; // if game is paused
 let currentEndTime: number | null = null;
-let isGameOver: boolean = false;
+let isGameOver: boolean;
 
 export function mount(
   container: HTMLElement,
@@ -63,7 +62,6 @@ export function mount(
     clearElements();
     initElements(gameState);
     isGameOver = false;
-    if (menu) menu.innerHTML = '';
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
@@ -77,8 +75,6 @@ export function mount(
     navigate('Home');
   });
 
-  let playersArray: PlayerSnapShot[] | null = null;
-
   socket.on('game:update', (gameState: GameState & { pausedBy?: string }) => {
     const {
       players,
@@ -87,7 +83,6 @@ export function mount(
       endTime,
       pausedBy,
     } = gameState;
-    playersArray = players;
     updatePlayerElements(players);
     updateCoinElements(coins);
     updateScoreElements(players);
@@ -95,9 +90,7 @@ export function mount(
     if (gameIsPaused != incomingPauseUpdate && incomingPauseUpdate) {
       freezeTimer();
       if (menu && pausedBy) overlayPauseMenu(menu, navigate, pausedBy);
-    }
-
-    if (gameIsPaused != incomingPauseUpdate && !incomingPauseUpdate) {
+    } else if (gameIsPaused != incomingPauseUpdate && !incomingPauseUpdate) {
       if (menu) menu.innerHTML = '';
     }
     gameIsPaused = incomingPauseUpdate;
