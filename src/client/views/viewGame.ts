@@ -18,6 +18,7 @@ import {
   updateScoreElements,
   initTimer,
   freezeTimer,
+  clearElements,
 } from '../game';
 import socket from '../socketClient';
 import { handlePauseGame } from '../handlePauseGame';
@@ -56,22 +57,24 @@ export function mount(
 
   socket.on('game:start', (gameState: GameState) => {
     localStorage.setItem('inGame', 'true');
+    clearElements();
     initElements(gameState);
     isGameOver = false;
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
+    localStorage.setItem('inGame', 'true');
+    clearElements();
     initElements(gameState);
+    isGameOver = false;
   });
 
   socket.on('game:rejoin:failed', () => {
     navigate('Home');
   });
 
-  let playersArray: PlayerSnapShot[] | null = null;
   socket.on('game:update', (gameState: GameState) => {
     const { players, coins, paused: incomingPauseUpdate, endTime } = gameState;
-    playersArray = players;
     updatePlayerElements(players);
     updateCoinElements(coins);
     updateScoreElements(players);
@@ -87,13 +90,13 @@ export function mount(
     }
   });
 
-  socket.on('game:end', () => {
+  socket.on('game:end', (gameState) => {
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
     isGameOver = true;
     const endScreen = container.querySelector<HTMLElement>('#end-screen');
-    if (isGameOver && endScreen && playersArray)
-      overlayEndScreen(endScreen, navigate, playersArray);
+    if (isGameOver && endScreen && gameState.players)
+      overlayEndScreen(endScreen, navigate, gameState.players);
   });
 
   globalThis.addEventListener('keydown', handleKeyDown);

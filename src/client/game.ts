@@ -129,7 +129,10 @@ export function resetGame() {
   globalThis.removeEventListener('resize', resizeBoard);
   scale = 1;
   board = null;
+  clearElements();
+}
 
+export function clearElements() {
   for (const playerElement of playerElements.values()) playerElement.remove(); // remove DOM elements
   playerElements.clear(); // clear key-value pairs from the Map
 
