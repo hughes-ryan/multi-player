@@ -91,7 +91,6 @@ export function mount(
   socket.on('game:end', (gameState) => {
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
-    console.log(gameState.players);
     isGameOver = true;
     const endScreen = container.querySelector<HTMLElement>('#end-screen');
     if (isGameOver && endScreen && gameState.players)

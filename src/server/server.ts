@@ -65,7 +65,7 @@ io.on('connection', (socket) => {
     if (session) {
       session.resumeGame(playerId);
       endGameTimeout = setTimeout(() => {
-        io.emit('game:end');
+        io.emit('game:end', session?.getState());
         console.log('Game Ended!');
       }, session.getTimeLeft());
       io.emit('game:update', session.getState());
