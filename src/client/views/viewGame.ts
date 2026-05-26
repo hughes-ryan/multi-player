@@ -63,8 +63,10 @@ export function mount(
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
+    localStorage.setItem('inGame', 'true');
     clearElements();
     initElements(gameState);
+    isGameOver = false;
   });
 
   socket.on('game:rejoin:failed', () => {
