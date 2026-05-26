@@ -29,7 +29,7 @@ export class GameSession {
   private lastCoinId: number;
   private endTime: number | null = null;
   private isPaused: boolean;
-  private pausedBy: number | null = null;
+  private pausedBy: string | null = null;
   private pausedAt: number | null = null;
 
   constructor() {
@@ -169,20 +169,27 @@ export class GameSession {
     else return 0;
   }
 
-  pauseGame(playerId: number): void {
+  pauseGame(playerId: string): boolean {
+    if (this.isPaused) return false;
     this.isPaused = true;
     this.pausedAt = Date.now();
     this.pausedBy = playerId;
+    return true;
   }
 
-  resumeGame(playerId: number): void {
-    if (this.endTime === null) return;
-    if (this.pausedAt === null || !this.isPaused) return;
-    if (playerId !== this.pausedBy) return;
+  getPausedBy() {
+    return this.pausedBy;
+  }
+
+  resumeGame(playerId: string): boolean {
+    if (this.endTime === null || this.pausedAt === null || !this.isPaused)
+      return false;
+    if (playerId !== this.pausedBy) return false;
     const resumedAt: number = Date.now();
     this.endTime = this.endTime + (resumedAt - this.pausedAt);
     this.isPaused = false;
     this.pausedAt = null;
     this.pausedBy = null;
+    return true;
   }
 }
