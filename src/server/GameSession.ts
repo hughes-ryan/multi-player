@@ -169,24 +169,27 @@ export class GameSession {
     else return 0;
   }
 
-  pauseGame(playerId: string): void {
+  pauseGame(playerId: string): boolean {
+    if (this.isPaused) return false;
     this.isPaused = true;
     this.pausedAt = Date.now();
     this.pausedBy = playerId;
+    return true;
   }
 
   getPausedBy() {
     return this.pausedBy;
   }
 
-  resumeGame(playerId: string): void {
-    if (this.endTime === null) return;
-    if (this.pausedAt === null || !this.isPaused) return;
-    if (playerId !== this.pausedBy) return;
+  resumeGame(playerId: string): boolean {
+    if (this.endTime === null || this.pausedAt === null || !this.isPaused)
+      return false;
+    if (playerId !== this.pausedBy) return false;
     const resumedAt: number = Date.now();
     this.endTime = this.endTime + (resumedAt - this.pausedAt);
     this.isPaused = false;
     this.pausedAt = null;
     this.pausedBy = null;
+    return true;
   }
 }

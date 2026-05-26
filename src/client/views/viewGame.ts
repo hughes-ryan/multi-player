@@ -31,7 +31,7 @@ let keyState: KeyState = {
   d: false,
 };
 
-let playerPaused: boolean = false; // if this player paused
+let thisPlayerPaused: boolean = false; // if this player paused
 let gameIsPaused: boolean = false; // if game is paused
 let currentEndTime: number | null = null;
 let isGameOver: boolean;
@@ -140,9 +140,12 @@ function handleKeyDown(e: KeyboardEvent): void {
   if (isGameOver) return;
   // Pause
   if (e.key === 'Escape') {
-    playerPaused = !playerPaused;
-    console.log('Game Paused:', playerPaused);
-    handlePauseGame(playerPaused);
+    if (gameIsPaused && !thisPlayerPaused) {
+      return;
+    }
+    thisPlayerPaused = true;
+    console.log('Game Paused:', thisPlayerPaused);
+    handlePauseGame(gameIsPaused);
   }
   // Start Movement
   const key = e.key.toLowerCase() as MovementKeys;
