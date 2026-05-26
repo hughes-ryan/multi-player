@@ -1,4 +1,5 @@
 import {
+  COIN_NUMBER,
   COIN_SIZE,
   gameDuration,
   MAX_COIN_GENERATION_ATTEMPTS,
@@ -45,6 +46,12 @@ export class GameSession {
 
   // Initialisation
 
+  init(playerIds: Set<string>): void {
+    for (const playerId of playerIds) this.addPlayer(playerId);
+    this.setEndTime();
+    this.createCoins();
+  }
+
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
@@ -60,8 +67,16 @@ export class GameSession {
     });
   }
 
-  createCoins(count: number): void {
-    for (let i = 0; i < count; i++) {
+  rejoinPlayer(playerId: string): boolean {
+    if (this.players.has(playerId)) {
+      this.resetPlayerInput(playerId);
+      return true;
+    }
+    return false;
+  }
+
+  createCoins(): void {
+    for (let i = 0; i < COIN_NUMBER; i++) {
       let coin: Coin;
       let attempts = 0;
       while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
@@ -95,6 +110,17 @@ export class GameSession {
 
   // Game loop / Update
 
+  updatePlayerInput(playerId: string, keyState: KeyState): void {
+    const player = this.players.get(playerId);
+    if (!player) return;
+    player.input = keyState;
+  }
+
+  private resetPlayerInput(playerId: string): void {
+    const keyState: KeyState = { w: false, a: false, s: false, d: false };
+    this.updatePlayerInput(playerId, keyState);
+  }
+
   private updatePlayerPosition(deltaTime: number): void {
     for (const player of this.players.values()) {
       const { dx, dy } = getDeltaMovement(player.input, deltaTime);
@@ -116,12 +142,6 @@ export class GameSession {
         return true;
       });
     }
-  }
-
-  updateInput(playerId: string, keyState: KeyState): void {
-    const player = this.players.get(playerId);
-    if (!player) return;
-    player.input = keyState;
   }
 
   private isFreePosition(entity: GameEntity): boolean {
@@ -157,43 +177,20 @@ export class GameSession {
 
   // Time
 
-  startEndGameTimer(onEnd: () => void): void {
-    this.endGameTimeout = setTimeout(() => {
-      onEnd();
-    }, this.getTimeLeft());
+  startTimer(onEnd: () => void): void {
+    this.endGameTimeout = setTimeout(onEnd, this.getTimeLeft());
   }
 
-  clearEndGameTimer(): void {
-    clearTimeout(this.endGameTimeout);
-  }
-
-  setEndTime(): void {
-    const now: number = Date.now();
-    this.endTime = now + gameDuration;
-  }
-
-  getEndTime(): number | null {
-    return this.endTime;
-  }
-
-  getTimeLeft(): number {
-    if (this.endTime) return this.endTime - Date.now();
-    else return 0;
-  }
-
-  getPausedBy() {
-    return this.pausedBy;
-  }
-
-  pauseGame(playerId: string): boolean {
+  pause(playerId: string): boolean {
     if (this.isPaused) return false;
     this.isPaused = true;
     this.pausedAt = Date.now();
     this.pausedBy = playerId;
+    this.clearTimer();
     return true;
   }
 
-  resumeGame(playerId: string): boolean {
+  resume(playerId: string): boolean {
     if (this.endTime === null || this.pausedAt === null || !this.isPaused)
       return false;
     if (playerId !== this.pausedBy) return false;
@@ -203,6 +200,24 @@ export class GameSession {
     this.pausedAt = null;
     this.pausedBy = null;
     return true;
+  }
+
+  getPausedBy() {
+    return this.pausedBy;
+  }
+
+  private clearTimer(): void {
+    clearTimeout(this.endGameTimeout);
+  }
+
+  private setEndTime(): void {
+    const now: number = Date.now();
+    this.endTime = now + gameDuration;
+  }
+
+  private getTimeLeft(): number {
+    if (this.endTime) return this.endTime - Date.now();
+    else return 0;
   }
 
   // Cleanup
