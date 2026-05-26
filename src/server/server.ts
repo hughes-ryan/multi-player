@@ -16,7 +16,7 @@ const io = new Server(server, {
 });
 
 let session: GameSession | null = null;
-let endGameTimeout: NodeJS.Timeout | undefined;
+
 const playerIds: Set<string> = new Set();
 
 io.on('connection', (socket) => {
@@ -34,13 +34,12 @@ io.on('connection', (socket) => {
       io.emit('game:update', gameState);
     });
     console.log('Game Started!');
-
-    endGameTimeout = setTimeout(() => {
+    session.startEndGameTimer(() => {
       io.emit('game:end', session?.getState());
       console.log('Game Ended!');
       session?.stopGameLoop();
       session = null;
-    }, gameDuration);
+    });
   });
 
   socket.on('game:rejoin', (playerId) => {
@@ -56,7 +55,7 @@ io.on('connection', (socket) => {
     if (session) {
       if (session.pauseGame(playerId)) {
         console.log(`Player ${playerId} paused the game`);
-        clearTimeout(endGameTimeout);
+        session.clearEndGameTimer();
         io.emit('game:update', {
           ...session.getState(),
           pausedBy: session.getPausedBy(),
@@ -69,12 +68,14 @@ io.on('connection', (socket) => {
     if (session) {
       if (session.resumeGame(playerId)) {
         console.log(`Player ${playerId} unpaused the game`);
-        endGameTimeout = setTimeout(() => {
+
+        session.startEndGameTimer(() => {
           io.emit('game:end', session?.getState());
           console.log('Game Ended!');
           session?.stopGameLoop();
           session = null;
-        }, session.getTimeLeft());
+        });
+
         io.emit('game:update', session.getState());
       }
     } else console.log(`Player ${playerId} failed to unpause the game`);

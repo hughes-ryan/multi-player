@@ -31,6 +31,7 @@ export class GameSession {
   private isPaused: boolean;
   private pausedBy: string | null = null;
   private pausedAt: number | null = null;
+  private endGameTimeout: NodeJS.Timeout | undefined;
 
   constructor() {
     this.players = new Map();
@@ -155,6 +156,16 @@ export class GameSession {
   }
 
   // Time
+
+  startEndGameTimer(onEnd: () => void): void {
+    this.endGameTimeout = setTimeout(() => {
+      onEnd();
+    }, this.getTimeLeft());
+  }
+
+  clearEndGameTimer(): void {
+    clearTimeout(this.endGameTimeout);
+  }
 
   setEndTime(): void {
     const now: number = Date.now();
