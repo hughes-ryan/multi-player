@@ -71,10 +71,8 @@ export function mount(
     navigate('Home');
   });
 
-  let playersArray: PlayerSnapShot[] | null = null;
   socket.on('game:update', (gameState: GameState) => {
     const { players, coins, paused: incomingPauseUpdate, endTime } = gameState;
-    playersArray = players;
     updatePlayerElements(players);
     updateCoinElements(coins);
     updateScoreElements(players);
@@ -90,13 +88,14 @@ export function mount(
     }
   });
 
-  socket.on('game:end', () => {
+  socket.on('game:end', (gameState) => {
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
+    console.log(gameState.players);
     isGameOver = true;
     const endScreen = container.querySelector<HTMLElement>('#end-screen');
-    if (isGameOver && endScreen && playersArray)
-      overlayEndScreen(endScreen, navigate, playersArray);
+    if (isGameOver && endScreen && gameState.players)
+      overlayEndScreen(endScreen, navigate, gameState.players);
   });
 
   globalThis.addEventListener('keydown', handleKeyDown);
