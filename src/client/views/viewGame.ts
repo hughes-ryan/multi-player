@@ -18,6 +18,7 @@ import {
   updateScoreElements,
   initTimer,
   freezeTimer,
+  clearElements,
 } from '../game';
 import socket from '../socketClient';
 import { handlePauseGame } from '../handlePauseGame';
@@ -59,13 +60,17 @@ export function mount(
 
   socket.on('game:start', (gameState: GameState) => {
     localStorage.setItem('inGame', 'true');
+    clearElements();
     initElements(gameState);
     isGameOver = false;
     if (menu) menu.innerHTML = '';
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
+    localStorage.setItem('inGame', 'true');
+    clearElements();
     initElements(gameState);
+    isGameOver = false;
   });
 
   socket.on('game:rejoin:failed', () => {
@@ -103,12 +108,12 @@ export function mount(
     }
   });
 
-  socket.on('game:end', () => {
+  socket.on('game:end', (gameState) => {
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
     isGameOver = true;
-    if (isGameOver && menu && playersArray)
-      overlayEndScreen(menu, navigate, playersArray);
+    if (isGameOver && menu && gameState.players)
+      overlayEndScreen(menu, navigate, gameState.players);
   });
 
   globalThis.addEventListener('keydown', handleKeyDown);
