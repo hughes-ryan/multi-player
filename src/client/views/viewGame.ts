@@ -24,7 +24,7 @@ import { handlePauseGame } from '../handlePauseGame';
 import { overlayEndScreen } from './overlayEndScreen';
 import { overlayPauseMenu } from './overlayPauseMenu';
 
-const keyState: KeyState = {
+let keyState: KeyState = {
   w: false,
   a: false,
   s: false,
@@ -62,6 +62,13 @@ export function mount(
     clearElements();
     initElements(gameState);
     isGameOver = false;
+    keyState = {
+      w: false,
+      a: false,
+      s: false,
+      d: false,
+    };
+    socket.emit('userInput', keyState);
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
@@ -90,6 +97,13 @@ export function mount(
     if (gameIsPaused != incomingPauseUpdate && incomingPauseUpdate) {
       freezeTimer();
       if (menu && pausedBy) overlayPauseMenu(menu, navigate, pausedBy);
+      keyState = {
+        w: false,
+        a: false,
+        s: false,
+        d: false,
+      };
+      socket.emit('userInput', keyState);
     } else if (gameIsPaused != incomingPauseUpdate && !incomingPauseUpdate) {
       if (menu) menu.innerHTML = '';
     }
