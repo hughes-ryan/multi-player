@@ -39,11 +39,10 @@ io.on('connection', (socket) => {
   });
 
   socket.on('game:rejoin:request', () => {
-    if (!session) return;
-    const success = session.rejoinPlayer(playerId);
+    const success = session?.rejoinPlayer(playerId) ?? false;
     const response: RejoinResponse = {
       success,
-      gameState: success ? session.getState() : undefined,
+      gameState: success ? session?.getState() : undefined,
     };
     socket.emit('game:rejoin:response', response);
     console.log(
@@ -52,29 +51,25 @@ io.on('connection', (socket) => {
   });
 
   socket.on('game:pause', () => {
-    if (session) {
-      if (session.pause(playerId)) {
-        console.log(`Player ${playerId.substring(0, 3)} paused the game`);
-        // TODO: emit 'game:paused' instead and stop gameloop until 'game:resumed'?
-        io.emit('game:update', session.getState());
-      } else
-        console.log(
-          `Player ${playerId.substring(0, 3)} failed to pause the game`,
-        );
-    }
+    if (session?.pause(playerId)) {
+      console.log(`Player ${playerId.substring(0, 3)} paused the game`);
+      // TODO: emit 'game:paused' instead and stop gameloop until 'game:resumed'?
+      io.emit('game:update', session.getState());
+    } else
+      console.log(
+        `Player ${playerId.substring(0, 3)} failed to pause the game`,
+      );
   });
 
   socket.on('game:resume', () => {
-    if (session) {
-      if (session.resume(playerId)) {
-        session.startTimer(onGameEnd);
-        io.emit('game:update', session.getState()); // TODO: emit game:resumed instead and resume game loop
-        console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
-      } else
-        console.log(
-          `Player ${playerId.substring(0, 3)} failed to unpause the game`,
-        );
-    }
+    if (session?.resume(playerId)) {
+      session.startTimer(onGameEnd);
+      io.emit('game:update', session.getState()); // TODO: emit game:resumed instead and resume game loop
+      console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
+    } else
+      console.log(
+        `Player ${playerId.substring(0, 3)} failed to unpause the game`,
+      );
   });
 
   // to be renamed to game:input for consistency
