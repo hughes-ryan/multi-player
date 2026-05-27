@@ -46,10 +46,16 @@ export class GameSession {
 
   // Initialisation
 
-  init(playerIds: Set<string>): void {
+  init(
+    playerIds: Set<string>,
+    onTick: (gameState: GameState) => void,
+    onGameEnd: () => void,
+  ): void {
     for (const playerId of playerIds) this.addPlayer(playerId);
     this.setEndTime();
     this.createCoins();
+    this.startGameLoop(onTick);
+    this.startTimer(onGameEnd);
   }
 
   addPlayer(playerId: string): void {

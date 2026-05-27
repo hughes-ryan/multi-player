@@ -25,9 +25,7 @@ io.on('connection', (socket) => {
 
   socket.on('game:start', () => {
     session = new GameSession();
-    session.init(playerIds);
-    session.startGameLoop(onTick);
-    session.startTimer(onGameEnd);
+    session.init(playerIds, onTick, onGameEnd);
 
     io.emit('game:launch');
     io.emit('game:start', session.getState());
