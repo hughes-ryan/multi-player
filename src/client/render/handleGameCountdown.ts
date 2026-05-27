@@ -1,4 +1,4 @@
-import socket from './socketClient';
+import socket from '../network/socketClient';
 
 function handleGameCountdown(onTick: (timeRemaining: number) => void): void {
   let endTime: number = 0;

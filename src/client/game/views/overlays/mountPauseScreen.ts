@@ -1,6 +1,6 @@
-import type { RouteName } from '../../shared/types';
+import type { RouteName } from '../../../../shared/types';
 
-export function overlayPauseMenu(
+export function mountPauseScreen(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
   pausedBy: string,
