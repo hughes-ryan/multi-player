@@ -11,7 +11,7 @@ import { pauseOrResumeGame } from '../systems/pauseOrResumeGame';
 import { mountEndScreen } from './overlays/mountEndScreen';
 import { mountPauseScreen } from './overlays/mountPauseScreen';
 
-import { RenderOrchestrator } from '../../render/renderGameOrchestrator';
+import { RenderOrchestrator } from '../../render/RenderGameOrchestrator';
 import { resetKeyState } from '../systems/keyboardInput';
 let orchestrator: RenderOrchestrator | null = null;
 
