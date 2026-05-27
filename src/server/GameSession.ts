@@ -177,6 +177,7 @@ export class GameSession {
       })),
       coins: this.coins,
       paused: this.isPaused,
+      pausedBy: this.pausedBy,
       endTime: this.endTime,
     };
   }
@@ -206,10 +207,6 @@ export class GameSession {
     this.pausedAt = null;
     this.pausedBy = null;
     return true;
-  }
-
-  getPausedBy() {
-    return this.pausedBy;
   }
 
   private clearTimer(): void {
