@@ -1,7 +1,7 @@
-import type { PlayerSnapShot, RouteName } from '../../shared/types';
-import socket from '../socketClient';
+import type { PlayerSnapShot, RouteName } from '../../../../shared/types';
+import socket from '../../../network/socketClient';
 
-export function overlayEndScreen(
+export function mountEndScreen(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
   players: PlayerSnapShot[],

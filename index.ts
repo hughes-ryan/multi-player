@@ -1,5 +1,5 @@
 import { createRouter } from './src/router';
-import socket from './src/client/socketClient';
+import socket from './src/client/network/socketClient';
 
 socket.on('connect', () => {
   console.log('socket connected');

@@ -1,4 +1,4 @@
-import type { Coordinates, HitBox } from '../shared/types';
+import type { Coordinates, HitBox } from '../../shared/types';
 
 export function getPlayerHitBox(
   player: HTMLElement,

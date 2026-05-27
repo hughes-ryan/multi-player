@@ -1,10 +1,8 @@
-import '../styling/game.css';
-import type { PlayerSnapShot, Coin } from '../shared/types';
-import './socketClient';
-import { BOARD_HEIGHT, BOARD_WIDTH } from '../shared/gameConfig';
-import { renderTimer } from './renderUI';
-
-// 'game.ts' to be renamed as 'gameRenderer.ts' later
+// TODO move related functions into their own files
+import '../game/screens/styling/game.css';
+import type { PlayerSnapShot, Coin } from '../../shared/types';
+import '../network/socketClient';
+import { BOARD_HEIGHT, BOARD_WIDTH } from '../../shared/gameConfig';
 
 let board: HTMLElement | null = null;
 let timerElement: HTMLElement | null = null;
@@ -39,7 +37,7 @@ export function initTimer(time: number) {
       interval = null;
     }
     if (!timerElement) return;
-    renderTimer(timerElement, remainingSeconds);
+    renderTimer();
   };
 
   updateTimer();
@@ -51,7 +49,7 @@ export function freezeTimer(): void {
     clearInterval(interval);
     interval = null;
   }
-  if (timerElement) renderTimer(timerElement, remainingSeconds);
+  if (timerElement) renderTimer();
 }
 
 export function createPlayerElements(players: PlayerSnapShot[]) {
@@ -150,4 +148,8 @@ function resizeBoard(): void {
   );
   if (!board) return;
   board.style.transform = `scale(${scale})`;
+}
+
+function renderTimer(): void {
+  if (timerElement) timerElement.textContent = remainingSeconds.toString();
 }

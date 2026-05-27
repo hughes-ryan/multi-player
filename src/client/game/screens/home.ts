@@ -1,5 +1,5 @@
-import socket from '../socketClient';
-import type { RouteName } from '../../shared/types';
+import socket from '../../network/socketClient';
+import type { RouteName } from '../../../shared/types';
 
 let startGame: HTMLElement | null = null;
 let handleStartClick: () => void = () => {};
