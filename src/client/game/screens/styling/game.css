@@ -19,7 +19,7 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-#container {
+#game {
   background-color: #111;
   width: 100vw;
   height: 100vh;
@@ -78,8 +78,8 @@ body {
 
 .countdown {
   position: absolute;
-  left: 50%;
-  transform: translate(-50%);
+  top: 0;
+  left: 85%;
   color: white;
   font-size: 3rem;
 }

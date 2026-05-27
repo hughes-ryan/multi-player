@@ -1,4 +1,6 @@
-import type { HitBox, Player } from '../shared/types';
+// Commented out for now as it might be used in future updates
+/*
+import type { HitBox, Player } from '../../shared/types';
 import { getEntityHitBox, getPlayerHitBox } from './getHitBox';
 
 function checkAABBCollision(player: HitBox, object: HitBox): boolean {
@@ -59,3 +61,4 @@ export function handleCoinCollision(
     player.score++;
   }
 }
+ */

@@ -1,5 +1,5 @@
-import type { KeyState } from '../shared/types';
-import { playerSpeed } from '../shared/gameConfig';
+import type { KeyState } from '../../../shared/types';
+import { playerSpeed } from '../../../shared/gameConfig';
 
 type DeltaDistance = {
   dx: number;
