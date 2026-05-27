@@ -2,12 +2,18 @@ import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { GameSession } from './GameSession';
-import type { GameState, KeyState, RejoinResponse } from '../shared/types';
+import {
+  type ClientToServerEvents,
+  type GameState,
+  type KeyState,
+  type RejoinResponse,
+  type ServerToClientEvents,
+} from '../shared/types';
 
 const port = 3000;
 const app = express();
 const server = createServer(app);
-const io = new Server(server, {
+const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
   cors: {
     origin: 'http://localhost:5173',
   },
@@ -28,7 +34,7 @@ io.on('connection', (socket) => {
     session.init(playerIds, onTick, onGameEnd);
 
     io.emit('game:launch');
-    io.emit('game:start', session.getState());
+    io.emit('game:started', session.getState());
     console.log('Game Started!');
   });
 
@@ -72,7 +78,7 @@ io.on('connection', (socket) => {
   });
 
   // to be renamed to game:input for consistency
-  socket.on('userInput', (keyState: KeyState) => {
+  socket.on('game:input', (keyState: KeyState) => {
     if (session) session.updatePlayerInput(playerId, keyState);
   });
 
@@ -90,7 +96,8 @@ function onTick(gameState: GameState): void {
 }
 
 function onGameEnd(): void {
-  io.emit('game:end', session?.getState());
+  if (!session) return;
+  io.emit('game:end', session.getState());
   console.log('Game Ended!');
   session?.stopGameLoop();
   session = null;

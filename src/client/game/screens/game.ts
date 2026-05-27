@@ -48,7 +48,7 @@ export function mount(
     socket.emit('game:rejoin:request', playerId);
   }
 
-  socket.on('game:start', (gameState: GameState) => {
+  socket.on('game:started', (gameState: GameState) => {
     localStorage.setItem('inGame', 'true');
     orchestrator?.onStartOrRejoin(gameState);
 
@@ -97,7 +97,7 @@ export function mount(
 }
 
 export function unmount() {
-  socket.off('game:start');
+  socket.off('game:started');
   socket.off('game:update');
   socket.off('game:end');
   removeKeyboardListeners();
@@ -130,7 +130,7 @@ function handleKeyDown(e: KeyboardEvent): void {
   if (key in keyState) {
     if (gameIsPaused) return;
     keyState[key] = true;
-    socket.emit('userInput', keyState);
+    socket.emit('game:input', keyState);
   }
 }
 
@@ -141,6 +141,6 @@ function handleKeyUp(e: KeyboardEvent): void {
   if (key in keyState) {
     if (gameIsPaused) return;
     keyState[key] = false;
-    socket.emit('userInput', keyState);
+    socket.emit('game:input', keyState);
   }
 }

@@ -55,6 +55,23 @@ export type RejoinResponse = {
   gameState?: GameState | undefined;
 };
 
+// --- Socket Event Types
+export type ClientToServerEvents = {
+  'game:start': () => void;
+  'game:rejoin:request': (playerId: string) => void;
+  'game:pause': () => void;
+  'game:resume': () => void;
+  'game:input': (keyState: KeyState) => void;
+};
+
+export type ServerToClientEvents = {
+  'game:launch': () => void;
+  'game:started': (gameState: GameState) => void;
+  'game:rejoin:response': (response: RejoinResponse) => void;
+  'game:update': (gameState: GameState) => void;
+  'game:end': (gameState: GameState) => void;
+};
+
 // --- SPA Routing Types ---
 export type RouteName = 'Home' | 'Game';
 export type ViewModule = {
