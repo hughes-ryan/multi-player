@@ -45,7 +45,7 @@ export function mount(
 
   const playerId: string | null = localStorage.getItem('playerId') || null;
   if (localStorage.getItem('inGame') && playerId) {
-    socket.emit('game:rejoin:request');
+    socket.emit('game:rejoin');
   }
 
   socket.on('game:started', (gameState: GameState) => {
@@ -57,35 +57,36 @@ export function mount(
     keyState = resetKeyState();
   });
 
-  socket.on(
-    'game:rejoin:response',
-    ({ success, gameState }: RejoinResponse) => {
-      if (success) {
-        localStorage.setItem('inGame', 'true');
-        if (gameState) orchestrator?.onStartOrRejoin(gameState);
-        isGameOver = false;
-      } else {
-        navigate('Home');
-      }
-    },
-  );
-
-  socket.on('game:update', (gameState: GameState) => {
-    const { paused: incomingPauseUpdate, pausedBy } = gameState;
-    orchestrator?.onUpdate(gameState);
-    if (overlay && pausedBy) mountPauseScreen(overlay, navigate, pausedBy);
-    // clear pause menu on resume
-    if (gameIsPaused != incomingPauseUpdate && !incomingPauseUpdate) {
-      if (overlay) overlay.innerHTML = '';
-    }
-    gameIsPaused = incomingPauseUpdate;
-    // reset movement
-    if (gameIsPaused) {
-      keyState = resetKeyState();
+  socket.on('game:rejoined', ({ success, gameState }: RejoinResponse) => {
+    if (success) {
+      localStorage.setItem('inGame', 'true');
+      if (gameState) orchestrator?.onStartOrRejoin(gameState);
+      isGameOver = false;
+    } else {
+      navigate('Home');
     }
   });
 
-  socket.on('game:end', (gameState) => {
+  socket.on('game:update', (gameState: GameState) => {
+    orchestrator?.onUpdate(gameState);
+  });
+
+  socket.on('game:paused', (playerId: string) => {
+    keyState = resetKeyState();
+    if (overlay) mountPauseScreen(overlay, navigate, playerId);
+    orchestrator?.onPause();
+    gameIsPaused = true;
+    console.log(`Game paused by ${playerId.substring(0, 3)}`);
+  });
+
+  socket.on('game:resumed', (endTime: number) => {
+    if (overlay) overlay.innerHTML = '';
+    orchestrator?.onResume(endTime);
+    gameIsPaused = false;
+    console.log('Game resumed');
+  });
+
+  socket.on('game:ended', (gameState) => {
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
     isGameOver = true;
@@ -98,8 +99,11 @@ export function mount(
 
 export function unmount() {
   socket.off('game:started');
+  socket.off('game:rejoined');
   socket.off('game:update');
-  socket.off('game:end');
+  socket.off('game:ended');
+  socket.off('game:paused');
+  socket.off('game:resumed');
   removeKeyboardListeners();
   orchestrator?.unmount();
 }
@@ -118,12 +122,14 @@ function removeKeyboardListeners(): void {
 
 function handleKeyDown(e: KeyboardEvent): void {
   if (isGameOver) return;
-  // Pause
+  // Pause/resume
   if (e.key === 'Escape') {
     if (gameIsPaused && !thisPlayerPaused) return;
     thisPlayerPaused = true;
     pauseOrResumeGame(gameIsPaused);
-    console.log('Game Paused:', thisPlayerPaused);
+    console.log(
+      gameIsPaused ? 'Game resume requested' : 'Game pause requested',
+    );
   }
   // Start Movement
   const key = e.key.toLowerCase() as MovementKeys;

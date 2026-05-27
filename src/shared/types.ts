@@ -45,8 +45,6 @@ export type PlayerSnapShot = GameEntity & {
 export type GameState = {
   players: PlayerSnapShot[];
   coins: Coin[];
-  paused: boolean;
-  pausedBy: string | null;
   endTime: number | null;
 };
 
@@ -58,7 +56,7 @@ export type RejoinResponse = {
 // --- Socket Event Types
 export type ClientToServerEvents = {
   'game:start': () => void;
-  'game:rejoin:request': () => void;
+  'game:rejoin': () => void;
   'game:pause': () => void;
   'game:resume': () => void;
   'game:input': (keyState: KeyState) => void;
@@ -67,9 +65,11 @@ export type ClientToServerEvents = {
 export type ServerToClientEvents = {
   'game:launch': () => void;
   'game:started': (gameState: GameState) => void;
-  'game:rejoin:response': (response: RejoinResponse) => void;
+  'game:rejoined': (response: RejoinResponse) => void;
   'game:update': (gameState: GameState) => void;
-  'game:end': (gameState: GameState) => void;
+  'game:paused': (playerId: string) => void;
+  'game:resumed': (endTime: number) => void;
+  'game:ended': (gameState: GameState) => void;
 };
 
 // --- SPA Routing Types ---

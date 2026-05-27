@@ -38,15 +38,22 @@ export class RenderOrchestrator {
   }
 
   onUpdate(gameState: GameState): void {
-    const { players, coins, endTime, paused: incomingPause } = gameState;
+    const { players, coins, endTime } = gameState;
     updatePlayerElements(players);
     updateCoinElements(coins);
     updateScoreElements(players);
     if (this.currentEndTime !== endTime) this.currentEndTime = endTime;
-    if (!this.isCurrentlyPaused && incomingPause) freezeTimer();
-    if (this.isCurrentlyPaused && !incomingPause && this.currentEndTime)
-      initTimer(this.currentEndTime);
-    this.isCurrentlyPaused = incomingPause;
+  }
+
+  onPause(): void {
+    freezeTimer();
+    this.isCurrentlyPaused = true;
+  }
+
+  onResume(endTime: number): void {
+    this.currentEndTime = endTime;
+    if (this.currentEndTime) initTimer(this.currentEndTime);
+    this.isCurrentlyPaused = false;
   }
 
   unmount(): void {

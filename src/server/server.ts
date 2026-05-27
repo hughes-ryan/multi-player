@@ -38,13 +38,13 @@ io.on('connection', (socket) => {
     console.log('Game Started!');
   });
 
-  socket.on('game:rejoin:request', () => {
+  socket.on('game:rejoin', () => {
     const success = session?.rejoinPlayer(playerId) ?? false;
     const response: RejoinResponse = {
       success,
       gameState: success ? session?.getState() : undefined,
     };
-    socket.emit('game:rejoin:response', response);
+    socket.emit('game:rejoined', response);
     console.log(
       `Player ${playerId.substring(0, 3)} ${success ? 'rejoined' : 'failed to rejoin'}`,
     );
@@ -53,8 +53,7 @@ io.on('connection', (socket) => {
   socket.on('game:pause', () => {
     if (session?.pause(playerId)) {
       console.log(`Player ${playerId.substring(0, 3)} paused the game`);
-      // TODO: emit 'game:paused' instead and stop gameloop until 'game:resumed'?
-      io.emit('game:update', session.getState());
+      io.emit('game:paused', playerId);
     } else
       console.log(
         `Player ${playerId.substring(0, 3)} failed to pause the game`,
@@ -64,7 +63,7 @@ io.on('connection', (socket) => {
   socket.on('game:resume', () => {
     if (session?.resume(playerId)) {
       session.startTimer(onGameEnd);
-      io.emit('game:update', session.getState()); // TODO: emit game:resumed instead and resume game loop
+      io.emit('game:resumed', session.getState().endTime!);
       console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
     } else
       console.log(
@@ -92,7 +91,7 @@ function onTick(gameState: GameState): void {
 
 function onGameEnd(): void {
   if (!session) return;
-  io.emit('game:end', session.getState());
+  io.emit('game:ended', session.getState());
   console.log('Game Ended!');
   session?.stopGameLoop();
   session = null;
