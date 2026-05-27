@@ -6,4 +6,8 @@ export default defineConfig({
       input: {},
     },
   },
+  server: {
+    allowedHosts: true,
+    proxy: { '/socket.io': 'http://localhost:3000' },
+  },
 });
