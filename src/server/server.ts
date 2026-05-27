@@ -2,7 +2,7 @@ import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { GameSession } from './GameSession';
-import type { GameState, KeyState } from '../shared/types';
+import type { GameState, KeyState, RejoinResponse } from '../shared/types';
 
 const port = 3000;
 const app = express();
@@ -32,14 +32,17 @@ io.on('connection', (socket) => {
     console.log('Game Started!');
   });
 
-  socket.on('game:rejoin', (playerId) => {
-    if (session?.rejoinPlayer(playerId)) {
-      socket.emit('game:rejoin:success', session.getState());
-      console.log(`Player ${playerId.substring(0, 3)} rejoined`);
-    } else {
-      socket.emit('game:rejoin:failed');
-      console.log(`Player ${playerId.substring(0, 3)} failed to rejoin`);
-    }
+  socket.on('game:rejoin:request', (playerId) => {
+    if (!session) return;
+    const success = session.rejoinPlayer(playerId);
+    const response: RejoinResponse = {
+      success,
+      gameState: success ? session.getState() : undefined,
+    };
+    socket.emit('game:rejoin:response', response);
+    console.log(
+      `Player ${playerId.substring(0, 3)} ${success ? 'rejoined' : 'failed to rejoin'}`,
+    );
   });
 
   socket.on('game:pause', () => {

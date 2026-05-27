@@ -2,6 +2,7 @@ import type {
   GameState,
   KeyState,
   MovementKeys,
+  RejoinResponse,
   RouteName,
 } from '../../../shared/types';
 import './styling/game.css';
@@ -44,7 +45,7 @@ export function mount(
 
   const playerId: string | null = localStorage.getItem('playerId') || null;
   if (localStorage.getItem('inGame') && playerId) {
-    socket.emit('game:rejoin', playerId);
+    socket.emit('game:rejoin:request', playerId);
   }
 
   socket.on('game:start', (gameState: GameState) => {
@@ -56,15 +57,18 @@ export function mount(
     keyState = resetKeyState();
   });
 
-  socket.on('game:rejoin:success', (gameState: GameState) => {
-    localStorage.setItem('inGame', 'true');
-    orchestrator?.onStartOrRejoin(gameState);
-    isGameOver = false;
-  });
-
-  socket.on('game:rejoin:failed', () => {
-    navigate('Home');
-  });
+  socket.on(
+    'game:rejoin:response',
+    ({ success, gameState }: RejoinResponse) => {
+      if (success) {
+        localStorage.setItem('inGame', 'true');
+        if (gameState) orchestrator?.onStartOrRejoin(gameState);
+        isGameOver = false;
+      } else {
+        navigate('Home');
+      }
+    },
+  );
 
   socket.on('game:update', (gameState: GameState) => {
     const { paused: incomingPauseUpdate, pausedBy } = gameState;

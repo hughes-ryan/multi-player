@@ -50,6 +50,11 @@ export type GameState = {
   endTime: number | null;
 };
 
+export type RejoinResponse = {
+  success: boolean;
+  gameState?: GameState | undefined;
+};
+
 // --- SPA Routing Types ---
 export type RouteName = 'Home' | 'Game';
 export type ViewModule = {
