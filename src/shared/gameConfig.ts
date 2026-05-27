@@ -1,10 +1,15 @@
+// Player
 export const playerSpeed = 200;
-export const gameDuration = 15000;
+export const MAX_PLAYERS = 4;
+export const PLAYER_SIZE = 50;
 
+// Coins
+export const MAX_COIN_GENERATION_ATTEMPTS = 10;
+export const COIN_SIZE = 32;
+export const COIN_NUMBER = 10;
+
+// Game
 export const BOARD_WIDTH = 1280;
 export const BOARD_HEIGHT = 720;
-export const MAX_PLAYERS = 4;
-export const COIN_SIZE = 32;
-export const PLAYER_SIZE = 50;
-export const MAX_COIN_GENERATION_ATTEMPTS = 10;
+export const gameDuration = 5000;
 export const TICK_RATE = 20;

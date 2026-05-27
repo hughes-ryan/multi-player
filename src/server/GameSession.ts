@@ -1,4 +1,5 @@
 import {
+  COIN_NUMBER,
   COIN_SIZE,
   gameDuration,
   MAX_COIN_GENERATION_ATTEMPTS,
@@ -25,12 +26,13 @@ import {
 export class GameSession {
   private players: Map<string, Player>;
   private coins: Coin[];
-  private gameLoopId: NodeJS.Timeout | null = null;
   private lastCoinId: number;
+  private gameLoopId: NodeJS.Timeout | null = null;
   private endTime: number | null = null;
   private isPaused: boolean;
   private pausedBy: string | null = null;
   private pausedAt: number | null = null;
+  private endGameTimeout: NodeJS.Timeout | undefined;
 
   constructor() {
     this.players = new Map();
@@ -40,6 +42,20 @@ export class GameSession {
     this.isPaused = false;
     this.pausedAt = null;
     this.pausedBy = null;
+  }
+
+  // Initialisation
+
+  init(
+    playerIds: Set<string>,
+    onTick: (gameState: GameState) => void,
+    onGameEnd: () => void,
+  ): void {
+    for (const playerId of playerIds) this.addPlayer(playerId);
+    this.setEndTime();
+    this.createCoins();
+    this.startGameLoop(onTick);
+    this.startTimer(onGameEnd);
   }
 
   addPlayer(playerId: string): void {
@@ -57,8 +73,16 @@ export class GameSession {
     });
   }
 
-  createCoins(count: number): void {
-    for (let i = 0; i < count; i++) {
+  rejoinPlayer(playerId: string): boolean {
+    if (this.players.has(playerId)) {
+      this.resetPlayerInput(playerId);
+      return true;
+    }
+    return false;
+  }
+
+  createCoins(): void {
+    for (let i = 0; i < COIN_NUMBER; i++) {
       let coin: Coin;
       let attempts = 0;
       while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
@@ -90,31 +114,17 @@ export class GameSession {
     this.gameLoopId = setInterval(tick, 1000 / TICK_RATE);
   }
 
-  stopGameLoop() {
-    if (this.gameLoopId) {
-      clearInterval(this.gameLoopId);
-      this.gameLoopId = null;
-    }
-  }
+  // Game loop / Update
 
-  getState(): GameState {
-    return {
-      players: Array.from(this.players.values()).map((player) => ({
-        id: player.id,
-        coordinates: player.coordinates,
-        size: player.size,
-        score: player.score,
-      })),
-      coins: this.coins,
-      paused: this.isPaused,
-      endTime: this.endTime,
-    };
-  }
-
-  updateInput(playerId: string, keyState: KeyState): void {
+  updatePlayerInput(playerId: string, keyState: KeyState): void {
     const player = this.players.get(playerId);
     if (!player) return;
     player.input = keyState;
+  }
+
+  private resetPlayerInput(playerId: string): void {
+    const keyState: KeyState = { w: false, a: false, s: false, d: false };
+    this.updatePlayerInput(playerId, keyState);
   }
 
   private updatePlayerPosition(deltaTime: number): void {
@@ -155,33 +165,38 @@ export class GameSession {
     return true;
   }
 
-  setEndTime(): void {
-    const now: number = Date.now();
-    this.endTime = now + gameDuration;
+  // State
+
+  getState(): GameState {
+    return {
+      players: Array.from(this.players.values()).map((player) => ({
+        id: player.id,
+        coordinates: player.coordinates,
+        size: player.size,
+        score: player.score,
+      })),
+      coins: this.coins,
+      paused: this.isPaused,
+      endTime: this.endTime,
+    };
   }
 
-  getEndTime(): number | null {
-    return this.endTime;
+  // Time
+
+  startTimer(onEnd: () => void): void {
+    this.endGameTimeout = setTimeout(onEnd, this.getTimeLeft());
   }
 
-  getTimeLeft(): number {
-    if (this.endTime) return this.endTime - Date.now();
-    else return 0;
-  }
-
-  pauseGame(playerId: string): boolean {
+  pause(playerId: string): boolean {
     if (this.isPaused) return false;
     this.isPaused = true;
     this.pausedAt = Date.now();
     this.pausedBy = playerId;
+    this.clearTimer();
     return true;
   }
 
-  getPausedBy() {
-    return this.pausedBy;
-  }
-
-  resumeGame(playerId: string): boolean {
+  resume(playerId: string): boolean {
     if (this.endTime === null || this.pausedAt === null || !this.isPaused)
       return false;
     if (playerId !== this.pausedBy) return false;
@@ -191,5 +206,32 @@ export class GameSession {
     this.pausedAt = null;
     this.pausedBy = null;
     return true;
+  }
+
+  getPausedBy() {
+    return this.pausedBy;
+  }
+
+  private clearTimer(): void {
+    clearTimeout(this.endGameTimeout);
+  }
+
+  private setEndTime(): void {
+    const now: number = Date.now();
+    this.endTime = now + gameDuration;
+  }
+
+  private getTimeLeft(): number {
+    if (this.endTime) return this.endTime - Date.now();
+    else return 0;
+  }
+
+  // Cleanup
+
+  stopGameLoop(): void {
+    if (this.gameLoopId) {
+      clearInterval(this.gameLoopId);
+      this.gameLoopId = null;
+    }
   }
 }
