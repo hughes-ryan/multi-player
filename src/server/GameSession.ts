@@ -25,6 +25,7 @@ import {
 
 export class GameSession {
   private players: Map<string, Player>;
+  private host: string | null;
   private coins: Coin[];
   private lastCoinId: number;
   private gameLoopId: NodeJS.Timeout | null = null;
@@ -36,6 +37,7 @@ export class GameSession {
 
   constructor() {
     this.players = new Map();
+    this.host = null;
     this.coins = [];
     this.lastCoinId = 0;
     this.endTime = null;
@@ -47,11 +49,12 @@ export class GameSession {
   // Initialisation
 
   init(
-    playerIds: Set<string>,
+    playerId: string,
     onTick: (gameState: GameState) => void,
     onGameEnd: () => void,
   ): void {
-    for (const playerId of playerIds) this.addPlayer(playerId);
+    this.addPlayer(playerId);
+    this.host = playerId;
     this.setEndTime();
     this.createCoins();
     this.startGameLoop(onTick);
