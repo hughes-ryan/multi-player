@@ -45,7 +45,6 @@ export function initTimer(time: number) {
 }
 
 export function freezeTimer(): void {
-  console.log('freezeTimer() called');
   if (interval !== null) {
     clearInterval(interval);
     interval = null;
