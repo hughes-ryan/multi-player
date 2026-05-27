@@ -5,13 +5,14 @@ import type {
   RouteName,
 } from '../../../shared/types';
 import './styling/game.css';
-import './styling/menu.css';
+import './styling/overlayScreens.css';
 import socket from '../../network/socketClient';
 import { pauseOrResumeGame } from '../systems/pauseOrResumeGame';
 import { mountEndScreen } from './overlays/mountEndScreen';
 import { mountPauseScreen } from './overlays/mountPauseScreen';
 
 import { RenderOrchestrator } from '../../render/renderGameOrchestrator';
+import { resetKeyState } from '../systems/keyboardInput';
 let orchestrator: RenderOrchestrator | null = null;
 
 let keyState: KeyState = {
@@ -29,18 +30,17 @@ export function mount(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
 ): void {
-  container.innerHTML = `<div id="container">
+  container.innerHTML = `<div id="game">
+        <div id="board"></div>
+        <div class="countdown"></div>
         <div id="score-container"></div>
-        <div id="board">
-          <div class="countdown"></div>
-        </div>
-        <section id="menu"></section>
+        <div id="screen-overlay"></div>
       </div>`;
 
   orchestrator = new RenderOrchestrator();
   orchestrator.mount();
 
-  const menu = container.querySelector<HTMLElement>('#menu');
+  const overlay = container.querySelector<HTMLElement>('#screen-overlay');
 
   const playerId: string | null = localStorage.getItem('playerId') || null;
   if (localStorage.getItem('inGame') && playerId) {
@@ -53,13 +53,7 @@ export function mount(
 
     // reset movement
     isGameOver = false;
-    keyState = {
-      w: false,
-      a: false,
-      s: false,
-      d: false,
-    };
-    socket.emit('userInput', keyState);
+    keyState = resetKeyState();
   });
 
   socket.on('game:rejoin:success', (gameState: GameState) => {
@@ -75,16 +69,15 @@ export function mount(
   socket.on('game:update', (gameState: GameState & { pausedBy?: string }) => {
     const { paused: incomingPauseUpdate, pausedBy } = gameState;
     orchestrator?.onUpdate(gameState);
-    if (menu && pausedBy) mountPauseScreen(menu, navigate, pausedBy);
+    if (overlay && pausedBy) mountPauseScreen(overlay, navigate, pausedBy);
     // clear pause menu on resume
     if (gameIsPaused != incomingPauseUpdate && !incomingPauseUpdate) {
-      if (menu) menu.innerHTML = '';
+      if (overlay) overlay.innerHTML = '';
     }
     gameIsPaused = incomingPauseUpdate;
     // reset movement
     if (gameIsPaused) {
-      keyState = { w: false, a: false, s: false, d: false };
-      socket.emit('userInput', keyState);
+      keyState = resetKeyState();
     }
   });
 
@@ -92,21 +85,31 @@ export function mount(
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
     isGameOver = true;
-    if (isGameOver && menu && gameState.players)
-      mountEndScreen(menu, navigate, gameState.players);
+    if (isGameOver && overlay && gameState.players)
+      mountEndScreen(overlay, navigate, gameState.players);
   });
 
-  globalThis.addEventListener('keydown', handleKeyDown);
-  globalThis.addEventListener('keyup', handleKeyUp);
+  addKeyboardListeners();
 }
 
 export function unmount() {
   socket.off('game:start');
   socket.off('game:update');
   socket.off('game:end');
+  removeKeyboardListeners();
+  orchestrator?.unmount();
+}
+
+// TODO move below listener functions and logic to keyboardInput.ts
+
+function addKeyboardListeners(): void {
+  globalThis.addEventListener('keydown', handleKeyDown);
+  globalThis.addEventListener('keyup', handleKeyUp);
+}
+
+function removeKeyboardListeners(): void {
   globalThis.removeEventListener('keydown', handleKeyDown);
   globalThis.removeEventListener('keyup', handleKeyUp);
-  orchestrator?.unmount();
 }
 
 function handleKeyDown(e: KeyboardEvent): void {

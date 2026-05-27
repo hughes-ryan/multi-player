@@ -1,4 +1,5 @@
-import '../game/views/styling/game.css';
+// TODO move related functions into their own files
+import '../game/screens/styling/game.css';
 import type { PlayerSnapShot, Coin } from '../../shared/types';
 import '../network/socketClient';
 import { BOARD_HEIGHT, BOARD_WIDTH } from '../../shared/gameConfig';
@@ -12,7 +13,6 @@ let interval: ReturnType<typeof setInterval> | null = null;
 const playerElements: Map<string, HTMLElement> = new Map();
 const coinElements: Map<string, HTMLElement> = new Map();
 const scoreElements: Map<string, HTMLElement> = new Map();
-const scoreContainer = document.getElementById('score-container');
 
 export function initBoard(): void {
   board = document.getElementById('board')!;
@@ -103,6 +103,7 @@ export function updateCoinElements(coins: Coin[]) {
 }
 
 export function createScoreElements(players: PlayerSnapShot[]) {
+  const scoreContainer = document.getElementById('score-container');
   if (!scoreContainer) return;
   for (const player of players) {
     const scoreElement = document.createElement('div');

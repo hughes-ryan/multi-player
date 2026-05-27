@@ -1,5 +1,5 @@
-import * as Home from './client/game/views/home';
-import * as Game from './client/game/views/game';
+import * as Home from './client/game/screens/home';
+import * as Game from './client/game/screens/game';
 
 import type { RouteName, ViewModule } from './shared/types';
 
