@@ -58,7 +58,7 @@ export type RejoinResponse = {
 // --- Socket Event Types
 export type ClientToServerEvents = {
   'game:start': () => void;
-  'game:rejoin:request': (playerId: string) => void;
+  'game:rejoin:request': () => void;
   'game:pause': () => void;
   'game:resume': () => void;
   'game:input': (keyState: KeyState) => void;

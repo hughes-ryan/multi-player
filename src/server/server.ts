@@ -38,7 +38,7 @@ io.on('connection', (socket) => {
     console.log('Game Started!');
   });
 
-  socket.on('game:rejoin:request', (playerId) => {
+  socket.on('game:rejoin:request', () => {
     if (!session) return;
     const success = session.rejoinPlayer(playerId);
     const response: RejoinResponse = {

@@ -45,7 +45,7 @@ export function mount(
 
   const playerId: string | null = localStorage.getItem('playerId') || null;
   if (localStorage.getItem('inGame') && playerId) {
-    socket.emit('game:rejoin:request', playerId);
+    socket.emit('game:rejoin:request');
   }
 
   socket.on('game:started', (gameState: GameState) => {
