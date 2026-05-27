@@ -66,7 +66,7 @@ export function mount(
     navigate('Home');
   });
 
-  socket.on('game:update', (gameState: GameState & { pausedBy?: string }) => {
+  socket.on('game:update', (gameState: GameState) => {
     const { paused: incomingPauseUpdate, pausedBy } = gameState;
     orchestrator?.onUpdate(gameState);
     if (overlay && pausedBy) mountPauseScreen(overlay, navigate, pausedBy);

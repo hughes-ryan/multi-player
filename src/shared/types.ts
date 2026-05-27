@@ -46,6 +46,7 @@ export type GameState = {
   players: PlayerSnapShot[];
   coins: Coin[];
   paused: boolean;
+  pausedBy: string | null;
   endTime: number | null;
 };
 

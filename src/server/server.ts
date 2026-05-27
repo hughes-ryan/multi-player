@@ -47,10 +47,7 @@ io.on('connection', (socket) => {
       if (session.pause(playerId)) {
         console.log(`Player ${playerId.substring(0, 3)} paused the game`);
         // TODO: emit 'game:paused' instead and stop gameloop until 'game:resumed'?
-        io.emit('game:update', {
-          ...session.getState(),
-          pausedBy: session.getPausedBy(),
-        }); // TODO: change GameState type to include pausedBy
+        io.emit('game:update', session.getState());
       } else
         console.log(
           `Player ${playerId.substring(0, 3)} failed to pause the game`,
@@ -63,8 +60,11 @@ io.on('connection', (socket) => {
       if (session.resume(playerId)) {
         session.startTimer(onGameEnd);
         io.emit('game:update', session.getState()); // TODO: emit game:resumed instead and resume game loop
-        console.log(`Player ${playerId} unpaused the game`);
-      } else console.log(`Player ${playerId} failed to unpause the game`);
+        console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
+      } else
+        console.log(
+          `Player ${playerId.substring(0, 3)} failed to unpause the game`,
+        );
     }
   });
 
