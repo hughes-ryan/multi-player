@@ -63,6 +63,7 @@ export function mount(
       if (gameState) orchestrator?.onStartOrRejoin(gameState);
       isGameOver = false;
     } else {
+      localStorage.removeItem('inGame');
       navigate('Home');
     }
   });

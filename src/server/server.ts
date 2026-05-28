@@ -58,7 +58,7 @@ io.on('connection', (socket) => {
   socket.on('game:start', () => {
     const lobbyId = playerToLobby.get(playerId);
     if (!lobbyId) {
-      console.error('No lobby ID found');
+      console.error('start: No lobby ID found');
       return;
     }
     const lobbySession = sessions.get(lobbyId);
@@ -75,12 +75,9 @@ io.on('connection', (socket) => {
 
   socket.on('game:rejoin', () => {
     const lobbyId = playerToLobby.get(playerId);
-    if (!lobbyId) {
-      console.error('No lobby ID found');
-      return;
-    }
-    const lobbySession = sessions.get(lobbyId);
+    const lobbySession = sessions.get(lobbyId!);
     const success = lobbySession?.rejoinPlayer(playerId) ?? false;
+    if (success) socket.join(lobbyId!);
     const response: RejoinResponse = {
       success,
       gameState: success ? lobbySession?.getState() : undefined,
@@ -94,7 +91,7 @@ io.on('connection', (socket) => {
   socket.on('game:pause', () => {
     const lobbyId = playerToLobby.get(playerId);
     if (!lobbyId) {
-      console.error('No lobby ID found');
+      console.error('pause: No lobby ID found');
       return;
     }
     const lobbySession = sessions.get(lobbyId);
@@ -110,7 +107,7 @@ io.on('connection', (socket) => {
   socket.on('game:resume', () => {
     const lobbyId = playerToLobby.get(playerId);
     if (!lobbyId) {
-      console.error('No lobby ID found');
+      console.error('resume: No lobby ID found');
       return;
     }
     const lobbySession = sessions.get(lobbyId);
@@ -128,7 +125,7 @@ io.on('connection', (socket) => {
   socket.on('game:input', (keyState: KeyState) => {
     const lobbyId = playerToLobby.get(playerId);
     if (!lobbyId) {
-      console.error('No lobby ID found');
+      console.error('input: No lobby ID found');
       return;
     }
     const lobbySession = sessions.get(lobbyId);
