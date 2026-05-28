@@ -2,13 +2,19 @@ import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { GameSession } from './GameSession';
-import type { GameState, KeyState } from '../shared/types';
+import {
+  type ClientToServerEvents,
+  type GameState,
+  type KeyState,
+  type RejoinResponse,
+  type ServerToClientEvents,
+} from '../shared/types';
 import { randomUUID } from 'node:crypto';
 
 const port = 3000;
 const app = express();
 const server = createServer(app);
-const io = new Server(server, {
+const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
   cors: {
     origin: 'http://localhost:5173',
   },
@@ -62,24 +68,26 @@ io.on('connection', (socket) => {
     }
     lobbySession.initGame(onTick, () => onGameEnd(lobbyId, lobbySession));
     io.to(lobbyId).emit('game:launch');
-    io.to(lobbyId).emit('game:start', lobbySession.getState());
+    io.to(lobbyId).emit('game:started', lobbySession.getState());
     console.log('Game Started!');
   });
 
-  socket.on('game:rejoin', (playerId: string) => {
+  socket.on('game:rejoin', () => {
     const lobbyId = playerToLobby.get(playerId);
     if (!lobbyId) {
       console.error('No lobby ID found');
       return;
     }
     const lobbySession = sessions.get(lobbyId);
-    if (lobbySession?.rejoinPlayer(playerId)) {
-      socket.emit('game:rejoin:success', lobbySession.getState());
-      console.log(`Player ${playerId.substring(0, 3)} rejoined`);
-    } else {
-      socket.emit('game:rejoin:failed');
-      console.log(`Player ${playerId.substring(0, 3)} failed to rejoin`);
-    }
+    const success = lobbySession?.rejoinPlayer(playerId) ?? false;
+    const response: RejoinResponse = {
+      success,
+      gameState: success ? lobbySession?.getState() : undefined,
+    };
+    socket.emit('game:rejoined', response);
+    console.log(
+      `Player ${playerId.substring(0, 3)} ${success ? 'rejoined' : 'failed to rejoin'}`,
+    );
   });
 
   socket.on('game:pause', () => {
@@ -91,11 +99,7 @@ io.on('connection', (socket) => {
     const lobbySession = sessions.get(lobbyId);
     if (lobbySession?.pause(playerId)) {
       console.log(`Player ${playerId.substring(0, 3)} paused the game`);
-      // TODO: emit 'game:paused' instead and stop gameloop until 'game:resumed'?
-      io.to(lobbyId).emit('game:update', {
-        ...lobbySession.getState(),
-        pausedBy: lobbySession.getPausedBy(),
-      }); // TODO: change GameState type to include pausedBy
+      io.to(lobbyId).emit('game:paused', playerId);
     } else
       console.log(
         `Player ${playerId.substring(0, 3)} failed to pause the game`,
@@ -111,13 +115,13 @@ io.on('connection', (socket) => {
     const lobbySession = sessions.get(lobbyId);
     if (lobbySession?.resume(playerId)) {
       lobbySession.startTimer(() => onGameEnd(lobbyId, lobbySession));
-      io.to(lobbyId).emit('game:update', lobbySession.getState()); // TODO: emit game:resumed instead and resume game loop
-      console.log(`Player ${playerId} unpaused the game`);
-    } else console.log(`Player ${playerId} failed to unpause the game`);
+      io.to(lobbyId).emit('game:resumed', lobbySession.getState().endTime!);
+      console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
+    } else console.log(`Player ${playerId.substring(0, 3)} failed to unpause the game`);
   });
 
   // to be renamed to game:input for consistency
-  socket.on('userInput', (keyState: KeyState) => {
+  socket.on('game:input', (keyState: KeyState) => {
     const lobbyId = playerToLobby.get(playerId);
     if (!lobbyId) {
       console.error('No lobby ID found');
@@ -125,6 +129,7 @@ io.on('connection', (socket) => {
     }
     const lobbySession = sessions.get(lobbyId);
     lobbySession?.updatePlayerInput(playerId, keyState);
+    // TODO add error log/callback
   });
 
   socket.on('disconnect', () => {
@@ -141,10 +146,9 @@ function onTick(gameState: GameState, lobbyId: string): void {
 }
 
 function onGameEnd(lobbyId: string, lobbySession: GameSession): void {
-  io.to(lobbyId).emit('game:end', lobbySession?.getState());
+  if (!lobbySession) return;
+  io.to(lobbyId).emit('game:ended', lobbySession.getState());
   console.log('Game Ended!');
-  lobbySession?.clearGameData();
-  // TODO reset the game session with needed info but not delete
-  // TODO add a onLeaveLobby for deleting game session
-  //session = null;
+  lobbySession.clearGameData();
 }
+// TODO add a onLeaveLobby for deleting game session

@@ -114,6 +114,7 @@ export class GameSession {
   startGameLoop(onTick: (state: GameState, roomId: string) => void): void {
     let lastTick = Date.now();
     const tick = () => {
+      if (this.isPaused) return;
       const currentTick = Date.now();
       const deltaTime = (currentTick - lastTick) / 1000;
       lastTick = currentTick;
@@ -186,7 +187,6 @@ export class GameSession {
         score: player.score,
       })),
       coins: this.coins,
-      paused: this.isPaused,
       endTime: this.endTime,
     };
   }
@@ -199,6 +199,9 @@ export class GameSession {
 
   pause(playerId: string): boolean {
     if (this.isPaused) return false;
+    for (const player of this.players.keys()) {
+      this.resetPlayerInput(player);
+    }
     this.isPaused = true;
     this.pausedAt = Date.now();
     this.pausedBy = playerId;
@@ -216,10 +219,6 @@ export class GameSession {
     this.pausedAt = null;
     this.pausedBy = null;
     return true;
-  }
-
-  getPausedBy() {
-    return this.pausedBy;
   }
 
   private clearTimer(): void {
