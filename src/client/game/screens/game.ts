@@ -63,6 +63,7 @@ export function mount(
       if (gameState) orchestrator?.onStartOrRejoin(gameState);
       isGameOver = false;
     } else {
+      localStorage.removeItem('inGame');
       navigate('Home');
     }
   });
@@ -122,7 +123,7 @@ function removeKeyboardListeners(): void {
 
 function handleKeyDown(e: KeyboardEvent): void {
   if (isGameOver) return;
-  // Pause/resume
+  // Pause/Resume
   if (e.key === 'Escape') {
     if (gameIsPaused && !thisPlayerPaused) return;
     thisPlayerPaused = true;
