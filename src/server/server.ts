@@ -41,7 +41,6 @@ io.on('connection', (socket) => {
   });
 
   socket.on('lobby:join', (lobbyId: string) => {
-    console.log('lobby:join', lobbyId);
     if (!sessions.has(lobbyId)) {
       console.error(`Lobby with ID ${lobbyId} not found`);
       return;
@@ -52,7 +51,32 @@ io.on('connection', (socket) => {
     const lobbySession = sessions.get(lobbyId);
     lobbySession?.addPlayer(playerId);
     socket.emit('lobby:joined', lobbyId);
+    io.to(lobbyId).emit('lobby:update'); //TODO emit list of players
     // TODO error log/callback
+  });
+
+  socket.on('lobby:exit', () => {
+    const lobbyId = playerToLobby.get(playerId);
+    if (!lobbyId) {
+      console.error('exit: No lobby ID found');
+      return;
+    }
+    const lobbySession = sessions.get(lobbyId);
+    if (playerId === lobbySession?.getHost()) {
+      io.to(lobbyId).emit('lobby:deleted');
+      io.to(lobbyId).socketsLeave(lobbyId);
+      sessions.delete(lobbyId);
+      for (const player of Array.from(playerToLobby.keys())) {
+        if (playerToLobby.get(player) === lobbyId) {
+          playerToLobby.delete(player);
+        }
+      }
+    } else {
+      lobbySession?.removePlayer(playerId);
+      socket.leave(lobbyId);
+      playerToLobby.delete(playerId);
+      io.to(lobbyId).emit('lobby:update');
+    }
   });
 
   socket.on('game:start', () => {

@@ -68,6 +68,11 @@ export class GameSession {
     this.host = playerId;
     this.addPlayer(playerId);
   }
+
+  getHost():string | null {
+    return this.host;
+  }
+
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
@@ -81,6 +86,14 @@ export class GameSession {
       score: 0,
       input: { w: false, a: false, s: false, d: false },
     });
+  }
+
+  removePlayer(playerId: string): void {
+    for (const player of this.players.keys()) {
+      if (playerId === player) {
+        this.players.delete(playerId);
+      }
+    }
   }
 
   rejoinPlayer(playerId: string): boolean {
