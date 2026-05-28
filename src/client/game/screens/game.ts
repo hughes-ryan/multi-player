@@ -44,6 +44,7 @@ export function mount(
 
   const playerId: string | null = localStorage.getItem('playerId') || null;
   if (localStorage.getItem('inGame') && playerId) {
+    // TODO might not need to pass playerID as the server has the auth handshake on connect
     socket.emit('game:rejoin', playerId);
   }
 

@@ -50,7 +50,7 @@ export type GameState = {
 };
 
 // --- SPA Routing Types ---
-export type RouteName = 'Home' | 'Game';
+export type RouteName = 'Home' | 'Lobby' | 'Game';
 export type ViewModule = {
   mount: (container: HTMLElement, navigate: (name: RouteName) => void) => void;
   unmount?: () => void;

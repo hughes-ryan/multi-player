@@ -24,8 +24,9 @@ import {
 } from './gameUtils';
 
 export class GameSession {
-  private players: Map<string, Player>;
-  private host: string | null;
+  private lobbyId: string = '';
+  private players: Map<string, Player>; // TODO replace map with Player[]?
+  private host: string | null; // TODO add logic for only host can start game
   private coins: Coin[];
   private lastCoinId: number;
   private gameLoopId: NodeJS.Timeout | null = null;
@@ -48,19 +49,25 @@ export class GameSession {
 
   // Initialisation
 
-  init(
-    playerId: string,
-    onTick: (gameState: GameState) => void,
+  initSession(playerId: string, lobbyId: string) {
+    this.lobbyId = lobbyId;
+    this.addHost(playerId);
+  }
+
+  initGame(
+    onTick: (gameState: GameState, lobbyId: string) => void,
     onGameEnd: () => void,
   ): void {
-    this.addPlayer(playerId);
-    this.host = playerId;
     this.setEndTime();
     this.createCoins();
     this.startGameLoop(onTick);
     this.startTimer(onGameEnd);
   }
 
+  addHost(playerId: string): void {
+    this.host = playerId;
+    this.addPlayer(playerId);
+  }
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
@@ -104,7 +111,7 @@ export class GameSession {
     }
   }
 
-  startGameLoop(onTick: (state: GameState) => void): void {
+  startGameLoop(onTick: (state: GameState, roomId: string) => void): void {
     let lastTick = Date.now();
     const tick = () => {
       const currentTick = Date.now();
@@ -112,7 +119,7 @@ export class GameSession {
       lastTick = currentTick;
       this.updatePlayerPosition(deltaTime);
       this.handleCoinCollision();
-      onTick(this.getState());
+      onTick(this.getState(), this.lobbyId);
     };
     this.gameLoopId = setInterval(tick, 1000 / TICK_RATE);
   }
@@ -235,6 +242,24 @@ export class GameSession {
     if (this.gameLoopId) {
       clearInterval(this.gameLoopId);
       this.gameLoopId = null;
+    }
+  }
+
+  clearGameData(): void {
+    // reset game data
+    this.stopGameLoop();
+    this.coins = [];
+    this.lastCoinId = 0;
+    this.endTime = null;
+    this.isPaused = false;
+    this.pausedAt = null;
+    this.pausedBy = null;
+
+    // reset player data
+    for (const player of this.players.values()) {
+      player.score = 0;
+      player.input = { w: false, a: false, s: false, d: false };
+      player.coordinates = { ...playerSpawnPositions[this.players.size]! };
     }
   }
 }
