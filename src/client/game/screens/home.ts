@@ -26,7 +26,7 @@ export function mount(
   };
   createLobby?.addEventListener('click', emitCreateLobby);
 
-  socket.on('lobby:create:success', (lobbyId: string) => {
+  socket.on('lobby:created', (lobbyId: string) => {
     localStorage.setItem('lobbyId', lobbyId);
     navigate('Lobby');
   });
@@ -43,7 +43,7 @@ export function mount(
   };
   joinLobby?.addEventListener('submit', emitJoinLobby);
 
-  socket.on('lobby:join:success', (lobbyId: string) => {
+  socket.on('lobby:joined', (lobbyId: string) => {
     localStorage.setItem('lobbyId', lobbyId);
     navigate('Lobby');
   });

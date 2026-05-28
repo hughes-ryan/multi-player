@@ -53,8 +53,10 @@ export type RejoinResponse = {
   gameState?: GameState | undefined;
 };
 
-// --- Socket Event Types
+// --- Socket Event Types ---
 export type ClientToServerEvents = {
+  'lobby:create': () => void;
+  'lobby:join': (lobbyId: string) => void;
   'game:start': () => void;
   'game:rejoin': () => void;
   'game:pause': () => void;
@@ -63,6 +65,8 @@ export type ClientToServerEvents = {
 };
 
 export type ServerToClientEvents = {
+  'lobby:created': (lobbyId: string) => void;
+  'lobby:joined': (lobbyId: string) => void;
   'game:launch': () => void;
   'game:started': (gameState: GameState) => void;
   'game:rejoined': (response: RejoinResponse) => void;

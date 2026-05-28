@@ -34,10 +34,10 @@ io.on('connection', (socket) => {
     const lobbySession: GameSession = new GameSession();
     sessions.set(lobbyId, lobbySession);
     playerToLobby.set(playerId, lobbyId);
-    socket.emit('lobby:create:success', lobbyId);
+    socket.emit('lobby:created', lobbyId);
     lobbySession.initSession(playerId, lobbyId);
     socket.join(lobbyId);
-    // TODO error callback
+    // TODO error log/callback
   });
 
   socket.on('lobby:join', (lobbyId: string) => {
@@ -51,7 +51,8 @@ io.on('connection', (socket) => {
     playerToLobby.set(playerId, lobbyId);
     const lobbySession = sessions.get(lobbyId);
     lobbySession?.addPlayer(playerId);
-    socket.emit('lobby:join:success', lobbyId);
+    socket.emit('lobby:joined', lobbyId);
+    // TODO error log/callback
   });
 
   socket.on('game:start', () => {
@@ -117,7 +118,10 @@ io.on('connection', (socket) => {
       lobbySession.startTimer(() => onGameEnd(lobbyId, lobbySession));
       io.to(lobbyId).emit('game:resumed', lobbySession.getState().endTime!);
       console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
-    } else console.log(`Player ${playerId.substring(0, 3)} failed to unpause the game`);
+    } else
+      console.log(
+        `Player ${playerId.substring(0, 3)} failed to unpause the game`,
+      );
   });
 
   // to be renamed to game:input for consistency

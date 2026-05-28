@@ -19,11 +19,10 @@ export function mount(
 
   startGame = container.querySelector('#start-game');
   handleStartClick = () => {
-    socket.emit('game:start', getLobbyId());
+    socket.emit('game:start');
   };
 
   socket.on('game:launch', () => {
-    console.log('game launch');
     navigate('Game');
   });
 
