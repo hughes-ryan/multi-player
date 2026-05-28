@@ -8,6 +8,6 @@ export function resetKeyState(): KeyState {
     s: false,
     d: false,
   };
-  socket.emit('userInput', keyState);
+  socket.emit('game:input', keyState);
   return keyState;
 }

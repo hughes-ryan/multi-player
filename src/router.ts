@@ -1,9 +1,10 @@
 import * as Home from './client/game/screens/home';
+import * as Lobby from './client/game/screens/lobby';
 import * as Game from './client/game/screens/game';
 
 import type { RouteName, ViewModule } from './shared/types';
 
-const routes: Record<RouteName, ViewModule> = { Home, Game };
+const routes: Record<RouteName, ViewModule> = { Home, Lobby, Game };
 
 let currentView: ViewModule | null = null;
 
