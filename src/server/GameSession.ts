@@ -35,6 +35,7 @@ export class GameSession {
   private pausedBy: string | null = null;
   private pausedAt: number | null = null;
   private endGameTimeout: NodeJS.Timeout | undefined;
+  private freePlayerIndices: Set<number>;
 
   constructor() {
     this.players = new Map();
@@ -45,6 +46,7 @@ export class GameSession {
     this.isPaused = false;
     this.pausedAt = null;
     this.pausedBy = null;
+    this.freePlayerIndices = new Set([0, 1, 2, 3]);
   }
 
   // Initialisation
@@ -71,16 +73,18 @@ export class GameSession {
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
-    for (const player of this.players.keys()) if (playerId === player) return;
-
-    const spawnPosition = playerSpawnPositions[this.players.size]!;
+    if (this.players.has(playerId)) return;
+    const index = this.freePlayerIndices.values().next().value!;
+    const spawnPosition = playerSpawnPositions[index]!;
     this.players.set(playerId, {
       id: playerId,
+      index,
       coordinates: { ...spawnPosition },
       size: PLAYER_SIZE,
       score: 0,
       input: { w: false, a: false, s: false, d: false },
     });
+    this.freePlayerIndices.delete(index);
   }
 
   rejoinPlayer(playerId: string): boolean {
@@ -258,7 +262,7 @@ export class GameSession {
     for (const player of this.players.values()) {
       player.score = 0;
       player.input = { w: false, a: false, s: false, d: false };
-      player.coordinates = { ...playerSpawnPositions[this.players.size]! };
+      player.coordinates = { ...playerSpawnPositions[player.index]! };
     }
   }
 }
