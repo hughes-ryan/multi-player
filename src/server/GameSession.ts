@@ -152,17 +152,34 @@ export class GameSession {
   }
 
   private handleCoinCollision(): void {
-    for (const player of this.players.values()) {
-      const playerHitBox: HitBox = getEntityHitBox(player);
-      this.coins = this.coins.filter((coin) => {
+    let coinsToKeep: Coin[] = [];
+    for (const coin of this.coins) {
+      let coinCollected = false;
+      for (const player of this.players.values()) {
+        const playerHitBox: HitBox = getEntityHitBox(player);
         const coinHitBox: HitBox = getEntityHitBox(coin);
         if (checkAABBCollision(playerHitBox, coinHitBox)) {
+          coinCollected = true;
           player.score++;
-          return false;
+          if (this.respawnCoin(coin)) coinsToKeep.push(coin);
+          break;
         }
-        return true;
-      });
+      }
+      if (!coinCollected) coinsToKeep.push(coin);
     }
+    this.coins = coinsToKeep;
+  }
+
+  private respawnCoin(coin: Coin): boolean {
+    let attempts = 0;
+    while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
+      coin.coordinates = generateCoinCoordinates();
+      if (this.isFreePosition(coin)) {
+        return true;
+      }
+      attempts++;
+    }
+    return false;
   }
 
   private isFreePosition(entity: GameEntity): boolean {
@@ -174,6 +191,7 @@ export class GameSession {
     }
 
     for (const coin of this.coins) {
+      if (entity === coin) continue;
       const coinHitBox: HitBox = getEntityHitBox(coin);
       if (checkAABBCollision(entityHitBox, coinHitBox)) return false;
     }
