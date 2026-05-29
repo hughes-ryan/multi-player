@@ -6,8 +6,10 @@ let lobbyIdDisplay: HTMLElement | null = null;
 let startGameContainer: HTMLElement | null = null;
 let startGameButton: HTMLElement | null = null;
 let exitLobbyButton: HTMLElement | null = null;
-let handleStartClick: () => void = () => {};
 let handleExitClick: () => void = () => {};
+const handleStartClick = () => {
+  socket.emit('game:start');
+};
 
 export function mount(
   container: HTMLElement,
@@ -25,6 +27,10 @@ export function mount(
   lobbyIdDisplay = container.querySelector('.lobby-id-display');
   startGameContainer = container.querySelector('.start-game-container');
   exitLobbyButton = container.querySelector('.exit-lobby');
+  handleExitClick = () => {
+    socket.emit('lobby:exit');
+    navigate('Home');
+  };
   exitLobbyButton?.addEventListener('click', handleExitClick);
 
   socket.on('game:launch', () => {
@@ -59,14 +65,6 @@ export function mount(
       } else startGameContainer.innerText = 'Waiting on host to start the game';
     }
   });
-  // Click handlers
-  handleStartClick = () => {
-    socket.emit('game:start');
-  };
-  handleExitClick = () => {
-    socket.emit('lobby:exit');
-    navigate('Home');
-  };
 }
 
 export function unmount() {
