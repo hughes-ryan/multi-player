@@ -76,6 +76,10 @@ export class GameSession {
     return this.host;
   }
 
+  getPausedBy(): string | null {
+    return this.pausedBy;
+  }
+
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
@@ -241,7 +245,7 @@ export class GameSession {
     this.endGameTimeout = setTimeout(onEnd, this.getTimeLeft());
   }
 
-  pause(playerId: string): boolean {
+  canPause(playerId: string): boolean {
     if (this.isPaused) return false;
     for (const player of this.players.keys()) {
       this.resetPlayerInput(player);
@@ -253,7 +257,7 @@ export class GameSession {
     return true;
   }
 
-  resume(playerId: string): boolean {
+  canResume(playerId: string): boolean {
     if (this.endTime === null || this.pausedAt === null || !this.isPaused)
       return false;
     if (playerId !== this.pausedBy) return false;

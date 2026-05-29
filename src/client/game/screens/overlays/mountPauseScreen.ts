@@ -32,4 +32,6 @@ export function mountPauseScreen(
     socket.emit('lobby:exit');
     navigate('Home');
   });
+
+  socket.on('lobby:deleted', () => navigate('Home'));
 }

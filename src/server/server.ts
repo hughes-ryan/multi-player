@@ -71,7 +71,11 @@ io.on('connection', (socket) => {
       console.error(`exit: lobby session not found for lobbyId: ${lobbyId}`);
       return;
     }
-    if (playerId === lobbySession.getHost()) {
+    if (
+      playerId === lobbySession.getHost() ||
+      (lobbySession.getGameState().endTime !== null &&
+        lobbySession.getLobbyState().playerIds.length <= 2)
+    ) {
       io.to(lobbyId).emit('lobby:deleted');
       io.to(lobbyId).socketsLeave(lobbyId);
       sessions.delete(lobbyId);
@@ -81,6 +85,17 @@ io.on('connection', (socket) => {
         }
       }
     } else {
+      if (
+        lobbySession.getGameState().endTime !== null &&
+        lobbySession.canResume(playerId)
+      ) {
+        lobbySession.startTimer(() => onGameEnd(lobbyId, lobbySession));
+        io.to(lobbyId).emit(
+          'game:resumed',
+          lobbySession.getGameState().endTime!,
+        );
+        console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
+      }
       lobbySession?.removePlayer(playerId);
       socket.leave(lobbyId);
       playerToLobby.delete(playerId);
@@ -128,7 +143,7 @@ io.on('connection', (socket) => {
       return;
     }
     const lobbySession = sessions.get(lobbyId);
-    if (lobbySession?.pause(playerId)) {
+    if (lobbySession?.canPause(playerId)) {
       console.log(`Player ${playerId.substring(0, 3)} paused the game`);
       io.to(lobbyId).emit('game:paused', playerId);
     } else
@@ -144,7 +159,7 @@ io.on('connection', (socket) => {
       return;
     }
     const lobbySession = sessions.get(lobbyId);
-    if (lobbySession?.resume(playerId)) {
+    if (lobbySession?.canResume(playerId)) {
       lobbySession.startTimer(() => onGameEnd(lobbyId, lobbySession));
       io.to(lobbyId).emit('game:resumed', lobbySession.getGameState().endTime!);
       console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
