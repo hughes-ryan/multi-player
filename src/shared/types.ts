@@ -36,11 +36,17 @@ export type Player = GameEntity & {
   input: KeyState;
 };
 
-// --- Server Types ---
+// --- Game Session Types ---
 
 export type PlayerSnapShot = GameEntity & {
   id: string;
   score: number;
+};
+
+export type LobbyState = {
+  lobbyId: string | null;
+  hostId: string | null;
+  playerIds: string[];
 };
 
 export type GameState = {
@@ -58,6 +64,7 @@ export type RejoinResponse = {
 export type ClientToServerEvents = {
   'lobby:create': () => void;
   'lobby:join': (lobbyId: string) => void;
+  'lobby:exit': () => void;
   'game:start': () => void;
   'game:rejoin': () => void;
   'game:pause': () => void;
@@ -68,6 +75,8 @@ export type ClientToServerEvents = {
 export type ServerToClientEvents = {
   'lobby:created': (lobbyId: string) => void;
   'lobby:joined': (lobbyId: string) => void;
+  'lobby:deleted': () => void;
+  'lobby:update': (lobbyState: LobbyState) => void;
   'game:launch': () => void;
   'game:started': (gameState: GameState) => void;
   'game:rejoined': (response: RejoinResponse) => void;

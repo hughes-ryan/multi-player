@@ -12,6 +12,7 @@ import type {
   GameState,
   HitBox,
   KeyState,
+  LobbyState,
   Player,
 } from '../shared/types';
 import {
@@ -25,8 +26,8 @@ import {
 
 export class GameSession {
   private lobbyId: string = '';
-  private players: Map<string, Player>; // TODO replace map with Player[]?
-  private host: string | null; // TODO add logic for only host can start game
+  private readonly players: Map<string, Player>;
+  private host: string | null;
   private coins: Coin[];
   private lastCoinId: number;
   private gameLoopId: NodeJS.Timeout | null = null;
@@ -35,7 +36,7 @@ export class GameSession {
   private pausedBy: string | null = null;
   private pausedAt: number | null = null;
   private endGameTimeout: NodeJS.Timeout | undefined;
-  private availablePlayerNumbers: Set<number>;
+  private readonly availablePlayerNumbers: Set<number>;
 
   constructor() {
     this.players = new Map();
@@ -70,6 +71,11 @@ export class GameSession {
     this.host = playerId;
     this.addPlayer(playerId);
   }
+
+  getHost(): string | null {
+    return this.host;
+  }
+
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
@@ -86,6 +92,14 @@ export class GameSession {
       input: { w: false, a: false, s: false, d: false },
     });
     this.availablePlayerNumbers.delete(playerNumber);
+  }
+
+  removePlayer(playerId: string): void {
+    for (const player of this.players.keys()) {
+      if (playerId === player) {
+        this.players.delete(playerId);
+      }
+    }
   }
 
   rejoinPlayer(playerId: string): boolean {
@@ -125,7 +139,7 @@ export class GameSession {
       lastTick = currentTick;
       this.updatePlayerPosition(deltaTime);
       this.handleCoinCollision();
-      onTick(this.getState(), this.lobbyId);
+      onTick(this.getGameState(), this.lobbyId);
     };
     this.gameLoopId = setInterval(tick, 1000 / TICK_RATE);
   }
@@ -153,7 +167,7 @@ export class GameSession {
   }
 
   private handleCoinCollision(): void {
-    let coinsToKeep: Coin[] = [];
+    const coinsToKeep: Coin[] = [];
     for (const coin of this.coins) {
       let coinCollected = false;
       for (const player of this.players.values()) {
@@ -200,8 +214,15 @@ export class GameSession {
   }
 
   // State
+  getLobbyState(): LobbyState {
+    return {
+      lobbyId: this.lobbyId,
+      hostId: this.host,
+      playerIds: [...this.players.keys()],
+    };
+  }
 
-  getState(): GameState {
+  getGameState(): GameState {
     return {
       players: Array.from(this.players.values()).map((player) => ({
         id: player.id,
