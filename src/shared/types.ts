@@ -31,6 +31,7 @@ export type Coin = GameEntity & {
 
 export type Player = GameEntity & {
   id: string;
+  number: number;
   score: number;
   input: KeyState;
 };

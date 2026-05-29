@@ -89,9 +89,9 @@ export function createCoinElements(coins: Coin[]) {
 }
 
 export function updateCoinElements(coins: Coin[]) {
+  // handle missing coins that cannot respawn
   const coinIdSet = new Set<string>();
   for (const coin of coins) coinIdSet.add(coin.id);
-
   const toRemove: string[] = [];
   for (const [id, element] of coinElements.entries()) {
     if (!coinIdSet.has(id)) {
@@ -100,6 +100,13 @@ export function updateCoinElements(coins: Coin[]) {
     }
   }
   for (const id of toRemove) coinElements.delete(id);
+
+  // handle respawned coins
+  for (const coin of coins) {
+    const coinElement = coinElements.get(coin.id);
+    if (!coinElement) continue;
+    coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;
+  }
 }
 
 export function createScoreElements(players: PlayerSnapShot[]) {
