@@ -12,6 +12,7 @@ import type {
   GameState,
   HitBox,
   KeyState,
+  LobbyState,
   Player,
 } from '../shared/types';
 import {
@@ -26,7 +27,7 @@ import {
 export class GameSession {
   private lobbyId: string = '';
   private players: Map<string, Player>; // TODO replace map with Player[]?
-  private host: string | null; // TODO add logic for only host can start game
+  private host: string | null;
   private coins: Coin[];
   private lastCoinId: number;
   private gameLoopId: NodeJS.Timeout | null = null;
@@ -69,7 +70,7 @@ export class GameSession {
     this.addPlayer(playerId);
   }
 
-  getHost():string | null {
+  getHost(): string | null {
     return this.host;
   }
 
@@ -133,7 +134,7 @@ export class GameSession {
       lastTick = currentTick;
       this.updatePlayerPosition(deltaTime);
       this.handleCoinCollision();
-      onTick(this.getState(), this.lobbyId);
+      onTick(this.getGameState(), this.lobbyId);
     };
     this.gameLoopId = setInterval(tick, 1000 / TICK_RATE);
   }
@@ -190,8 +191,15 @@ export class GameSession {
   }
 
   // State
+  getLobbyState(): LobbyState {
+    return {
+      lobbyId: this.lobbyId,
+      host: this.host,
+      players: [...this.players.keys()],
+    };
+  }
 
-  getState(): GameState {
+  getGameState(): GameState {
     return {
       players: Array.from(this.players.values()).map((player) => ({
         id: player.id,
