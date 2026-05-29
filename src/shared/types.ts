@@ -55,15 +55,21 @@ export type GameState = {
   endTime: number | null;
 };
 
-export type RejoinResponse = {
+export type GameRejoinResponse = {
   success: boolean;
   gameState?: GameState | undefined;
+};
+
+export type LobbyRejoinResponse = {
+  success: boolean;
+  lobbyState?: LobbyState | undefined;
 };
 
 // --- Socket Event Types ---
 export type ClientToServerEvents = {
   'lobby:create': () => void;
   'lobby:join': (lobbyId: string) => void;
+  'lobby:rejoin': () => void;
   'lobby:exit': () => void;
   'game:start': () => void;
   'game:rejoin': () => void;
@@ -75,11 +81,12 @@ export type ClientToServerEvents = {
 export type ServerToClientEvents = {
   'lobby:created': (lobbyId: string) => void;
   'lobby:joined': (lobbyId: string) => void;
+  'lobby:rejoined': (response: LobbyRejoinResponse) => void;
   'lobby:deleted': () => void;
   'lobby:update': (lobbyState: LobbyState) => void;
   'game:launch': () => void;
   'game:started': (gameState: GameState) => void;
-  'game:rejoined': (response: RejoinResponse) => void;
+  'game:rejoined': (response: GameRejoinResponse) => void;
   'game:update': (gameState: GameState) => void;
   'game:paused': (playerId: string) => void;
   'game:resumed': (endTime: number) => void;

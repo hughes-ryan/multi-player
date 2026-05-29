@@ -11,6 +11,8 @@ const router = createRouter(app);
 
 if (localStorage.getItem('inGame')) {
   router.navigate('Game');
+} else if (localStorage.getItem('lobbyId')) {
+  router.navigate('Lobby');
 } else {
   router.navigate('Home');
 }

@@ -6,10 +6,12 @@ import {
   type ClientToServerEvents,
   type GameState,
   type KeyState,
-  type RejoinResponse,
+  type GameRejoinResponse,
   type ServerToClientEvents,
+  type LobbyRejoinResponse,
 } from '../shared/types';
 import { randomUUID } from 'node:crypto';
+import { SocketAddress } from 'node:net';
 
 const port = 3000;
 const app = express();
@@ -24,7 +26,7 @@ const sessions = new Map<string, GameSession>(); // lobbyId, lobbySession
 const playerToLobby = new Map<string, string>(); // playerId, lobbyId
 
 io.on('connection', (socket) => {
-  const playerId = socket.handshake.auth.playerId;
+  const playerId: string = socket.handshake.auth.playerId;
   console.log(
     `Client connected: ${socket.id}\nplayerId: ${playerId.substring(0, 3)}`,
   );
@@ -58,6 +60,28 @@ io.on('connection', (socket) => {
     socket.emit('lobby:joined', lobbyId);
     io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
     // TODO error log/callback
+  });
+
+  socket.on('lobby:rejoin', () => {
+    const lobbyId = playerToLobby.get(playerId);
+    let success = false;
+    if (!lobbyId) {
+      socket.emit('lobby:rejoined', { success: false });
+      console.log('lobby does not exist');
+      return;
+    }
+    const lobbySession = sessions.get(lobbyId!)!;
+    if (lobbySession.getLobbyState().playerIds.includes(playerId))
+      success = true;
+    if (success) socket.join(lobbyId!);
+    const response: LobbyRejoinResponse = {
+      success,
+      lobbyState: success ? lobbySession?.getLobbyState() : undefined,
+    };
+    socket.emit('lobby:rejoined', response);
+    console.log(
+      `Player ${playerId.substring(0, 3)} ${success ? 'rejoined lobby' : 'failed to rejoin lobby'}`,
+    );
   });
 
   socket.on('lobby:exit', () => {
@@ -111,7 +135,7 @@ io.on('connection', (socket) => {
     const lobbySession = sessions.get(lobbyId!);
     const success = lobbySession?.rejoinPlayer(playerId) ?? false;
     if (success) socket.join(lobbyId!);
-    const response: RejoinResponse = {
+    const response: GameRejoinResponse = {
       success,
       gameState: success ? lobbySession?.getGameState() : undefined,
     };

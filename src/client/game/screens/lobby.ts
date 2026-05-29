@@ -1,6 +1,12 @@
 import socket from '../../network/socketClient';
-import type { LobbyState, RouteName } from '../../../shared/types';
+import type {
+  LobbyRejoinResponse,
+  LobbyState,
+  RouteName,
+} from '../../../shared/types';
 
+let container: HTMLElement; // moved outside mount() for other functions to use
+let navigate: (name: RouteName) => void;
 let isHost: boolean = false;
 let lobbyIdDisplay: HTMLElement | null = null;
 let startGameContainer: HTMLElement | null = null;
@@ -12,9 +18,11 @@ const handleStartClick = () => {
 };
 
 export function mount(
-  container: HTMLElement,
-  navigate: (name: RouteName) => void,
+  containerEl: HTMLElement,
+  nav: (name: RouteName) => void,
 ) {
+  container = containerEl;
+  navigate = nav;
   container.innerHTML = `
     <section>
       <h1>Lobby</h1>
@@ -24,46 +32,33 @@ export function mount(
       <button class="exit-lobby">Exit Lobby</button>
     </section>`;
 
-  lobbyIdDisplay = container.querySelector('.lobby-id-display');
-  startGameContainer = container.querySelector('.start-game-container');
-  exitLobbyButton = container.querySelector('.exit-lobby');
-  handleExitClick = () => {
-    socket.emit('lobby:exit');
-    navigate('Home');
-  };
-  exitLobbyButton?.addEventListener('click', handleExitClick);
+  init();
+  if (localStorage.getItem('lobbyId') && localStorage.getItem('playerId')) {
+    socket.emit('lobby:rejoin');
+  }
 
   socket.on('game:launch', () => {
     navigate('Game');
   });
+
+  socket.on(
+    'lobby:rejoined',
+    ({ success, lobbyState }: LobbyRejoinResponse) => {
+      if (success) {
+        render(lobbyState!);
+      } else {
+        localStorage.removeItem('lobbyId');
+        navigate('Home');
+      }
+    },
+  );
+
   socket.on('lobby:deleted', () => {
     navigate('Home');
   });
+
   socket.on('lobby:update', (lobbyState: LobbyState) => {
-    const playersListContainer = container.querySelector('.players-list');
-    if (playersListContainer) {
-      playersListContainer.innerHTML = `
-        <h3>Players:</h3>
-        <ul>
-          ${lobbyState.playerIds.map((player) => `<li>${player.substring(0, 3)}</li>`).join('')}
-        </ul>
-      `;
-    }
-    if (lobbyIdDisplay && lobbyIdDisplay.textContent !== lobbyState.lobbyId) {
-      lobbyIdDisplay.textContent = lobbyState.lobbyId;
-    }
-    if (localStorage.getItem('playerId') === lobbyState.hostId && !isHost) {
-      isHost = true;
-    }
-    if (startGameContainer) {
-      if (isHost) {
-        startGameContainer.innerHTML = `
-      <button class="start-game">Start Game</button>
-      `;
-        startGameButton = container.querySelector('.start-game');
-        startGameButton?.addEventListener('click', handleStartClick);
-      } else startGameContainer.innerText = 'Waiting on host to start the game';
-    }
+    render(lobbyState);
   });
 }
 
@@ -72,5 +67,45 @@ export function unmount() {
   exitLobbyButton?.removeEventListener('click', handleExitClick);
   socket.off('game:launch');
   socket.off('lobby:deleted');
+  socket.off('lobby:rejoined');
   socket.off('lobby:update');
+}
+
+function init() {
+  lobbyIdDisplay = container.querySelector('.lobby-id-display');
+  startGameContainer = container.querySelector('.start-game-container');
+  exitLobbyButton = container.querySelector('.exit-lobby');
+  handleExitClick = () => {
+    socket.emit('lobby:exit');
+    navigate('Home');
+  };
+  exitLobbyButton?.addEventListener('click', handleExitClick);
+}
+
+function render(lobbyState: LobbyState) {
+  const playersListContainer = container.querySelector('.players-list');
+  if (playersListContainer) {
+    playersListContainer.innerHTML = `
+        <h3>Players:</h3>
+        <ul>
+          ${lobbyState.playerIds.map((player) => `<li>${player.substring(0, 3)}</li>`).join('')}
+        </ul>
+      `;
+  }
+  if (lobbyIdDisplay && lobbyIdDisplay.textContent !== lobbyState.lobbyId) {
+    lobbyIdDisplay.textContent = lobbyState.lobbyId;
+  }
+  if (localStorage.getItem('playerId') === lobbyState.hostId && !isHost) {
+    isHost = true;
+  }
+  if (startGameContainer) {
+    if (isHost) {
+      startGameContainer.innerHTML = `
+      <button class="start-game">Start Game</button>
+      `;
+      startGameButton?.removeEventListener('click', handleStartClick); // clean up old listener
+      startGameButton = container.querySelector('.start-game');
+      startGameButton?.addEventListener('click', handleStartClick);
+    } else startGameContainer.innerText = 'Waiting on host to start the game';
+  }
 }
