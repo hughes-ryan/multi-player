@@ -245,7 +245,7 @@ export class GameSession {
     this.endGameTimeout = setTimeout(onEnd, this.getTimeLeft());
   }
 
-  canPause(playerId: string): boolean {
+  pause(playerId: string): boolean {
     if (this.isPaused) return false;
     for (const player of this.players.keys()) {
       this.resetPlayerInput(player);
@@ -257,7 +257,7 @@ export class GameSession {
     return true;
   }
 
-  canResume(playerId: string): boolean {
+  resume(playerId: string): boolean {
     if (this.endTime === null || this.pausedAt === null || !this.isPaused)
       return false;
     if (playerId !== this.pausedBy) return false;

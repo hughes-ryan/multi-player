@@ -87,7 +87,7 @@ io.on('connection', (socket) => {
     } else {
       if (
         lobbySession.getGameState().endTime !== null &&
-        lobbySession.canResume(playerId)
+        lobbySession.resume(playerId)
       ) {
         lobbySession.startTimer(() => onGameEnd(lobbyId, lobbySession));
         io.to(lobbyId).emit(
@@ -143,7 +143,7 @@ io.on('connection', (socket) => {
       return;
     }
     const lobbySession = sessions.get(lobbyId);
-    if (lobbySession?.canPause(playerId)) {
+    if (lobbySession?.pause(playerId)) {
       console.log(`Player ${playerId.substring(0, 3)} paused the game`);
       io.to(lobbyId).emit('game:paused', playerId);
     } else
@@ -159,7 +159,7 @@ io.on('connection', (socket) => {
       return;
     }
     const lobbySession = sessions.get(lobbyId);
-    if (lobbySession?.canResume(playerId)) {
+    if (lobbySession?.resume(playerId)) {
       lobbySession.startTimer(() => onGameEnd(lobbyId, lobbySession));
       io.to(lobbyId).emit('game:resumed', lobbySession.getGameState().endTime!);
       console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
