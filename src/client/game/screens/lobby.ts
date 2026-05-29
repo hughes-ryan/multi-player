@@ -45,14 +45,14 @@ export function mount(
       playersListContainer.innerHTML = `
         <h3>Players:</h3>
         <ul>
-          ${lobbyState.players.map((player) => `<li>${player.substring(0, 3)}</li>`).join('')}
+          ${lobbyState.playerIds.map((player) => `<li>${player.substring(0, 3)}</li>`).join('')}
         </ul>
       `;
     }
     if (lobbyIdDisplay && lobbyIdDisplay.textContent !== lobbyState.lobbyId) {
       lobbyIdDisplay.textContent = lobbyState.lobbyId;
     }
-    if (localStorage.getItem('playerId') === lobbyState.host && !isHost) {
+    if (localStorage.getItem('playerId') === lobbyState.hostId && !isHost) {
       isHost = true;
     }
     if (startGameContainer) {

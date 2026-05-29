@@ -26,7 +26,7 @@ import {
 
 export class GameSession {
   private lobbyId: string = '';
-  private players: Map<string, Player>; // TODO replace map with Player[]?
+  private readonly players: Map<string, Player>;
   private host: string | null;
   private coins: Coin[];
   private lastCoinId: number;
@@ -36,7 +36,7 @@ export class GameSession {
   private pausedBy: string | null = null;
   private pausedAt: number | null = null;
   private endGameTimeout: NodeJS.Timeout | undefined;
-  private availablePlayerNumbers: Set<number>;
+  private readonly availablePlayerNumbers: Set<number>;
 
   constructor() {
     this.players = new Map();
@@ -167,7 +167,7 @@ export class GameSession {
   }
 
   private handleCoinCollision(): void {
-    let coinsToKeep: Coin[] = [];
+    const coinsToKeep: Coin[] = [];
     for (const coin of this.coins) {
       let coinCollected = false;
       for (const player of this.players.values()) {
@@ -217,8 +217,8 @@ export class GameSession {
   getLobbyState(): LobbyState {
     return {
       lobbyId: this.lobbyId,
-      host: this.host,
-      players: [...this.players.keys()],
+      hostId: this.host,
+      playerIds: [...this.players.keys()],
     };
   }
 

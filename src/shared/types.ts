@@ -45,8 +45,8 @@ export type PlayerSnapShot = GameEntity & {
 
 export type LobbyState = {
   lobbyId: string | null;
-  host: string | null;
-  players: string[];
+  hostId: string | null;
+  playerIds: string[];
 };
 
 export type GameState = {
