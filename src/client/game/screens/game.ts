@@ -2,7 +2,7 @@ import type {
   GameState,
   KeyState,
   MovementKeys,
-  RejoinResponse,
+  GameRejoinResponse,
   RouteName,
 } from '../../../shared/types';
 import './styling/game.css';
@@ -43,8 +43,7 @@ export function mount(
 
   const overlay = container.querySelector<HTMLElement>('#screen-overlay');
 
-  const playerId: string | null = localStorage.getItem('playerId') || null;
-  if (localStorage.getItem('inGame') && playerId) {
+  if (localStorage.getItem('inGame') && localStorage.getItem('playerId')) {
     socket.emit('game:rejoin');
   }
 
@@ -57,13 +56,13 @@ export function mount(
     keyState = resetKeyState();
   });
 
-  socket.on('game:rejoined', ({ success, gameState }: RejoinResponse) => {
+  socket.on('game:rejoined', ({ success, gameState }: GameRejoinResponse) => {
     if (success) {
-      localStorage.setItem('inGame', 'true');
       if (gameState) orchestrator?.onStartOrRejoin(gameState);
       isGameOver = false;
     } else {
       localStorage.removeItem('inGame');
+      localStorage.removeItem('lobbyId');
       navigate('Home');
     }
   });
