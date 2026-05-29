@@ -33,4 +33,6 @@ export function mountPauseScreen(
     localStorage.removeItem('lobbyId');
     navigate('Home');
   });
+
+  socket.on('lobby:deleted', () => navigate('Home'));
 }

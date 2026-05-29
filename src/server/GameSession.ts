@@ -76,6 +76,10 @@ export class GameSession {
     return this.host;
   }
 
+  getPausedBy(): string | null {
+    return this.pausedBy;
+  }
+
   addPlayer(playerId: string): void {
     if (this.players.size >= 4)
       throw new Error('Cannot add more than 4 players.');
