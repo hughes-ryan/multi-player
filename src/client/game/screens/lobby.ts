@@ -54,6 +54,7 @@ export function mount(
   );
 
   socket.on('lobby:deleted', () => {
+    localStorage.removeItem('lobbyId');
     navigate('Home');
   });
 
@@ -77,6 +78,7 @@ function init() {
   exitLobbyButton = container.querySelector('.exit-lobby');
   handleExitClick = () => {
     socket.emit('lobby:exit');
+    localStorage.removeItem('lobbyId');
     navigate('Home');
   };
   exitLobbyButton?.addEventListener('click', handleExitClick);

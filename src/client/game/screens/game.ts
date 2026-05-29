@@ -62,6 +62,7 @@ export function mount(
       isGameOver = false;
     } else {
       localStorage.removeItem('inGame');
+      localStorage.removeItem('lobbyId');
       navigate('Home');
     }
   });

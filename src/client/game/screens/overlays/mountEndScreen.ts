@@ -41,6 +41,7 @@ export function mountEndScreen(
   const exitBtn = container.querySelector('.exit-btn');
   exitBtn?.addEventListener('click', () => {
     socket.emit('lobby:exit');
+    localStorage.removeItem('lobbyId');
     navigate('Home');
   });
 
