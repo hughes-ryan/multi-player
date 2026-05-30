@@ -12,6 +12,7 @@ let lobbyIdDisplay: HTMLElement | null = null;
 let startGameContainer: HTMLElement | null = null;
 let startGameButton: HTMLElement | null = null;
 let exitLobbyButton: HTMLElement | null = null;
+let errorMessage: HTMLElement | null = null;
 let handleExitClick: () => void = () => {};
 const handleStartClick = () => {
   socket.emit('game:start');
@@ -30,6 +31,7 @@ export function mount(
       <div class="players-list"></div>
       <div class="start-game-container"></div>
       <button class="exit-lobby">Exit Lobby</button>
+      <div class="error-message"></div>
     </section>`;
 
   init();
@@ -37,8 +39,12 @@ export function mount(
     socket.emit('lobby:rejoin');
   }
 
-  socket.on('game:launch', () => {
-    navigate('Game');
+  socket.on('game:launch', (success) => {
+    if (success) {
+      navigate('Game');
+    }
+    if (errorMessage)
+      errorMessage.innerText = 'Game requires 2 players to start';
   });
 
   socket.on(
@@ -76,6 +82,7 @@ function init() {
   lobbyIdDisplay = container.querySelector('.lobby-id-display');
   startGameContainer = container.querySelector('.start-game-container');
   exitLobbyButton = container.querySelector('.exit-lobby');
+  errorMessage = container.querySelector('.error-message');
   handleExitClick = () => {
     socket.emit('lobby:exit');
     localStorage.removeItem('lobbyId');
