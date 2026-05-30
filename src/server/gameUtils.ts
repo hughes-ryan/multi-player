@@ -3,6 +3,7 @@ import {
   BOARD_WIDTH,
   COIN_SIZE,
   playerSpeed,
+  SPAWN_BUFFER,
 } from '../shared/gameConfig';
 import type {
   Coordinates,
@@ -21,6 +22,15 @@ export function getEntityHitBox(entity: GameEntity): HitBox {
     right: entity.coordinates.x + half,
     top: entity.coordinates.y - half,
     bottom: entity.coordinates.y + half,
+  };
+}
+
+export function expandHitBox(hitBox: HitBox): HitBox {
+  return {
+    left: hitBox.left - SPAWN_BUFFER,
+    right: hitBox.right + SPAWN_BUFFER,
+    top: hitBox.top - SPAWN_BUFFER,
+    bottom: hitBox.bottom + SPAWN_BUFFER,
   };
 }
 

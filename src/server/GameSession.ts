@@ -17,6 +17,7 @@ import type {
 } from '../shared/types';
 import {
   checkAABBCollision,
+  expandHitBox,
   generateCoinCoordinates,
   getDeltaMovement,
   getEntityHitBox,
@@ -207,16 +208,20 @@ export class GameSession {
 
   private isFreePosition(entity: GameEntity): boolean {
     const entityHitBox = getEntityHitBox(entity);
+    const expandedHitBox: HitBox = expandHitBox(entityHitBox);
 
     for (const player of this.players.values()) {
       const playerHitBox: HitBox = getEntityHitBox(player);
-      if (checkAABBCollision(entityHitBox, playerHitBox)) return false;
+      const expandedPlayerHitBox: HitBox = expandHitBox(playerHitBox);
+      if (checkAABBCollision(expandedHitBox, expandedPlayerHitBox))
+        return false;
     }
 
     for (const coin of this.coins) {
       if (entity === coin) continue;
       const coinHitBox: HitBox = getEntityHitBox(coin);
-      if (checkAABBCollision(entityHitBox, coinHitBox)) return false;
+      const expandedCoinHitBox: HitBox = expandHitBox(coinHitBox);
+      if (checkAABBCollision(expandedHitBox, expandedCoinHitBox)) return false;
     }
     return true;
   }
