@@ -1,7 +1,7 @@
 import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
-import { GameSession } from './GameSession';
+import { LobbySession } from './LobbySession';
 import {
   type ClientToServerEvents,
   type GameState,
@@ -21,7 +21,7 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
   },
 });
 
-const sessions = new Map<string, GameSession>(); // lobbyId, lobbySession
+const sessions = new Map<string, LobbySession>();
 const playerToLobby = new Map<string, string>(); // playerId, lobbyId
 
 io.on('connection', (socket) => {
@@ -32,7 +32,7 @@ io.on('connection', (socket) => {
 
   socket.on('lobby:create', () => {
     const lobbyId = randomUUID();
-    const lobbySession: GameSession = new GameSession();
+    const lobbySession: LobbySession = new LobbySession();
     sessions.set(lobbyId, lobbySession);
     playerToLobby.set(playerId, lobbyId);
     socket.join(lobbyId);
@@ -220,7 +220,7 @@ function onTick(gameState: GameState, lobbyId: string): void {
   io.to(lobbyId).emit('game:update', gameState);
 }
 
-function onGameEnd(lobbyId: string, lobbySession: GameSession): void {
+function onGameEnd(lobbyId: string, lobbySession: LobbySession): void {
   if (!lobbySession) return;
   io.to(lobbyId).emit('game:ended', lobbySession.getGameState());
   console.log('Game Ended!');

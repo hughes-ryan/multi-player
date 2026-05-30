@@ -25,7 +25,7 @@ import {
   playerSpawnPositions,
 } from './gameUtils';
 
-export class GameSession {
+export class LobbySession {
   private lobbyId: string = '';
   private readonly players: Map<string, Player>;
   private host: string | null;
