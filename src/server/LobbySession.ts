@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   COIN_NUMBER,
   COIN_SIZE,
@@ -53,9 +54,10 @@ export class LobbySession {
 
   // Initialisation
 
-  initSession(playerId: string, lobbyId: string) {
-    this.lobbyId = lobbyId;
+  initSession(playerId: string): string {
     this.addHost(playerId);
+    this.lobbyId = randomUUID();
+    return this.lobbyId;
   }
 
   initGame(

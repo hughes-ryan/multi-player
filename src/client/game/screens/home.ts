@@ -1,4 +1,4 @@
-import socket, { playerId } from '../../network/socketClient';
+import socket from '../../network/socketClient';
 import type { RouteName } from '../../../shared/types';
 
 let createLobby: HTMLElement | null = null;
