@@ -52,5 +52,8 @@ export function mountEndScreen(
       navigate('Game');
     });
   });
-  socket.on('lobby:deleted', () => navigate('Home'));
+  socket.on('lobby:deleted', () => {
+    localStorage.removeItem('lobbyId');
+    navigate('Home');
+  });
 }
