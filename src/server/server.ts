@@ -11,7 +11,6 @@ import {
   type LobbyRejoinResponse,
 } from '../shared/types';
 import { randomUUID } from 'node:crypto';
-import { SocketAddress } from 'node:net';
 
 const port = 3000;
 const app = express();
@@ -97,8 +96,7 @@ io.on('connection', (socket) => {
     }
     if (
       playerId === lobbySession.getHost() ||
-      (lobbySession.getGameState().endTime !== null &&
-        lobbySession.getLobbyState().playerIds.length <= 2)
+      lobbySession.getPlayers().size <= 2
     ) {
       io.to(lobbyId).emit('lobby:deleted');
       io.to(lobbyId).socketsLeave(lobbyId);
@@ -137,10 +135,14 @@ io.on('connection', (socket) => {
     if (!lobbySession) {
       console.error(`Game Session not found for Lobby ID: ${lobbyId}`);
       return;
-      // TODO error callback
+    }
+    if (lobbySession.getPlayers().size < 2) {
+      console.log('Start: Requires 2 or more players.');
+      socket.emit('game:launch', false);
+      return;
     }
     lobbySession.initGame(onTick, () => onGameEnd(lobbyId, lobbySession));
-    io.to(lobbyId).emit('game:launch');
+    io.to(lobbyId).emit('game:launch', true);
     io.to(lobbyId).emit('game:started', lobbySession.getGameState());
     console.log('Game Started!');
   });

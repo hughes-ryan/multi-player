@@ -106,6 +106,10 @@ export class GameSession {
     }
   }
 
+  getPlayers(): Map<string, Player> {
+    return this.players;
+  }
+
   rejoinPlayer(playerId: string): boolean {
     if (this.players.has(playerId)) {
       this.resetPlayerInput(playerId);
