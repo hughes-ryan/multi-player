@@ -20,6 +20,7 @@ export function mount(
       </form>
     </section>`;
 
+  localStorage.removeItem('inGame');
   createLobby = container.querySelector('#create-lobby');
   emitCreateLobby = () => {
     socket.emit('lobby:create');

@@ -35,8 +35,9 @@ export function mount(
     </section>`;
 
   init();
-  if (localStorage.getItem('lobbyId') && localStorage.getItem('playerId')) {
-    socket.emit('lobby:rejoin');
+  const lobbyId = localStorage.getItem('lobbyId');
+  if (lobbyId) {
+    socket.emit('lobby:rejoin', lobbyId);
   }
 
   socket.on('game:launch', (success) => {
@@ -79,6 +80,7 @@ export function unmount() {
 }
 
 function init() {
+  localStorage.removeItem('inGame');
   lobbyIdDisplay = container.querySelector('.lobby-id-display');
   startGameContainer = container.querySelector('.start-game-container');
   exitLobbyButton = container.querySelector('.exit-lobby');

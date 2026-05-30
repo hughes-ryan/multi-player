@@ -43,8 +43,13 @@ export function mount(
 
   const overlay = container.querySelector<HTMLElement>('#screen-overlay');
 
-  if (localStorage.getItem('inGame') && localStorage.getItem('playerId')) {
-    socket.emit('game:rejoin');
+  const lobbyId = localStorage.getItem('lobbyId');
+  if (
+    lobbyId &&
+    localStorage.getItem('inGame') &&
+    localStorage.getItem('playerId')
+  ) {
+    socket.emit('game:rejoin', lobbyId);
   }
 
   socket.on('game:started', (gameState: GameState) => {
