@@ -52,4 +52,6 @@ export function mount(
 
 export function unmount() {
   createLobby?.removeEventListener('click', emitCreateLobby);
+  socket.off('lobby:created');
+  socket.off('lobby:joined');
 }

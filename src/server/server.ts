@@ -82,7 +82,6 @@ io.on('connection', (socket) => {
       lobbyState: success ? lobbySession?.getLobbyState() : undefined,
     };
     socket.emit('lobby:rejoined', response);
-    console.log(lobbySession?.getLobbyState());
     console.log(
       `Player ${playerId.substring(0, 3)} ${success ? 'rejoined lobby' : 'failed to rejoin lobby'} ${lobbyId.substring(0, 3)}`,
     );
@@ -103,7 +102,8 @@ io.on('connection', (socket) => {
     }
     if (
       playerId === lobbySession.getHost() ||
-      lobbySession.getPlayers().size <= 2
+      (lobbySession.getPlayers().size <= 2 &&
+        lobbySession.getGameState().endTime !== null)
     ) {
       io.to(lobbyId).emit('lobby:deleted');
       io.to(lobbyId).socketsLeave(lobbyId);
