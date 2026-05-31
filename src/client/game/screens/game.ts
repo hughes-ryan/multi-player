@@ -111,6 +111,7 @@ export function unmount() {
   socket.off('game:resumed');
   removeKeyboardListeners();
   orchestrator?.unmount();
+  gameIsPaused = false;
 }
 
 // TODO move below listener functions and logic to keyboardInput.ts

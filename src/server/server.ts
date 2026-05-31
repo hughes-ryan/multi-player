@@ -107,12 +107,14 @@ io.on('connection', (socket) => {
     ) {
       io.to(lobbyId).emit('lobby:deleted');
       io.to(lobbyId).socketsLeave(lobbyId);
+      lobbySession.clearGameData();
       sessions.delete(lobbyId);
     } else {
       if (
         lobbySession.getGameState().endTime !== null &&
-        lobbySession.resume(playerId)
+        lobbySession.getPausedBy() === playerId
       ) {
+        lobbySession.resume(playerId);
         lobbySession.startTimer(() => onGameEnd(lobbyId));
         io.to(lobbyId).emit(
           'game:resumed',
