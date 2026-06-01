@@ -109,6 +109,8 @@ export function unmount() {
   socket.off('game:ended');
   socket.off('game:paused');
   socket.off('game:resumed');
+  socket.off('game:launch');
+  socket.off('lobby:deleted');
   removeKeyboardListeners();
   orchestrator?.unmount();
   gameIsPaused = false;

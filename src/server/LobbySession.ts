@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   COIN_NUMBER,
   COIN_SIZE,
-  gameDuration,
+  GAME_DURATION,
   MAX_COIN_GENERATION_ATTEMPTS,
   PLAYER_SIZE,
   TICK_RATE,
@@ -286,7 +286,7 @@ export class LobbySession {
 
   private setEndTime(): void {
     const now: number = Date.now();
-    this.endTime = now + gameDuration;
+    this.endTime = now + GAME_DURATION;
   }
 
   private getTimeLeft(): number {
