@@ -48,12 +48,14 @@ export function mountEndScreen(
   const replayBtn = container.querySelector('.replay-btn');
   replayBtn?.addEventListener('click', () => {
     socket.emit('game:start');
-    socket.on('game:launch', () => {
-      navigate('Game');
-    });
   });
+
   socket.on('lobby:deleted', () => {
     localStorage.removeItem('lobbyId');
     navigate('Home');
+  });
+
+  socket.on('game:launch', () => {
+    navigate('Game');
   });
 }

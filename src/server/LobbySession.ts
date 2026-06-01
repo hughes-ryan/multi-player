@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import {
   COIN_NUMBER,
   COIN_SIZE,
-  gameDuration,
+  GAME_DURATION,
   MAX_COIN_GENERATION_ATTEMPTS,
   PLAYER_SIZE,
   TICK_RATE,
@@ -25,7 +26,7 @@ import {
   playerSpawnPositions,
 } from './gameUtils';
 
-export class GameSession {
+export class LobbySession {
   private lobbyId: string = '';
   private readonly players: Map<string, Player>;
   private host: string | null;
@@ -53,9 +54,10 @@ export class GameSession {
 
   // Initialisation
 
-  initSession(playerId: string, lobbyId: string) {
-    this.lobbyId = lobbyId;
+  initSession(playerId: string): string {
     this.addHost(playerId);
+    this.lobbyId = randomUUID();
+    return this.lobbyId;
   }
 
   initGame(
@@ -284,7 +286,7 @@ export class GameSession {
 
   private setEndTime(): void {
     const now: number = Date.now();
-    this.endTime = now + gameDuration;
+    this.endTime = now + GAME_DURATION;
   }
 
   private getTimeLeft(): number {

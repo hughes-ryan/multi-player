@@ -1,12 +1,12 @@
 import type { KeyState } from '../../../shared/types';
-import { playerSpeed } from '../../../shared/gameConfig';
+import { PLAYER_SPEED } from '../../../shared/gameConfig';
 
 type DeltaDistance = {
   dx: number;
   dy: number;
 };
 
-const diagonalSpeed: number = playerSpeed / Math.sqrt(2);
+const diagonalSpeed: number = PLAYER_SPEED / Math.sqrt(2);
 
 export function getDeltaMovement(
   keys: KeyState,
@@ -18,7 +18,7 @@ export function getDeltaMovement(
   const speed =
     horizontalMovement !== 0 && verticalMovement !== 0
       ? diagonalSpeed
-      : playerSpeed;
+      : PLAYER_SPEED;
 
   const dx: number = horizontalMovement * speed * deltaTime;
   const dy: number = verticalMovement * speed * deltaTime;

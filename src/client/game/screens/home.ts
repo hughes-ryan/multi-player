@@ -1,4 +1,4 @@
-import socket, { playerId } from '../../network/socketClient';
+import socket from '../../network/socketClient';
 import type { RouteName } from '../../../shared/types';
 
 let createLobby: HTMLElement | null = null;
@@ -20,6 +20,7 @@ export function mount(
       </form>
     </section>`;
 
+  localStorage.removeItem('inGame');
   createLobby = container.querySelector('#create-lobby');
   emitCreateLobby = () => {
     socket.emit('lobby:create');
@@ -51,4 +52,6 @@ export function mount(
 
 export function unmount() {
   createLobby?.removeEventListener('click', emitCreateLobby);
+  socket.off('lobby:created');
+  socket.off('lobby:joined');
 }

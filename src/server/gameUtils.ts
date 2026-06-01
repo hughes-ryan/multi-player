@@ -2,7 +2,7 @@ import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
   COIN_SIZE,
-  playerSpeed,
+  PLAYER_SPEED,
   SPAWN_BUFFER,
 } from '../shared/gameConfig';
 import type {
@@ -78,7 +78,7 @@ export function getDeltaMovement(
   keyState: KeyState,
   deltaTime: number,
 ): { dx: number; dy: number } {
-  const diagonalSpeed: number = playerSpeed / Math.sqrt(2);
+  const diagonalSpeed: number = PLAYER_SPEED / Math.sqrt(2);
 
   const verticalMovement = (keyState.s ? 1 : 0) - (keyState.w ? 1 : 0);
   const horizontalMovement = (keyState.d ? 1 : 0) - (keyState.a ? 1 : 0);
@@ -86,7 +86,7 @@ export function getDeltaMovement(
   const speed =
     horizontalMovement !== 0 && verticalMovement !== 0
       ? diagonalSpeed
-      : playerSpeed;
+      : PLAYER_SPEED;
 
   const dx: number = horizontalMovement * speed * deltaTime;
   const dy: number = verticalMovement * speed * deltaTime;
