@@ -37,7 +37,7 @@ export function mount(
   init();
   const lobbyId = localStorage.getItem('lobbyId');
   if (lobbyId) {
-    socket.emit('lobby:rejoin', lobbyId);
+    socket.emit('lobby:fetch', lobbyId);
   }
 
   socket.on('game:launch', (success) => {
@@ -59,6 +59,12 @@ export function mount(
       }
     },
   );
+
+  socket.on('lobby:failed', (message: string) => {
+    console.log(message);
+    localStorage.removeItem('lobbyId');
+    navigate('Home');
+  });
 
   socket.on('lobby:deleted', () => {
     localStorage.removeItem('lobbyId');

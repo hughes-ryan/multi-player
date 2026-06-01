@@ -69,7 +69,7 @@ export type LobbyRejoinResponse = {
 export type ClientToServerEvents = {
   'lobby:create': () => void;
   'lobby:join': (lobbyId: string) => void;
-  'lobby:rejoin': (lobbyId: string) => void;
+  'lobby:fetch': (lobbyId: string) => void;
   'lobby:exit': () => void;
   'game:start': () => void;
   'game:rejoin': (lobbyId: string) => void;
@@ -79,9 +79,9 @@ export type ClientToServerEvents = {
 };
 
 export type ServerToClientEvents = {
-  'lobby:created': (lobbyId: string) => void;
   'lobby:joined': (lobbyId: string) => void;
   'lobby:rejoined': (response: LobbyRejoinResponse) => void;
+  'lobby:failed': (message: string) => void;
   'lobby:deleted': () => void;
   'lobby:update': (lobbyState: LobbyState) => void;
   'game:launch': (success: boolean) => void;
