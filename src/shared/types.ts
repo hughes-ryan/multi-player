@@ -38,7 +38,7 @@ export type Player = GameEntity & {
 
 // --- Game Session Types ---
 
-export type PlayerSnapShot = GameEntity & {
+export type PlayerSnapshot = GameEntity & {
   id: string;
   score: number;
 };
@@ -50,7 +50,7 @@ export type LobbyState = {
 };
 
 export type GameState = {
-  players: PlayerSnapShot[];
+  players: PlayerSnapshot[];
   coins: Coin[];
   endTime: number | null;
 };

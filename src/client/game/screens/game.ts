@@ -4,7 +4,7 @@ import type {
   MovementKeys,
   GameRejoinResponse,
   RouteName,
-  PlayerSnapShot,
+  PlayerSnapshot,
   Player,
   Coordinates,
 } from '../../../shared/types';
@@ -19,9 +19,10 @@ import { resetKeyState } from '../systems/keyboardInput';
 import { TICK_RATE } from '../../../shared/gameConfig';
 
 let orchestrator: RenderOrchestrator | null = null;
-let nextSnapShot: GameState | null = null;
-let lastSnapShot: GameState | null = null;
-let rafId: number;
+let previousSnapshot: GameState | null = null;
+let currentSnapshot: GameState | null = null;
+let lastUpdateTime: number | null = null;
+let animationFrameId: number;
 
 let keyState: KeyState = {
   w: false,
@@ -62,10 +63,9 @@ export function mount(
   socket.on('game:started', (gameState: GameState) => {
     localStorage.setItem('inGame', 'true');
     orchestrator?.onStartOrRejoin(gameState);
-    lastSnapShot = gameState;
-    nextSnapShot = gameState;
-
-    rafId = requestAnimationFrame(gameLoop);
+    currentSnapshot = gameState;
+    previousSnapshot = gameState;
+    animationFrameId = requestAnimationFrame(gameLoop);
 
     isGameOver = false;
     keyState = resetKeyState();
@@ -75,8 +75,9 @@ export function mount(
     if (success) {
       if (gameState) {
         orchestrator?.onStartOrRejoin(gameState);
-        lastSnapShot = gameState;
-        nextSnapShot = gameState;
+        currentSnapshot = gameState;
+        previousSnapshot = gameState;
+        animationFrameId = requestAnimationFrame(gameLoop);
       }
       isGameOver = false;
     } else {
@@ -87,8 +88,8 @@ export function mount(
   });
 
   socket.on('game:update', (gameState: GameState) => {
-    lastSnapShot = nextSnapShot;
-    nextSnapShot = gameState;
+    currentSnapshot = previousSnapshot;
+    previousSnapshot = gameState;
     lastUpdateTime = Date.now();
   });
 
@@ -110,10 +111,10 @@ export function mount(
   socket.on('game:ended', (gameState) => {
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
-    lastSnapShot = null;
-    nextSnapShot = null;
+    currentSnapshot = null;
+    previousSnapshot = null;
     isGameOver = true;
-    cancelAnimationFrame(rafId);
+    cancelAnimationFrame(animationFrameId);
     if (isGameOver && overlay && gameState.players)
       mountEndScreen(overlay, navigate, gameState.players);
   });
@@ -133,7 +134,7 @@ export function unmount() {
   removeKeyboardListeners();
   orchestrator?.unmount();
   gameIsPaused = false;
-  cancelAnimationFrame(rafId);
+  cancelAnimationFrame(animationFrameId);
 }
 
 // TODO move below listener functions and logic to keyboardInput.ts
@@ -179,54 +180,55 @@ function handleKeyUp(e: KeyboardEvent): void {
   }
 }
 
-let lastUpdateTime: number | null = null;
-
 function gameLoop(): void {
-  if (lastSnapShot && nextSnapShot && lastUpdateTime) {
+  if (currentSnapshot && previousSnapshot && lastUpdateTime) {
     const alpha = Math.min(
       (Date.now() - lastUpdateTime) / (1000 / TICK_RATE),
       1,
     );
     const interpolatedPlayers = interpolatePlayers(
-      lastSnapShot.players,
-      nextSnapShot.players,
+      currentSnapshot.players,
+      previousSnapshot.players,
       alpha,
     );
-    orchestrator?.onUpdate({ ...nextSnapShot, players: interpolatedPlayers });
+    orchestrator?.onUpdate({
+      ...previousSnapshot,
+      players: interpolatedPlayers,
+    });
   }
-  rafId = requestAnimationFrame(gameLoop);
+  animationFrameId = requestAnimationFrame(gameLoop);
 }
 
 function interpolatePlayers(
-  lastPlayers: PlayerSnapShot[],
-  nextPlayers: PlayerSnapShot[],
+  previousPlayers: PlayerSnapshot[],
+  currentPlayers: PlayerSnapshot[],
   alpha: number,
-): PlayerSnapShot[] {
+): PlayerSnapshot[] {
   // creating a map of players in last snapshot for efficient look-up
-  const lastPlayersMap = new Map<string, PlayerSnapShot>();
-  for (const player of lastPlayers) {
-    lastPlayersMap.set(player.id, player);
+  const previousPlayersMap = new Map<string, PlayerSnapshot>();
+  for (const player of previousPlayers) {
+    previousPlayersMap.set(player.id, player);
   }
 
-  const interpolatedPlayers: PlayerSnapShot[] = [];
-  for (const nextPlayer of nextPlayers) {
-    const lastPlayer: PlayerSnapShot | undefined = lastPlayersMap.get(
-      nextPlayer.id,
+  const interpolatedPlayers: PlayerSnapshot[] = [];
+  for (const currentPlayer of currentPlayers) {
+    const previousPlayer: PlayerSnapshot | undefined = previousPlayersMap.get(
+      currentPlayer.id,
     );
-    if (!lastPlayer) {
-      interpolatedPlayers.push(nextPlayer);
+    if (!previousPlayer) {
+      interpolatedPlayers.push(currentPlayer);
       continue;
     }
     const interpolatedCoordinates: Coordinates = {
       x:
-        lastPlayer.coordinates.x +
-        (nextPlayer.coordinates.x - lastPlayer.coordinates.x) * alpha,
+        previousPlayer.coordinates.x +
+        (currentPlayer.coordinates.x - previousPlayer.coordinates.x) * alpha,
       y:
-        lastPlayer.coordinates.y +
-        (nextPlayer.coordinates.y - lastPlayer.coordinates.y) * alpha,
+        previousPlayer.coordinates.y +
+        (currentPlayer.coordinates.y - previousPlayer.coordinates.y) * alpha,
     };
     interpolatedPlayers.push({
-      ...nextPlayer,
+      ...currentPlayer,
       coordinates: interpolatedCoordinates,
     });
   }
