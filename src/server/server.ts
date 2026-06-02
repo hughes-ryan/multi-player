@@ -100,11 +100,13 @@ io.on('connection', (socket) => {
 
     // Close lobby if host left
     if (isHost) {
+      socket.leave(lobbyId);
       notifyPlayers(lobbyId, 'Host has left the lobby. Lobby closing.');
       setTimeout(() => cleanupLobby(lobbyId, lobbySession), 3000);
       console.log('Lobby closed: host left lobby');
       // Close lobby if in game and too few players
     } else if (inGame && tooFewPlayers) {
+      socket.leave(lobbyId);
       notifyPlayers(lobbyId, 'Not enough players to continue. Lobby closing.');
       setTimeout(() => cleanupLobby(lobbyId, lobbySession), 3000);
       console.log('Lobby closed: not enough players to continue.');
