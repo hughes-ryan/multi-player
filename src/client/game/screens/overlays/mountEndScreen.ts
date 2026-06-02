@@ -1,10 +1,10 @@
-import type { PlayerSnapShot, RouteName } from '../../../../shared/types';
+import type { PlayerSnapshot, RouteName } from '../../../../shared/types';
 import socket from '../../../network/socketClient';
 
 export function mountEndScreen(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
-  players: PlayerSnapShot[],
+  players: PlayerSnapshot[],
 ) {
   container.innerHTML = `<div class="blur-overlay">
       <div class="menu-content">

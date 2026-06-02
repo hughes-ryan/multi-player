@@ -27,11 +27,6 @@ export function mount(
   };
   createLobby?.addEventListener('click', emitCreateLobby);
 
-  socket.on('lobby:created', (lobbyId: string) => {
-    localStorage.setItem('lobbyId', lobbyId);
-    navigate('Lobby');
-  });
-
   joinLobby = container.querySelector('#join-lobby-form');
   emitJoinLobby = (e: Event) => {
     e.preventDefault();
@@ -52,6 +47,5 @@ export function mount(
 
 export function unmount() {
   createLobby?.removeEventListener('click', emitCreateLobby);
-  socket.off('lobby:created');
   socket.off('lobby:joined');
 }

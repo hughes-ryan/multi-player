@@ -34,120 +34,99 @@ io.on('connection', (socket) => {
     sessions.set(lobbyId, lobbySession);
 
     socket.join(lobbyId);
-    socket.emit('lobby:created', lobbyId);
-    io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
-
+    socket.emit('lobby:joined', lobbyId);
     console.log(`Lobby created with ID ${lobbyId.substring(0, 3)}`);
   });
 
   socket.on('lobby:join', (lobbyId: string) => {
-    if (!sessions.has(lobbyId)) {
-      console.error(`Join: lobby with ID ${lobbyId} not found`);
-      return;
-      // TODO error callback
+    if (!checkLobbyExists(socket, lobbyId)) return;
+    const lobbySession = sessions.get(lobbyId)!;
+
+    try {
+      lobbySession.addPlayer(playerId);
+    } catch (err) {
+      if (err instanceof Error) {
+        console.log(err.message);
+        socket.emit('lobby:failed', 'Lobby full');
+      }
     }
+
     socket.join(lobbyId);
-    const lobbySession = sessions.get(lobbyId);
-    if (!lobbySession) {
-      console.error(
-        `Join: lobby session with ID ${lobbyId.substring(0, 3)} not found`,
+    socket.emit('lobby:joined', lobbyId);
+    io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
+  });
+
+  socket.on('lobby:fetch', (lobbyId: string) => {
+    if (!checkLobbyExists(socket, lobbyId)) return;
+    const lobbySession = sessions.get(lobbyId)!; // checkLobbyExists guarantees session exists
+    const lobbyState = lobbySession.getLobbyState();
+    if (!lobbyState.playerIds.includes(playerId)) {
+      socket.emit('lobby:failed', 'Player not in the lobby');
+      console.log(
+        `Fetch failed: player ${playerId.substring(0, 3)} not in lobby ${lobbyId.substring(0, 3)}`,
       );
       return;
     }
-    lobbySession.addPlayer(playerId);
-    socket.emit('lobby:joined', lobbyId);
-    io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
-    // TODO error log/callback
-  });
-
-  socket.on('lobby:rejoin', (lobbyId) => {
-    let success = false;
-    if (!lobbyId) {
-      socket.emit('lobby:rejoined', { success: false });
-      console.log(`Rejoin: lobby with ID ${lobbyId} not found`);
-      return;
-    }
-    if (!sessions.has(lobbyId)) {
-      socket.emit('lobby:rejoined', { success: false });
-      console.log(`Rejoin: lobby with ID ${lobbyId} not found`);
-      return;
-      // TODO error callback
-    }
-    const lobbySession = sessions.get(lobbyId!)!;
-    if (lobbySession.getLobbyState().playerIds.includes(playerId))
-      success = true;
-    if (success) socket.join(lobbyId!);
-    const response: LobbyRejoinResponse = {
-      success,
-      lobbyState: success ? lobbySession?.getLobbyState() : undefined,
-    };
-    socket.emit('lobby:rejoined', response);
+    socket.join(lobbyId);
+    socket.emit('lobby:update', lobbyState);
     console.log(
-      `Player ${playerId.substring(0, 3)} ${success ? 'rejoined lobby' : 'failed to rejoin lobby'} ${lobbyId.substring(0, 3)}`,
+      `Player ${playerId.substring(0, 3)} fetched state from lobby ${lobbyId.substring(0, 3)}`,
     );
   });
 
   socket.on('lobby:exit', () => {
-    const lobbyId = findLobbyId(socket, playerId);
-    if (!lobbyId) {
-      console.error('Exit: No lobby ID found');
-      return;
-    }
-    const lobbySession = sessions.get(lobbyId);
-    if (!lobbySession) {
-      console.error(
-        `Exit: lobby session with ID ${lobbyId.substring(0, 3)} not found`,
-      );
-      return;
-    }
-    if (
-      playerId === lobbySession.getHost() ||
-      (lobbySession.getPlayers().size <= 2 &&
-        lobbySession.getGameState().endTime !== null)
-    ) {
-      io.to(lobbyId).emit('lobby:deleted');
-      io.to(lobbyId).socketsLeave(lobbyId);
-      lobbySession.clearGameData();
-      sessions.delete(lobbyId);
+    const lobbyId = findLobbyId(socket)!; // lobbyId always exists as lobby:exit is called inside a lobby
+    if (!checkLobbyExists(socket, lobbyId)) return;
+    const lobbySession = sessions.get(lobbyId)!; // checkLobbyExists guarantees session exists
+
+    const gameState = lobbySession.getGameState();
+    const isHost = playerId === lobbySession.getHost();
+    const tooFewPlayers =
+      lobbySession.getGameState().endTime !== null &&
+      lobbySession.getPlayers().size <= 2;
+
+    if (isHost) {
+      notifyPlayers(lobbyId, 'Host has left the lobby. Lobby closing.');
+      console.log('Host has left the lobby. Lobby closing.');
+      setTimeout(() => cleanupLobby(lobbyId, lobbySession), 3000);
+    } else if (tooFewPlayers) {
+      notifyPlayers(lobbyId, 'Not enough players to continue. Lobby closing.');
+      console.log('Not enough players to continue. Lobby closing.');
+      setTimeout(() => cleanupLobby(lobbyId, lobbySession), 3000);
     } else {
       if (
-        lobbySession.getGameState().endTime !== null &&
+        gameState.endTime !== null &&
         lobbySession.getPausedBy() === playerId
       ) {
         lobbySession.resume(playerId);
         lobbySession.startTimer(() => onGameEnd(lobbyId));
-        io.to(lobbyId).emit(
-          'game:resumed',
-          lobbySession.getGameState().endTime!,
+        notifyPlayers(
+          lobbyId,
+          `Player ${playerId.substring(3, 0)} left. Game resuming`,
         );
-        console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
+        setTimeout(() => {
+          io.to(lobbyId).emit('game:resumed', gameState.endTime!);
+          console.log(`Player who started the pause left. Game resumed`);
+        }, 3000);
       }
-      lobbySession?.removePlayer(playerId);
+      lobbySession.removePlayer(playerId);
       socket.leave(lobbyId);
       io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
     }
   });
 
   socket.on('game:start', () => {
-    const lobbyId = findLobbyId(socket, playerId);
-    if (!lobbyId) {
-      console.error('Start: No lobby ID found');
-      return;
-    }
-    const lobbySession = sessions.get(lobbyId);
-    if (!lobbySession) {
-      console.error(
-        `Start: lobby session with ID ${lobbyId.substring(0, 3)} not found`,
-      );
-      return;
-    }
+    const lobbyId = findLobbyId(socket)!; // lobbyId always exists as game:start is called inside a lobby
+    if (!checkLobbyExists(socket, lobbyId!)) return;
+    const lobbySession = sessions.get(lobbyId!)!; // checkLobbyExists guarantees session exists
+
     if (lobbySession.getPlayers().size < 2) {
       console.log('Start: requires 2 or more players.');
-      socket.emit('game:launch', false);
+      socket.emit('game:announce', 'Not enough players to start');
       return;
     }
     lobbySession.initGame(onTick, () => onGameEnd(lobbyId));
-    io.to(lobbyId).emit('game:launch', true);
+    io.to(lobbyId).emit('game:launch');
     io.to(lobbyId).emit('game:started', lobbySession.getGameState());
     console.log('Game Started!');
   });
@@ -167,7 +146,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('game:pause', () => {
-    const lobbyId = findLobbyId(socket, playerId);
+    const lobbyId = findLobbyId(socket);
     if (!lobbyId) {
       console.error('Pause: No lobby ID found');
       return;
@@ -183,7 +162,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('game:resume', () => {
-    const lobbyId = findLobbyId(socket, playerId);
+    const lobbyId = findLobbyId(socket);
     if (!lobbyId) {
       console.error('Resume: No lobby ID found');
       return;
@@ -200,7 +179,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('game:input', (keyState: KeyState) => {
-    const lobbyId = findLobbyId(socket, playerId);
+    const lobbyId = findLobbyId(socket);
     if (!lobbyId) {
       console.error('Input: No lobby ID found');
       return;
@@ -231,6 +210,26 @@ function onGameEnd(lobbyId: string): void {
   lobbySession.clearGameData();
 }
 
-function findLobbyId(socket: Socket, playerId: string): string | undefined {
+function findLobbyId(socket: Socket): string | undefined {
   return [...socket.rooms].find((room) => room !== socket.id);
+}
+
+function checkLobbyExists(socket: Socket, lobbyId: string): boolean {
+  if (!lobbyId || !sessions.has(lobbyId)) {
+    socket.emit('lobby:failed', `Lobby not found`);
+    console.log(`Failed: lobby not found`);
+    return false;
+  }
+  return true;
+}
+
+function notifyPlayers(lobbyId: string, message: string) {
+  io.to(lobbyId).emit('game:announce', message);
+}
+
+function cleanupLobby(lobbyId: string, lobbySession: LobbySession) {
+  io.to(lobbyId).emit('lobby:deleted');
+  io.to(lobbyId).socketsLeave(lobbyId);
+  lobbySession.clearGameData();
+  sessions.delete(lobbyId);
 }

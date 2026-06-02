@@ -37,15 +37,14 @@ export function mount(
   init();
   const lobbyId = localStorage.getItem('lobbyId');
   if (lobbyId) {
-    socket.emit('lobby:rejoin', lobbyId);
+    socket.emit('lobby:fetch', lobbyId);
   }
 
-  socket.on('game:launch', (success) => {
-    if (success) {
-      navigate('Game');
-    }
-    if (errorMessage)
-      errorMessage.innerText = 'Game requires 2 players to start';
+  socket.on('game:launch', () => navigate('Game'));
+
+  socket.on('game:announce', (message) => {
+    if (errorMessage) errorMessage.innerText = message;
+    console.log(message);
   });
 
   socket.on(
@@ -59,6 +58,12 @@ export function mount(
       }
     },
   );
+
+  socket.on('lobby:failed', (message: string) => {
+    console.log(message);
+    localStorage.removeItem('lobbyId');
+    navigate('Home');
+  });
 
   socket.on('lobby:deleted', () => {
     localStorage.removeItem('lobbyId');
@@ -77,6 +82,9 @@ export function unmount() {
   socket.off('lobby:deleted');
   socket.off('lobby:rejoined');
   socket.off('lobby:update');
+  socket.off('game:announce');
+  socket.off('lobby:failed');
+  socket.off('game:announce');
 }
 
 function init() {

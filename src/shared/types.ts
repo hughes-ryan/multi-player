@@ -38,7 +38,7 @@ export type Player = GameEntity & {
 
 // --- Game Session Types ---
 
-export type PlayerSnapShot = GameEntity & {
+export type PlayerSnapshot = GameEntity & {
   id: string;
   score: number;
 };
@@ -50,7 +50,7 @@ export type LobbyState = {
 };
 
 export type GameState = {
-  players: PlayerSnapShot[];
+  players: PlayerSnapshot[];
   coins: Coin[];
   endTime: number | null;
 };
@@ -69,7 +69,7 @@ export type LobbyRejoinResponse = {
 export type ClientToServerEvents = {
   'lobby:create': () => void;
   'lobby:join': (lobbyId: string) => void;
-  'lobby:rejoin': (lobbyId: string) => void;
+  'lobby:fetch': (lobbyId: string) => void;
   'lobby:exit': () => void;
   'game:start': () => void;
   'game:rejoin': (lobbyId: string) => void;
@@ -79,17 +79,18 @@ export type ClientToServerEvents = {
 };
 
 export type ServerToClientEvents = {
-  'lobby:created': (lobbyId: string) => void;
   'lobby:joined': (lobbyId: string) => void;
   'lobby:rejoined': (response: LobbyRejoinResponse) => void;
+  'lobby:failed': (message: string) => void;
   'lobby:deleted': () => void;
   'lobby:update': (lobbyState: LobbyState) => void;
-  'game:launch': (success: boolean) => void;
+  'game:launch': () => void;
   'game:started': (gameState: GameState) => void;
   'game:rejoined': (response: GameRejoinResponse) => void;
   'game:update': (gameState: GameState) => void;
   'game:paused': (playerId: string) => void;
   'game:resumed': (endTime: number) => void;
+  'game:announce': (message: string) => void;
   'game:ended': (gameState: GameState) => void;
 };
 

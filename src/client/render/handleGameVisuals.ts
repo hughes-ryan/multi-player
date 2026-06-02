@@ -1,6 +1,6 @@
 // TODO move related functions into their own files
 import '../game/screens/styling/game.css';
-import type { PlayerSnapShot, Coin } from '../../shared/types';
+import type { PlayerSnapshot, Coin } from '../../shared/types';
 import '../network/socketClient';
 import { BOARD_HEIGHT, BOARD_WIDTH } from '../../shared/gameConfig';
 
@@ -52,7 +52,7 @@ export function freezeTimer(): void {
   if (timerElement) renderTimer();
 }
 
-export function createPlayerElements(players: PlayerSnapShot[]) {
+export function createPlayerElements(players: PlayerSnapshot[]) {
   if (!board) return;
   for (const player of players) {
     const playerElement = document.createElement('div');
@@ -66,7 +66,7 @@ export function createPlayerElements(players: PlayerSnapShot[]) {
   }
 }
 
-export function updatePlayerElements(players: PlayerSnapShot[]) {
+export function updatePlayerElements(players: PlayerSnapshot[]) {
   for (const player of players) {
     const playerElement = playerElements.get(player.id);
     if (!playerElement) continue;
@@ -109,7 +109,7 @@ export function updateCoinElements(coins: Coin[]) {
   }
 }
 
-export function createScoreElements(players: PlayerSnapShot[]) {
+export function createScoreElements(players: PlayerSnapshot[]) {
   const scoreContainer = document.getElementById('score-container');
   if (!scoreContainer) return;
   for (const player of players) {
@@ -122,7 +122,7 @@ export function createScoreElements(players: PlayerSnapShot[]) {
   }
 }
 
-export function updateScoreElements(players: PlayerSnapShot[]) {
+export function updateScoreElements(players: PlayerSnapshot[]) {
   for (const player of players) {
     const scoreElement = scoreElements.get(player.id);
     if (!scoreElement) continue;
