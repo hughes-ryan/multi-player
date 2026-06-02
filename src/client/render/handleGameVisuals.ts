@@ -1,6 +1,6 @@
 // TODO move related functions into their own files
 import '../game/screens/styling/game.css';
-import type { PlayerSnapshot, Coin } from '../../shared/types';
+import type { PlayerSnapshot, Coin, GameEntity } from '../../shared/types';
 import '../network/socketClient';
 import { BOARD_HEIGHT, BOARD_WIDTH } from '../../shared/gameConfig';
 
@@ -67,19 +67,7 @@ export function createPlayerElements(players: PlayerSnapshot[]) {
 }
 
 export function updatePlayerElements(players: PlayerSnapshot[]) {
-  // remove players that left mid-game
-  const playerIdSet = new Set<string>();
-  for (const player of players) playerIdSet.add(player.id);
-  const toRemove: string[] = [];
-  for (const [id, element] of playerElements.entries()) {
-    if (!playerIdSet.has(id)) {
-      element.remove();
-      toRemove.push(id);
-    }
-  }
-  for (const id of toRemove) playerElements.delete(id);
-
-  // handle players' new position
+  removeStaleElements(players, playerElements);
   for (const player of players) {
     const playerElement = playerElements.get(player.id);
     if (!playerElement) continue;
@@ -102,19 +90,7 @@ export function createCoinElements(coins: Coin[]) {
 }
 
 export function updateCoinElements(coins: Coin[]) {
-  // handle missing coins that cannot respawn
-  const coinIdSet = new Set<string>();
-  for (const coin of coins) coinIdSet.add(coin.id);
-  const toRemove: string[] = [];
-  for (const [id, element] of coinElements.entries()) {
-    if (!coinIdSet.has(id)) {
-      element.remove();
-      toRemove.push(id);
-    }
-  }
-  for (const id of toRemove) coinElements.delete(id);
-
-  // handle respawned coins
+  removeStaleElements(coins, coinElements);
   for (const coin of coins) {
     const coinElement = coinElements.get(coin.id);
     if (!coinElement) continue;
@@ -136,18 +112,7 @@ export function createScoreElements(players: PlayerSnapshot[]) {
 }
 
 export function updateScoreElements(players: PlayerSnapshot[]) {
-  // remove score elements of players that left mid-game
-  const playerIdSet = new Set<string>();
-  for (const player of players) playerIdSet.add(player.id);
-  const toRemove: string[] = [];
-  for (const [id, element] of scoreElements.entries()) {
-    if (!playerIdSet.has(id)) {
-      element.remove();
-      toRemove.push(id);
-    }
-  }
-  for (const id of toRemove) scoreElements.delete(id);
-
+  removeStaleElements(players, scoreElements);
   // update scores
   for (const player of players) {
     const scoreElement = scoreElements.get(player.id);
@@ -185,4 +150,20 @@ function resizeBoard(): void {
 
 function renderTimer(): void {
   if (timerElement) timerElement.textContent = remainingSeconds.toString();
+}
+
+function removeStaleElements(
+  entities: GameEntity[],
+  elementsMap: Map<string, HTMLElement>,
+) {
+  const IdSet = new Set<string>();
+  for (const entity of entities) IdSet.add(entity.id);
+  const toRemove: string[] = [];
+  for (const [id, element] of elementsMap.entries()) {
+    if (!IdSet.has(id)) {
+      element.remove();
+      toRemove.push(id);
+    }
+  }
+  for (const id of toRemove) elementsMap.delete(id);
 }
