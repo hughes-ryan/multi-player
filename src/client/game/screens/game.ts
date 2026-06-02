@@ -114,8 +114,8 @@ export function mount(
     previousSnapshot = null;
     isGameOver = true;
     cancelAnimationFrame(animationFrameId);
-    if (isGameOver && overlay && gameState.players)
-      mountEndScreen(overlay, navigate, gameState.players);
+    if (isGameOver && overlay && gameState)
+      mountEndScreen(overlay, navigate, gameState);
   });
 
   socket.on('lobby:deleted', () => {

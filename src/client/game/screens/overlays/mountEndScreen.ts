@@ -1,10 +1,14 @@
-import type { PlayerSnapshot, RouteName } from '../../../../shared/types';
+import type {
+  GameState,
+  PlayerSnapshot,
+  RouteName,
+} from '../../../../shared/types';
 import socket from '../../../network/socketClient';
 
 export function mountEndScreen(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
-  players: PlayerSnapshot[],
+  gameState: GameState,
 ) {
   container.innerHTML = `<div class="blur-overlay">
       <div class="menu-content">
@@ -18,6 +22,7 @@ export function mountEndScreen(
     </div>
 `;
 
+  const players = gameState.players;
   const playersSortedByScore = [...players].sort((a, b) => b.score - a.score);
   const winner = playersSortedByScore[0];
 
@@ -50,6 +55,9 @@ export function mountEndScreen(
     socket.emit('game:start');
   });
 
+  if (localStorage.getItem('playerId') !== gameState.hostId) {
+    replayBtn?.setAttribute('hidden', 'true');
+  }
   socket.on('lobby:deleted', () => {
     localStorage.removeItem('lobbyId');
     navigate('Home');
