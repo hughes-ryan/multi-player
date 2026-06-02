@@ -17,6 +17,7 @@ export function mount(
       <form id="join-lobby-form">
         <input id="join-lobby-input" type="text" placeholder="Enter Lobby ID" autocomplete="off">
         <button id="join-lobby-btn" type="submit">Join Lobby</button>
+        <div id="join-error-message"></div>
       </form>
     </section>`;
 
@@ -43,9 +44,19 @@ export function mount(
     localStorage.setItem('lobbyId', lobbyId);
     navigate('Lobby');
   });
+
+  socket.on('lobby:failed', (message) => {
+    const errorMessageElement = document.querySelector<HTMLElement>(
+      '#join-error-message',
+    );
+    if (errorMessageElement) {
+      errorMessageElement.innerText = message;
+    }
+  });
 }
 
 export function unmount() {
   createLobby?.removeEventListener('click', emitCreateLobby);
   socket.off('lobby:joined');
+  socket.off('lobby:failed');
 }
