@@ -113,7 +113,6 @@ export function createScoreElements(players: PlayerSnapshot[]) {
 
 export function updateScoreElements(players: PlayerSnapshot[]) {
   removeStaleElements(players, scoreElements);
-  // update scores
   for (const player of players) {
     const scoreElement = scoreElements.get(player.id);
     if (!scoreElement) continue;
