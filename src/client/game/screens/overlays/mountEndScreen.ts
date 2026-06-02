@@ -1,10 +1,14 @@
-import type { PlayerSnapshot, RouteName } from '../../../../shared/types';
+import type {
+  GameState,
+  PlayerSnapshot,
+  RouteName,
+} from '../../../../shared/types';
 import socket from '../../../network/socketClient';
 
 export function mountEndScreen(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
-  players: PlayerSnapshot[],
+  gameState: GameState,
 ) {
   container.innerHTML = `<div class="blur-overlay">
       <div class="menu-content">
@@ -12,12 +16,15 @@ export function mountEndScreen(
         <h1 class="winningPlayerMessage"></h1>
         <p>Player Scoreboard</p>
         <div class="scoreboard"></div>
+        <div class="exit-content">Waiting on host to start the next game</div>
         <button class="replay-btn">Play Again</button>
         <button class="exit-btn">Exit Game</button>
       </div>
     </div>
 `;
 
+  const players = gameState.players;
+  const playerId = localStorage.getItem('playerId');
   const playersSortedByScore = [...players].sort((a, b) => b.score - a.score);
   const winner = playersSortedByScore[0];
 
@@ -38,6 +45,13 @@ export function mountEndScreen(
     }
   }
 
+  const exitContent = container.querySelector('.exit-content');
+  if (exitContent) {
+    if (playerId === gameState.hostId) {
+      exitContent?.setAttribute('hidden', 'true');
+    }
+  }
+
   const exitBtn = container.querySelector('.exit-btn');
   exitBtn?.addEventListener('click', () => {
     socket.emit('lobby:exit');
@@ -49,11 +63,9 @@ export function mountEndScreen(
   replayBtn?.addEventListener('click', () => {
     socket.emit('game:start');
   });
-
-  socket.on('lobby:deleted', () => {
-    localStorage.removeItem('lobbyId');
-    navigate('Home');
-  });
+  if (playerId !== gameState.hostId) {
+    replayBtn?.setAttribute('hidden', 'true');
+  }
 
   socket.on('game:launch', () => {
     navigate('Game');

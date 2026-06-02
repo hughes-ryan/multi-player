@@ -28,29 +28,20 @@ import {
 
 export class LobbySession {
   private lobbyId: string = '';
-  private readonly players: Map<string, Player>;
-  private host: string | null;
-  private coins: Coin[];
-  private lastCoinId: number;
+  private readonly availablePlayerNumbers: Set<number> = new Set([1, 2, 3, 4]);
+  private readonly players: Map<string, Player> = new Map();
+  private hostId: string | null = null;
+
+  private coins: Coin[] = [];
+  private lastCoinId: number = 0;
+
   private gameLoopId: NodeJS.Timeout | null = null;
-  private endTime: number | null = null;
-  private isPaused: boolean;
+  private isPaused: boolean = false;
   private pausedBy: string | null = null;
   private pausedAt: number | null = null;
+  private endTime: number | null = null;
   private endGameTimeout: NodeJS.Timeout | undefined;
-  private readonly availablePlayerNumbers: Set<number>;
-
-  constructor() {
-    this.players = new Map();
-    this.host = null;
-    this.coins = [];
-    this.lastCoinId = 0;
-    this.endTime = null;
-    this.isPaused = false;
-    this.pausedAt = null;
-    this.pausedBy = null;
-    this.availablePlayerNumbers = new Set([1, 2, 3, 4]);
-  }
+  private inGame: boolean = false;
 
   // Initialisation
 
@@ -68,15 +59,12 @@ export class LobbySession {
     this.createCoins();
     this.startGameLoop(onTick);
     this.startTimer(onGameEnd);
+    this.inGame = true;
   }
 
   addHost(playerId: string): void {
-    this.host = playerId;
+    this.hostId = playerId;
     this.addPlayer(playerId);
-  }
-
-  getHost(): string | null {
-    return this.host;
   }
 
   getPausedBy(): string | null {
@@ -232,7 +220,7 @@ export class LobbySession {
   getLobbyState(): LobbyState {
     return {
       lobbyId: this.lobbyId,
-      hostId: this.host,
+      hostId: this.hostId,
       playerIds: [...this.players.keys()],
     };
   }
@@ -247,6 +235,8 @@ export class LobbySession {
       })),
       coins: this.coins,
       endTime: this.endTime,
+      inGame: this.inGame,
+      hostId: this.hostId!,
     };
   }
 

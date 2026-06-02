@@ -1,9 +1,5 @@
 import socket from '../../network/socketClient';
-import type {
-  LobbyRejoinResponse,
-  LobbyState,
-  RouteName,
-} from '../../../shared/types';
+import type { LobbyState, RouteName } from '../../../shared/types';
 
 let container: HTMLElement; // moved outside mount() for other functions to use
 let navigate: (name: RouteName) => void;
@@ -47,18 +43,6 @@ export function mount(
     console.log(message);
   });
 
-  socket.on(
-    'lobby:rejoined',
-    ({ success, lobbyState }: LobbyRejoinResponse) => {
-      if (success) {
-        render(lobbyState!);
-      } else {
-        localStorage.removeItem('lobbyId');
-        navigate('Home');
-      }
-    },
-  );
-
   socket.on('lobby:failed', (message: string) => {
     console.log(message);
     localStorage.removeItem('lobbyId');
@@ -79,12 +63,10 @@ export function unmount() {
   startGameButton?.removeEventListener('click', handleStartClick);
   exitLobbyButton?.removeEventListener('click', handleExitClick);
   socket.off('game:launch');
+  socket.off('game:announce');
   socket.off('lobby:deleted');
-  socket.off('lobby:rejoined');
   socket.off('lobby:update');
-  socket.off('game:announce');
   socket.off('lobby:failed');
-  socket.off('game:announce');
 }
 
 function init() {

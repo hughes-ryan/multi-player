@@ -5,7 +5,6 @@ import type {
   GameRejoinResponse,
   RouteName,
   PlayerSnapshot,
-  Player,
   Coordinates,
 } from '../../../shared/types';
 import './styling/game.css';
@@ -59,6 +58,10 @@ export function mount(
   ) {
     socket.emit('game:rejoin', lobbyId);
   }
+
+  socket.on('game:launch', () => {
+    navigate('Game');
+  });
 
   socket.on('game:started', (gameState: GameState) => {
     localStorage.setItem('inGame', 'true');
@@ -115,8 +118,8 @@ export function mount(
     previousSnapshot = null;
     isGameOver = true;
     cancelAnimationFrame(animationFrameId);
-    if (isGameOver && overlay && gameState.players)
-      mountEndScreen(overlay, navigate, gameState.players);
+    if (isGameOver && overlay && gameState)
+      mountEndScreen(overlay, navigate, gameState);
   });
 
   socket.on('lobby:deleted', () => {
