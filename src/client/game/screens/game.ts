@@ -59,6 +59,10 @@ export function mount(
     socket.emit('game:rejoin', lobbyId);
   }
 
+  socket.on('game:launch', () => {
+    navigate('Game');
+  });
+
   socket.on('game:started', (gameState: GameState) => {
     localStorage.setItem('inGame', 'true');
     orchestrator?.onStartOrRejoin(gameState);

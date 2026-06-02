@@ -58,10 +58,6 @@ export function mountEndScreen(
   if (localStorage.getItem('playerId') !== gameState.hostId) {
     replayBtn?.setAttribute('hidden', 'true');
   }
-  socket.on('lobby:deleted', () => {
-    localStorage.removeItem('lobbyId');
-    navigate('Home');
-  });
 
   socket.on('game:launch', () => {
     navigate('Game');
