@@ -83,6 +83,16 @@ io.on('connection', (socket) => {
     );
   });
 
+  socket.on('lobby:name-change', (newName: string): void => {
+    const lobbyId = findLobbyId(socket);
+    if (!lobbyId) return;
+    const lobbySession = sessions.get(lobbyId);
+    if (!lobbySession) return;
+    lobbySession.setPlayerName(playerId, newName);
+    console.log(lobbySession.getPlayerName(playerId));
+    io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
+  });
+
   socket.on('lobby:exit', () => {
     const lobbyId = findLobbyId(socket);
     if (!lobbyId) return;

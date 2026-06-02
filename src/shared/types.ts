@@ -74,6 +74,7 @@ export type ClientToServerEvents = {
   'lobby:create': () => void;
   'lobby:join': (lobbyId: string) => void;
   'lobby:fetch': (lobbyId: string) => void;
+  'lobby:name-change': (newName: string) => void;
   'lobby:exit': () => void;
   'game:start': () => void;
   'game:rejoin': (lobbyId: string) => void;
