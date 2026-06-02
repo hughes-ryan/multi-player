@@ -244,7 +244,7 @@ function onGameEnd(lobbyId: string): void {
 function findLobbyId(socket: Socket): string | undefined {
   const lobbyId = [...socket.rooms].find((room) => room !== socket.id);
   if (!lobbyId) {
-    console.log('Lobby ID not found');
+    console.error('Lobby ID not found');
     socket.emit('lobby:failed', 'Lobby ID not found');
   }
   return lobbyId;
