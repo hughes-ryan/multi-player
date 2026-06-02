@@ -95,7 +95,7 @@ io.on('connection', (socket) => {
 
     const gameState = lobbySession.getGameState();
     const inGame = gameState.inGame;
-    const isHost = playerId === lobbySession.getHost();
+    const isHost = playerId === gameState.hostId;
     const tooFewPlayers = lobbySession.getPlayers().size <= 2;
 
     // Close lobby if host left

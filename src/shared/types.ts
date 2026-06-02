@@ -54,6 +54,7 @@ export type GameState = {
   coins: Coin[];
   endTime: number | null;
   inGame: boolean;
+  hostId: string;
 };
 
 export type GameRejoinResponse = {

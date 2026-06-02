@@ -30,7 +30,7 @@ export class LobbySession {
   private lobbyId: string = '';
   private readonly availablePlayerNumbers: Set<number> = new Set([1, 2, 3, 4]);
   private readonly players: Map<string, Player> = new Map();
-  private host: string | null = null;
+  private hostId: string | null = null;
 
   private coins: Coin[] = [];
   private lastCoinId: number = 0;
@@ -63,12 +63,8 @@ export class LobbySession {
   }
 
   addHost(playerId: string): void {
-    this.host = playerId;
+    this.hostId = playerId;
     this.addPlayer(playerId);
-  }
-
-  getHost(): string | null {
-    return this.host;
   }
 
   getPausedBy(): string | null {
@@ -224,7 +220,7 @@ export class LobbySession {
   getLobbyState(): LobbyState {
     return {
       lobbyId: this.lobbyId,
-      hostId: this.host,
+      hostId: this.hostId,
       playerIds: [...this.players.keys()],
     };
   }
@@ -240,6 +236,7 @@ export class LobbySession {
       coins: this.coins,
       endTime: this.endTime,
       inGame: this.inGame,
+      hostId: this.hostId!,
     };
   }
 
