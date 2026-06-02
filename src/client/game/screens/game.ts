@@ -5,7 +5,6 @@ import type {
   GameRejoinResponse,
   RouteName,
   PlayerSnapshot,
-  Player,
   Coordinates,
 } from '../../../shared/types';
 import './styling/game.css';
