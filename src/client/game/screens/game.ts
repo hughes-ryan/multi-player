@@ -6,6 +6,7 @@ import type {
   RouteName,
   PlayerSnapshot,
   Coordinates,
+  PausedPlayer,
 } from '../../../shared/types';
 import './styling/game.css';
 import './styling/overlayScreens.css';
@@ -96,12 +97,12 @@ export function mount(
     lastUpdateTime = Date.now();
   });
 
-  socket.on('game:paused', (playerId: string) => {
+  socket.on('game:paused', (pausedBy: PausedPlayer) => {
     keyState = resetKeyState();
-    if (overlay) mountPauseScreen(overlay, navigate, playerId);
+    if (overlay) mountPauseScreen(overlay, navigate, pausedBy);
     orchestrator?.onPause();
     gameIsPaused = true;
-    console.log(`Game paused by ${playerId.substring(0, 3)}`);
+    console.log(`Game paused by ${pausedBy.playerName}`);
   });
 
   socket.on('game:resumed', (endTime: number) => {

@@ -4,11 +4,14 @@ import type { LobbyState, RouteName } from '../../../shared/types';
 let container: HTMLElement; // moved outside mount() for other functions to use
 let navigate: (name: RouteName) => void;
 let isHost: boolean = false;
+let lobbyTitle: HTMLElement | null = null;
 let lobbyIdDisplay: HTMLElement | null = null;
 let startGameContainer: HTMLElement | null = null;
 let startGameButton: HTMLElement | null = null;
 let exitLobbyButton: HTMLElement | null = null;
 let errorMessage: HTMLElement | null = null;
+let nameChangeForm: HTMLElement | null = null;
+let emitNameChange: (e: Event) => void;
 let handleExitClick: () => void = () => {};
 const handleStartClick = () => {
   socket.emit('game:start');
@@ -22,9 +25,13 @@ export function mount(
   navigate = nav;
   container.innerHTML = `
     <section>
-      <h1>Lobby</h1>
+      <h1 class="lobby-title">Lobby</h1>
       <h2 class="lobby-id-display"></h2>
       <div class="players-list"></div>
+      <form class="name-change-form">
+        <input id="form-input" placeholder="Enter new name">
+        <button id="form-submit" type="submit">Change Name</button>
+      </form>
       <div class="start-game-container"></div>
       <button class="exit-lobby">Exit Lobby</button>
       <div class="error-message"></div>
@@ -35,6 +42,15 @@ export function mount(
   if (lobbyId) {
     socket.emit('lobby:fetch', lobbyId);
   }
+
+  nameChangeForm = container.querySelector('.name-change-form');
+  emitNameChange = (e: Event) => {
+    e.preventDefault();
+    const input = container.querySelector('#form-input') as HTMLInputElement;
+    const newName = input.value.trim();
+    socket.emit('lobby:name-change', newName);
+  };
+  nameChangeForm?.addEventListener('submit', emitNameChange);
 
   socket.on('game:launch', () => navigate('Game'));
 
@@ -71,6 +87,7 @@ export function unmount() {
 
 function init() {
   localStorage.removeItem('inGame');
+  lobbyTitle = container.querySelector('.lobby-title');
   lobbyIdDisplay = container.querySelector('.lobby-id-display');
   startGameContainer = container.querySelector('.start-game-container');
   exitLobbyButton = container.querySelector('.exit-lobby');
@@ -84,13 +101,19 @@ function init() {
 }
 
 function render(lobbyState: LobbyState) {
+  const hostPlayer = lobbyState.players.find(
+    (host) => host.id === lobbyState.hostId,
+  );
+  const hostName = hostPlayer?.name;
+  if (lobbyTitle) lobbyTitle.innerText = `${hostName}'s Lobby`;
+
   const playersListContainer = container.querySelector('.players-list');
   if (playersListContainer) {
     playersListContainer.innerHTML = `
-        <h3>Players:</h3>
-        <ul>
-          ${lobbyState.playerIds.map((player) => `<li>${player.substring(0, 3)}</li>`).join('')}
-        </ul>
+        <h3>Players</h3>
+        <div>
+          ${lobbyState.players.map((player) => `<p>${player.name}</p>`).join('')}
+        </div>
       `;
   }
   if (lobbyIdDisplay && lobbyIdDisplay.textContent !== lobbyState.lobbyId) {

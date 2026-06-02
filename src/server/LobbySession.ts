@@ -14,6 +14,7 @@ import type {
   HitBox,
   KeyState,
   LobbyState,
+  PausedPlayer,
   Player,
 } from '../shared/types';
 import {
@@ -37,7 +38,7 @@ export class LobbySession {
 
   private gameLoopId: NodeJS.Timeout | null = null;
   private isPaused: boolean = false;
-  private pausedBy: string | null = null;
+  private pausedBy: PausedPlayer | null = null;
   private pausedAt: number | null = null;
   private endTime: number | null = null;
   private endGameTimeout: NodeJS.Timeout | undefined;
@@ -67,8 +68,8 @@ export class LobbySession {
     this.addPlayer(playerId);
   }
 
-  getPausedBy(): string | null {
-    return this.pausedBy;
+  getPausedBy(): PausedPlayer {
+    return this.pausedBy!;
   }
 
   addPlayer(playerId: string): void {
@@ -81,6 +82,7 @@ export class LobbySession {
     this.players.set(playerId, {
       id: playerId,
       number: playerNumber,
+      name: `Player ${playerNumber}`,
       coordinates: { ...spawnPosition },
       size: PLAYER_SIZE,
       score: 0,
@@ -99,6 +101,26 @@ export class LobbySession {
 
   getPlayers(): Map<string, Player> {
     return this.players;
+  }
+
+  getPlayerName(playerId: string): string | undefined {
+    return this.players.get(playerId)?.name;
+  }
+
+  setPlayerName(playerId: string, newName: string): void {
+    newName = newName.trim();
+    if (!newName || newName === '') {
+      throw new Error('Name cannot be empty.');
+    }
+    if (newName.length > 10) {
+      throw new Error('Name cannot be exceed 10 characters.');
+    }
+    if ([...this.players.values()].some((player) => player.name === newName)) {
+      throw new Error('Name already in use.');
+    }
+    const player = this.players.get(playerId);
+    if (!player) throw new Error('Player not found.');
+    player.name = newName;
   }
 
   rejoinPlayer(playerId: string): boolean {
@@ -221,7 +243,10 @@ export class LobbySession {
     return {
       lobbyId: this.lobbyId,
       hostId: this.hostId,
-      playerIds: [...this.players.keys()],
+      players: Array.from(this.players.values()).map((player) => ({
+        id: player.id,
+        name: player.name,
+      })),
     };
   }
 
@@ -229,6 +254,7 @@ export class LobbySession {
     return {
       players: Array.from(this.players.values()).map((player) => ({
         id: player.id,
+        name: player.name,
         coordinates: player.coordinates,
         size: player.size,
         score: player.score,
@@ -253,7 +279,7 @@ export class LobbySession {
     }
     this.isPaused = true;
     this.pausedAt = Date.now();
-    this.pausedBy = playerId;
+    this.pausedBy = { playerId, playerName: this.getPlayerName(playerId)! };
     this.clearTimer();
     return true;
   }
@@ -261,7 +287,7 @@ export class LobbySession {
   resume(playerId: string): boolean {
     if (this.endTime === null || this.pausedAt === null || !this.isPaused)
       return false;
-    if (playerId !== this.pausedBy) return false;
+    if (playerId !== this.pausedBy?.playerId) return false;
     const resumedAt: number = Date.now();
     this.endTime = this.endTime + (resumedAt - this.pausedAt);
     this.isPaused = false;
