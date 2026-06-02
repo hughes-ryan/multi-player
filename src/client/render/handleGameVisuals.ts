@@ -67,6 +67,19 @@ export function createPlayerElements(players: PlayerSnapshot[]) {
 }
 
 export function updatePlayerElements(players: PlayerSnapshot[]) {
+  // remove players that left mid-game
+  const playerIdSet = new Set<string>();
+  for (const player of players) playerIdSet.add(player.id);
+  const toRemove: string[] = [];
+  for (const [id, element] of playerElements.entries()) {
+    if (!playerIdSet.has(id)) {
+      element.remove();
+      toRemove.push(id);
+    }
+  }
+  for (const id of toRemove) playerElements.delete(id);
+
+  // handle players' new position
   for (const player of players) {
     const playerElement = playerElements.get(player.id);
     if (!playerElement) continue;
@@ -123,6 +136,19 @@ export function createScoreElements(players: PlayerSnapshot[]) {
 }
 
 export function updateScoreElements(players: PlayerSnapshot[]) {
+  // remove score elements of players that left mid-game
+  const playerIdSet = new Set<string>();
+  for (const player of players) playerIdSet.add(player.id);
+  const toRemove: string[] = [];
+  for (const [id, element] of scoreElements.entries()) {
+    if (!playerIdSet.has(id)) {
+      element.remove();
+      toRemove.push(id);
+    }
+  }
+  for (const id of toRemove) scoreElements.delete(id);
+
+  // update scores
   for (const player of players) {
     const scoreElement = scoreElements.get(player.id);
     if (!scoreElement) continue;
