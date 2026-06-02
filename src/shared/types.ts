@@ -32,6 +32,7 @@ export type Coin = GameEntity & {
 export type Player = GameEntity & {
   id: string;
   number: number;
+  name: string;
   score: number;
   input: KeyState;
 };
@@ -41,12 +42,13 @@ export type Player = GameEntity & {
 export type PlayerSnapshot = GameEntity & {
   id: string;
   score: number;
+  name: string;
 };
 
 export type LobbyState = {
   lobbyId: string | null;
   hostId: string | null;
-  playerIds: string[];
+  players: { id: string; name: string }[];
 };
 
 export type GameState = {
@@ -55,6 +57,11 @@ export type GameState = {
   endTime: number | null;
   inGame: boolean;
   hostId: string;
+};
+
+export type PausedPlayer = {
+  playerId: string;
+  playerName: string;
 };
 
 export type GameRejoinResponse = {
@@ -84,7 +91,7 @@ export type ServerToClientEvents = {
   'game:started': (gameState: GameState) => void;
   'game:rejoined': (response: GameRejoinResponse) => void;
   'game:update': (gameState: GameState) => void;
-  'game:paused': (playerId: string) => void;
+  'game:paused': (pausedPlayer: PausedPlayer) => void;
   'game:resumed': (endTime: number) => void;
   'game:announce': (message: string) => void;
   'game:ended': (gameState: GameState) => void;

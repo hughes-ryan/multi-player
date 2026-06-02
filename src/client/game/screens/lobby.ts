@@ -89,7 +89,7 @@ function render(lobbyState: LobbyState) {
     playersListContainer.innerHTML = `
         <h3>Players:</h3>
         <ul>
-          ${lobbyState.playerIds.map((player) => `<li>${player.substring(0, 3)}</li>`).join('')}
+          ${lobbyState.players.map((player) => `<li>${player.name}</li>`).join('')}
         </ul>
       `;
   }

@@ -1,10 +1,10 @@
-import type { RouteName } from '../../../../shared/types';
+import type { PausedPlayer, RouteName } from '../../../../shared/types';
 import socket from '../../../network/socketClient';
 
 export function mountPauseScreen(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
-  pausedBy: string,
+  pausedBy: PausedPlayer,
 ) {
   container.innerHTML = `<div class="blur-overlay">
 	      <div class="menu-content">
@@ -16,7 +16,7 @@ export function mountPauseScreen(
 	`;
 
   let isPauser: boolean = false;
-  if (pausedBy === localStorage.getItem('playerId')) {
+  if (pausedBy.playerId === localStorage.getItem('playerId')) {
     isPauser = true;
   }
   const pausedContent = container.querySelector('.paused-content');
@@ -24,7 +24,7 @@ export function mountPauseScreen(
     if (isPauser) {
       pausedContent.textContent = 'Press "ESC" to resume the game';
     } else
-      pausedContent.textContent = `Waiting on ${pausedBy.substring(0, 3)} to unpause`;
+      pausedContent.textContent = `Waiting on ${pausedBy.playerName} to unpause`;
   }
 
   const exitBtn = container.querySelector('.exit-btn');

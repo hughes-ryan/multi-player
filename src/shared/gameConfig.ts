@@ -1,5 +1,5 @@
 // Player
-export const PLAYER_SPEED = 200;
+export const PLAYER_SPEED = 350;
 export const MAX_PLAYERS = 4;
 export const PLAYER_SIZE = 50;
 

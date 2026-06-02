@@ -1,8 +1,4 @@
-import type {
-  GameState,
-  PlayerSnapshot,
-  RouteName,
-} from '../../../../shared/types';
+import type { GameState, RouteName } from '../../../../shared/types';
 import socket from '../../../network/socketClient';
 
 export function mountEndScreen(
@@ -32,7 +28,7 @@ export function mountEndScreen(
     '.winningPlayerMessage',
   );
   if (winningPlayerMessage && winner) {
-    winningPlayerMessage.textContent = `Player ${winner.id.substring(0, 3)} Wins!`;
+    winningPlayerMessage.textContent = `${winner.name} Wins!`;
   }
 
   const scoreboard = container.querySelector<HTMLElement>('.scoreboard');
@@ -40,7 +36,7 @@ export function mountEndScreen(
     scoreboard.innerHTML = '';
     for (const player of playersSortedByScore) {
       const row = document.createElement('div');
-      row.textContent = `player ${player.id.substring(0, 3)}: ${player.score}`;
+      row.textContent = `${player.name}: ${player.score}`;
       scoreboard.appendChild(row);
     }
   }

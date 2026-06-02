@@ -115,7 +115,7 @@ export function createScoreElements(players: PlayerSnapshot[]) {
   for (const player of players) {
     const scoreElement = document.createElement('div');
     scoreElement.setAttribute('id', `${player.id}-score`);
-    scoreElement.textContent = `player ${player.id.substring(0, 3)}: ${player.score}`;
+    scoreElement.textContent = `${player.name}: ${player.score}`;
     scoreElement.classList.add('score');
     scoreContainer.appendChild(scoreElement);
     scoreElements.set(player.id, scoreElement);
@@ -126,7 +126,7 @@ export function updateScoreElements(players: PlayerSnapshot[]) {
   for (const player of players) {
     const scoreElement = scoreElements.get(player.id);
     if (!scoreElement) continue;
-    scoreElement.textContent = `player ${player.id.substring(0, 3)}: ${player.score}`;
+    scoreElement.textContent = `${player.name}: ${player.score}`;
   }
 }
 

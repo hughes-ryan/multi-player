@@ -70,12 +70,12 @@ io.on('connection', (socket) => {
       console.error('Fetch failed: lobby session not found');
       return;
     }
-    const lobbyState = lobbySession.getLobbyState();
-    if (!lobbyState.playerIds.includes(playerId)) {
+    if (!lobbySession.getPlayers().has(playerId)) {
       socket.emit('lobby:failed', 'Player does not belong to the lobby');
       console.error('Fetch failed: player does not belong to the lobby');
       return;
     }
+    const lobbyState = lobbySession.getLobbyState();
     socket.join(lobbyId);
     socket.emit('lobby:update', lobbyState);
     console.log(
@@ -112,7 +112,7 @@ io.on('connection', (socket) => {
       console.log('Lobby closed: not enough players to continue.');
     } else {
       // Resume game if the player who paused left the game
-      if (inGame && lobbySession.getPausedBy() === playerId) {
+      if (inGame && lobbySession.getPausedBy().playerId === playerId) {
         lobbySession.resume(playerId);
         lobbySession.startTimer(() => onGameEnd(lobbyId));
         notifyPlayers(
@@ -186,7 +186,7 @@ io.on('connection', (socket) => {
 
     if (lobbySession.pause(playerId)) {
       console.log(`Player ${playerId.substring(0, 3)} paused the game`);
-      io.to(lobbyId).emit('game:paused', playerId);
+      io.to(lobbyId).emit('game:paused', lobbySession.getPausedBy());
     } else
       console.log(
         `Player ${playerId.substring(0, 3)} failed to pause the game`,
