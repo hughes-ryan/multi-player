@@ -47,5 +47,6 @@ export function mount(
 
 export function unmount() {
   createLobby?.removeEventListener('click', emitCreateLobby);
+  joinLobby?.addEventListener('submit', emitJoinLobby);
   socket.off('lobby:joined');
 }

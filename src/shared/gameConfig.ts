@@ -11,6 +11,6 @@ export const COIN_NUMBER = 10;
 // Game
 export const BOARD_WIDTH = 1280;
 export const BOARD_HEIGHT = 720;
-export const GAME_DURATION = 15000;
+export const GAME_DURATION = 5000;
 export const TICK_RATE = 20;
 export const SPAWN_BUFFER = 20;
