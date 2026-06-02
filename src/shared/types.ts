@@ -84,12 +84,13 @@ export type ServerToClientEvents = {
   'lobby:failed': (message: string) => void;
   'lobby:deleted': () => void;
   'lobby:update': (lobbyState: LobbyState) => void;
-  'game:launch': (success: boolean) => void;
+  'game:launch': () => void;
   'game:started': (gameState: GameState) => void;
   'game:rejoined': (response: GameRejoinResponse) => void;
   'game:update': (gameState: GameState) => void;
   'game:paused': (playerId: string) => void;
   'game:resumed': (endTime: number) => void;
+  'game:announce': (message: string) => void;
   'game:ended': (gameState: GameState) => void;
 };
 

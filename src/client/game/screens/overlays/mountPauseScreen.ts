@@ -34,11 +34,4 @@ export function mountPauseScreen(
     localStorage.removeItem('inGame');
     navigate('Home');
   });
-
-  socket.on('lobby:deleted', () => {
-    localStorage.removeItem('lobbyId');
-    localStorage.removeItem('inGame');
-    console.log('Host left / fewer than 2 playes remain. Game terminated');
-    navigate('Home');
-  });
 }

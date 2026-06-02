@@ -119,6 +119,16 @@ export function mount(
       mountEndScreen(overlay, navigate, gameState.players);
   });
 
+  socket.on('lobby:deleted', () => {
+    localStorage.removeItem('lobbyId');
+    localStorage.removeItem('inGame');
+    navigate('Home');
+  });
+
+  socket.on('game:announce', (message: string) => {
+    console.log(message);
+  });
+
   addKeyboardListeners();
 }
 
