@@ -88,7 +88,12 @@ io.on('connection', (socket) => {
     if (!lobbyId) return;
     const lobbySession = sessions.get(lobbyId);
     if (!lobbySession) return;
-    lobbySession.setPlayerName(playerId, newName);
+    try {
+      lobbySession.setPlayerName(playerId, newName);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      socket.emit('game:announce', message);
+    }
     console.log(lobbySession.getPlayerName(playerId));
     io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
   });
