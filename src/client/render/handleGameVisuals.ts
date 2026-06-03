@@ -6,6 +6,7 @@ import { BOARD_HEIGHT, BOARD_WIDTH } from '../../shared/gameConfig';
 
 let board: HTMLElement | null = null;
 let timerElement: HTMLElement | null = null;
+let announcement: HTMLElement | null = null;
 let scale: number = 1;
 let endTime: number = 0;
 let remainingSeconds: number = 0;
@@ -17,6 +18,7 @@ const scoreElements: Map<string, HTMLElement> = new Map();
 export function initBoard(): void {
   board = document.getElementById('board')!;
   timerElement = document.querySelector('.countdown')!;
+  announcement = document.getElementById('announcement-overlay')!;
 
   globalThis.addEventListener('resize', resizeBoard);
   resizeBoard();
@@ -128,6 +130,14 @@ export function updateScoreElements(players: PlayerSnapshot[]) {
     if (!scoreElement) continue;
     scoreElement.textContent = `${player.name}: ${player.score}`;
   }
+}
+
+export function updateAnnouncement(message: string): void {
+  if (!message || message.trim() == '' || !announcement) return;
+  announcement.innerText = message;
+  setTimeout(() => {
+    announcement!.innerText = '';
+  }, 3000);
 }
 
 export function resetGame() {

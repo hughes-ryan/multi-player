@@ -44,6 +44,7 @@ export function mount(
         <div class="countdown"></div>
         <div id="score-container"></div>
         <div id="screen-overlay"></div>
+        <div id="announcement-overlay"></div>
       </div>`;
 
   orchestrator = new RenderOrchestrator();
@@ -131,6 +132,7 @@ export function mount(
 
   socket.on('game:announce', (message: string) => {
     console.log(message);
+    orchestrator?.onAnnouncement(message);
   });
 
   addKeyboardListeners();

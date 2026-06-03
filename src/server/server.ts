@@ -132,7 +132,7 @@ io.on('connection', (socket) => {
         lobbySession.startTimer(() => onGameEnd(lobbyId));
         notifyPlayers(
           lobbyId,
-          `Player ${playerId.substring(3, 0)} left. Game resuming`,
+          `${lobbySession.getPlayerName(playerId)} left. Game resuming`,
         );
         setTimeout(
           () => io.to(lobbyId).emit('game:resumed', gameState.endTime!),
@@ -146,7 +146,7 @@ io.on('connection', (socket) => {
       io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
       io.to(lobbyId).emit(
         'game:announce',
-        `Player ${playerId.substring(3, 0)} left`,
+        `Player ${lobbySession.getPlayerName(playerId)} left`,
       );
     }
   });
