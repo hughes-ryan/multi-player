@@ -5,8 +5,8 @@ export const PLAYER_SIZE = 50;
 
 // Coins
 export const MAX_COIN_GENERATION_ATTEMPTS = 10;
-export const COIN_SIZE = 32;
-export const COIN_NUMBER = 10;
+export const COIN_SIZE = 26;
+export const COIN_NUMBER = 15;
 
 // Game
 export const BOARD_WIDTH = 1280;

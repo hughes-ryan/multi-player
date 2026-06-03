@@ -1,4 +1,3 @@
-// TODO move related functions into their own files
 import '../game/screens/styling/game.css';
 import type { PlayerSnapshot, Coin, GameEntity } from '../../shared/types';
 import '../network/socketClient';
@@ -106,7 +105,10 @@ export function createScoreElements(players: PlayerSnapshot[]) {
   for (const player of players) {
     const scoreElement = document.createElement('div');
     scoreElement.setAttribute('id', `${player.id}-score`);
-    scoreElement.textContent = `${player.name}: ${player.score}`;
+    scoreElement.innerHTML = `
+    <span>${player.name}</span>
+    <span class="coin-score">${player.score}</span>
+    `;
     scoreElement.classList.add('score');
     scoreContainer.appendChild(scoreElement);
     scoreElements.set(player.id, scoreElement);
@@ -118,7 +120,10 @@ export function updateScoreElements(players: PlayerSnapshot[]) {
   for (const player of players) {
     const scoreElement = scoreElements.get(player.id);
     if (!scoreElement) continue;
-    scoreElement.textContent = `${player.name}: ${player.score}`;
+    scoreElement.innerHTML = `
+    <span>${player.name}</span>
+    <span class="coin-score">${player.score}</span>
+    `;
   }
 }
 

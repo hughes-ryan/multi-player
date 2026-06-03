@@ -40,9 +40,10 @@ export function mount(
   navigate: (name: RouteName) => void,
 ): void {
   container.innerHTML = `<div id="game">
-        <div id="board"></div>
-        <div class="countdown"></div>
-        <div id="score-container"></div>
+        <div id="board">
+          <div class="countdown"></div>
+          <div id="score-container"></div>
+        </div>
         <div id="screen-overlay"></div>
         <div id="announcement-overlay"></div>
       </div>`;
