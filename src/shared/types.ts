@@ -23,14 +23,12 @@ export type HitBox = {
 export type GameEntity = {
   coordinates: Coordinates;
   size: number;
-};
-
-export type Coin = GameEntity & {
   id: string;
 };
+
+export type Coin = GameEntity;
 
 export type Player = GameEntity & {
-  id: string;
   number: number;
   name: string;
   score: number;
@@ -40,7 +38,6 @@ export type Player = GameEntity & {
 // --- Game Session Types ---
 
 export type PlayerSnapshot = GameEntity & {
-  id: string;
   score: number;
   name: string;
 };
