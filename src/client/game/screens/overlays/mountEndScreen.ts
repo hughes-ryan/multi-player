@@ -23,13 +23,19 @@ export function mountEndScreen(
   const playerId = localStorage.getItem('playerId');
   const playersSortedByScore = [...players].sort((a, b) => b.score - a.score);
   const winner = playersSortedByScore[0];
+  const firstRunnerUp = playersSortedByScore[1];
+  const tie = winner?.score === firstRunnerUp?.score;
 
   const winningPlayerMessage = container.querySelector<HTMLElement>(
     '.winningPlayerMessage',
   );
-  if (winningPlayerMessage && winner) {
-    winningPlayerMessage.textContent = `${winner.name} Wins!`;
-  }
+
+  if (winningPlayerMessage && winner)
+    if (!tie) {
+      winningPlayerMessage.textContent = `${winner.name} Wins!`;
+    } else {
+      winningPlayerMessage.textContent = "It\'s a tie!";
+    }
 
   const scoreboard = container.querySelector<HTMLElement>('.scoreboard');
   if (scoreboard) {
