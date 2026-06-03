@@ -1,7 +1,7 @@
 #screen-overlay {
     position: absolute;
     inset: 0;
-    z-index: 999;
+    z-index: 101;
 }
 
 
