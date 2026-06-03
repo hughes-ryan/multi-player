@@ -104,3 +104,11 @@ body {
   font-size: 4rem;
   font-weight: bold;
 }
+
+#announcement-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  color: white;
+  z-index: 102;
+}

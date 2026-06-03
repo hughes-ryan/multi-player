@@ -7,6 +7,7 @@ import {
   initBoard,
   initTimer,
   resetGame,
+  updateAnnouncement,
   updateCoinElements,
   updatePlayerElements,
   updateScoreElements,
@@ -54,6 +55,10 @@ export class RenderOrchestrator {
     this.currentEndTime = endTime;
     if (this.currentEndTime) initTimer(this.currentEndTime);
     this.isCurrentlyPaused = false;
+  }
+
+  onAnnouncement(message: string): void {
+    updateAnnouncement(message);
   }
 
   unmount(): void {

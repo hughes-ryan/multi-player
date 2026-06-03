@@ -127,27 +127,21 @@ io.on('connection', (socket) => {
       console.log('Lobby closed: not enough players to continue.');
     } else {
       // Resume game if the player who paused left the game
+      const playerName = lobbySession.getPlayerName(playerId);
       if (inGame && lobbySession.getPausedBy().playerId === playerId) {
-        lobbySession.resume(playerId);
-        lobbySession.startTimer(() => onGameEnd(lobbyId));
-        notifyPlayers(
-          lobbyId,
-          `Player ${playerId.substring(3, 0)} left. Game resuming`,
-        );
-        setTimeout(
-          () => io.to(lobbyId).emit('game:resumed', gameState.endTime!),
-          3000,
-        );
+        notifyPlayers(lobbyId, `${playerName} left. Game resuming`);
+        setTimeout(() => {
+          lobbySession.resume(playerId);
+          lobbySession.startTimer(() => onGameEnd(lobbyId));
+          io.to(lobbyId).emit('game:resumed', gameState.endTime!);
+        }, 3000);
         console.log(`Resume: player who started the pause left`);
       }
       // Remove the player and announce
       lobbySession.removePlayer(playerId);
       socket.leave(lobbyId);
       io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
-      io.to(lobbyId).emit(
-        'game:announce',
-        `Player ${playerId.substring(3, 0)} left`,
-      );
+      io.to(lobbyId).emit('game:announce', `${playerName} left`);
     }
   });
 
