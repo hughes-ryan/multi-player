@@ -1,44 +1,57 @@
 import socket from '../../network/socketClient';
 import type { RouteName } from '../../../shared/types';
+import './styling/ui.css';
 
-let createLobby: HTMLElement | null = null;
-let joinLobby: HTMLElement | null = null;
-let emitCreateLobby: () => void = () => {};
-let emitJoinLobby: (e: Event) => void = () => {};
+let createLobbyBtn: HTMLElement | null = null;
+let joinLobbyForm: HTMLElement | null = null;
+let errorMessageElement: HTMLElement | null = null;
+const emitCreateLobby: (e: Event) => void = () => {
+  socket.emit('lobby:create');
+};
+const emitJoinLobby: (e: Event) => void = (e) => {
+  e.preventDefault();
+  const joinInput = document.querySelector(
+    '#join-lobby-input',
+  ) as HTMLInputElement;
+  const lobbyId = joinInput.value.trim();
+  if (!lobbyId && errorMessageElement) {
+    errorMessageElement.innerText = 'Lobby ID cannot be blank';
+    return;
+  }
+  socket.emit('lobby:join', lobbyId);
+};
 
 export function mount(
   container: HTMLElement,
   navigate: (name: RouteName) => void,
 ) {
   container.innerHTML = `
-    <section>
-      <h1>Main Menu</h1>
-      <button id="create-lobby">Create Lobby</button>
-      <form id="join-lobby-form">
-        <input id="join-lobby-input" type="text" placeholder="Enter Lobby ID" autocomplete="off">
-        <button id="join-lobby-btn" type="submit">Join Lobby</button>
-        <div id="join-error-message"></div>
-      </form>
+    <section id="home">
+      <div class="panel">
+        <h1>The Coin Game</h1>
+        <div class="actions">
+          <button id="create-lobby-btn" class="btn-primary">Create Lobby</button>
+          <div>
+            <form id="join-lobby-form">
+              <input id="join-lobby-input" class="input-field" type="text" placeholder="Enter Lobby ID" autocomplete="off">
+              <button id="join-lobby-btn" class="btn-primary" type="submit">Join Lobby</button>
+            </form>
+            <div id="join-error-message" class="error-message"></div>
+          </div>
+        </div>
+      </div>
     </section>`;
 
   localStorage.removeItem('inGame');
-  createLobby = container.querySelector('#create-lobby');
-  emitCreateLobby = () => {
-    socket.emit('lobby:create');
-  };
-  createLobby?.addEventListener('click', emitCreateLobby);
 
-  joinLobby = container.querySelector('#join-lobby-form');
-  emitJoinLobby = (e: Event) => {
-    e.preventDefault();
-    const joinInput = document.querySelector(
-      '#join-lobby-input',
-    ) as HTMLInputElement;
-    const lobbyId = joinInput.value.trim();
-    if (!lobbyId) return;
-    socket.emit('lobby:join', lobbyId);
-  };
-  joinLobby?.addEventListener('submit', emitJoinLobby);
+  createLobbyBtn = container.querySelector('#create-lobby-btn');
+  joinLobbyForm = container.querySelector('#join-lobby-form');
+  errorMessageElement = document.querySelector<HTMLElement>(
+    '#join-error-message',
+  );
+
+  createLobbyBtn?.addEventListener('click', emitCreateLobby);
+  joinLobbyForm?.addEventListener('submit', emitJoinLobby);
 
   socket.on('lobby:joined', (lobbyId: string) => {
     localStorage.setItem('lobbyId', lobbyId);
@@ -46,9 +59,6 @@ export function mount(
   });
 
   socket.on('lobby:failed', (message) => {
-    const errorMessageElement = document.querySelector<HTMLElement>(
-      '#join-error-message',
-    );
     if (errorMessageElement) {
       errorMessageElement.innerText = message;
     }
@@ -56,8 +66,8 @@ export function mount(
 }
 
 export function unmount() {
-  createLobby?.removeEventListener('click', emitCreateLobby);
-  joinLobby?.addEventListener('submit', emitJoinLobby);
+  createLobbyBtn?.removeEventListener('click', emitCreateLobby);
+  joinLobbyForm?.addEventListener('submit', emitJoinLobby);
   socket.off('lobby:joined');
   socket.off('lobby:failed');
 }

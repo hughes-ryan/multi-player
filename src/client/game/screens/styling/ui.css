@@ -1,0 +1,161 @@
+:root {
+  --board-width: 1280px;
+  --board-height: 720px;
+  --primary-color: #f4d35e;
+  --secondary-color: #70c1b3;
+  --negative-color: #e07a5f;
+  --panel-color: #fffcf2;
+  --background-color: #111;
+  --text-color: #111;
+  --signature-border: 4px solid black;
+  --signature-shadow: 4px 4px 0 #111;
+  --spacing-s: 8px;
+  --spacing-m: 16px;
+  --spacing-l: 32px;
+  --default-font: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--default-font);
+  color: var(--text-color);
+}
+
+#app {
+  height: 100%;
+}
+
+#home,
+#lobby {
+  background-color: var(--background-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-l) 0;
+  overflow-y: auto;
+  height: 100%;
+}
+
+h1 {
+  font-size: 3.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+h2 {
+  font-size: 2rem;
+  font-weight: normal;
+  text-align: center;
+}
+
+input {
+  font-family: var(--default-font);
+  font-size: 1rem;
+  font-weight: normal;
+  background-color: var(--panel-color);
+  color: var(--text-color);
+  border: var(--signature-border);
+  border-radius: var(--spacing-s);
+  padding: var(--spacing-s);
+  width: 100%;
+  outline: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+input:focus {
+  outline: 2px solid var(--text-color);
+}
+
+button {
+  background-color: var(--primary-color);
+  font-family: var(--default-font);
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--text-color);
+  border: var(--signature-border);
+  border-radius: var(--spacing-s);
+  padding: var(--spacing-s);
+  box-shadow: var(--signature-shadow);
+  transition:
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+}
+
+.btn-negative {
+  background-color: var(--negative-color);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: var(--spacing-l);
+  height: 100%;
+}
+
+.panel {
+  background-color: var(--panel-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  border: var(--signature-border);
+  padding: var(--spacing-l);
+  border-radius: var(--spacing-l);
+  gap: var(--spacing-m);
+  width: 50%;
+  max-width: 500px;
+  min-width: 300px;
+}
+
+#home form {
+  display: flex;
+  flex-direction: row;
+  gap: var(--spacing-s);
+}
+
+#home form button {
+  width: auto;
+}
+
+#home form input {
+  flex: 1;
+}
+
+.error-message {
+  color: var(--negative-color);
+  font-size: 1rem;
+  font-weight: bold;
+  margin-top: var(--spacing-s);
+  min-height: 1rem;
+}
+
+#lobby h2 {
+  font-size: 0.9rem;
+  word-break: break-all;
+}

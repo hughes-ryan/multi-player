@@ -40,7 +40,7 @@ io.on('connection', (socket) => {
   socket.on('lobby:join', (lobbyId: string) => {
     const lobbySession = sessions.get(lobbyId);
     if (!lobbySession) {
-      socket.emit('lobby:failed', 'Failed to join lobby');
+      socket.emit('lobby:failed', 'Please enter a correct Lobby ID');
       console.error('Join failed: lobby session not found');
       return;
     }
