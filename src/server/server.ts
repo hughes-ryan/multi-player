@@ -129,13 +129,12 @@ io.on('connection', (socket) => {
       // Resume game if the player who paused left the game
       const playerName = lobbySession.getPlayerName(playerId);
       if (inGame && lobbySession.getPausedBy().playerId === playerId) {
-        lobbySession.resume(playerId);
-        lobbySession.startTimer(() => onGameEnd(lobbyId));
         notifyPlayers(lobbyId, `${playerName} left. Game resuming`);
-        setTimeout(
-          () => io.to(lobbyId).emit('game:resumed', gameState.endTime!),
-          3000,
-        );
+        setTimeout(() => {
+          lobbySession.resume(playerId);
+          lobbySession.startTimer(() => onGameEnd(lobbyId));
+          io.to(lobbyId).emit('game:resumed', gameState.endTime!);
+        }, 3000);
         console.log(`Resume: player who started the pause left`);
       }
       // Remove the player and announce
