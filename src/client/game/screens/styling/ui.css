@@ -42,7 +42,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--spacing-l) 0;
+  padding: var(--spacing-s) 0;
   overflow-y: auto;
   height: 100%;
 }
@@ -55,6 +55,7 @@ h1 {
 
 p {
   text-align: center;
+  margin: var(--spacing-s);
 }
 
 input {
@@ -84,6 +85,7 @@ button {
   color: var(--text-color);
   border: var(--signature-border);
   border-radius: var(--spacing-s);
+  width: 100%;
   padding: var(--spacing-s);
   box-shadow: var(--signature-shadow);
   transition:
@@ -122,7 +124,6 @@ button:active {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  border: var(--signature-border);
   padding: var(--spacing-l);
   border-radius: var(--spacing-l);
   gap: var(--spacing-m);
@@ -131,21 +132,17 @@ button:active {
   min-width: 300px;
 }
 
-#lobby .panel {
-  gap: var(--spacing-s);
-}
-
-#home form {
+form {
   display: flex;
   flex-direction: row;
   gap: var(--spacing-s);
 }
 
-#home form button {
+form button {
   width: auto;
 }
 
-#home form input {
+form input {
   flex: 1;
 }
 
@@ -157,11 +154,22 @@ button:active {
   min-height: 1rem;
 }
 
+#lobby .panel {
+  gap: var(--spacing-s);
+}
+
 #lobby h1 {
   font-size: 2.5rem;
   padding: 0;
   margin-top: var(--spacing-s);
   margin-bottom: var(--spacing-s);
+}
+
+#lobby h2 {
+  font-size: 1rem;
+  margin-top: var(--spacing-s);
+  margin-bottom: 0;
+  text-align: center;
 }
 
 #lobby-id-display {
@@ -177,4 +185,17 @@ button:active {
 
 #lobby-id-display:active {
   transform: translate(2px, 2px);
+}
+
+#players-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-m);
+  padding: 0;
+}
+
+#lobby .actions {
+  gap: var(--spacing-s);
 }

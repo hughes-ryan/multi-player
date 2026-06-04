@@ -4,7 +4,7 @@ import './styling/ui.css';
 let createLobbyButton: HTMLElement | null = null;
 let joinLobbyInput: HTMLInputElement | null = null;
 let joinLobbyForm: HTMLElement | null = null;
-let errorMessageElement: HTMLElement | null = null;
+let joinErrorMessage: HTMLElement | null = null;
 let emitCreateLobby: (e: Event) => void = () => {};
 let emitJoinLobby: (e: Event) => void = () => {};
 
@@ -34,7 +34,7 @@ export function mount(
   createLobbyButton = container.querySelector('#create-lobby-btn');
   joinLobbyForm = container.querySelector('#join-lobby-form');
   joinLobbyInput = document.querySelector('#join-lobby-input');
-  errorMessageElement = document.querySelector('#join-error-message');
+  joinErrorMessage = document.querySelector('#join-error-message');
 
   emitCreateLobby = () => {
     socket.emit('lobby:create');
@@ -42,10 +42,11 @@ export function mount(
 
   emitJoinLobby = (e) => {
     e.preventDefault();
+    if (joinErrorMessage) joinErrorMessage.innerText = '';
     if (!joinLobbyInput) return;
     const lobbyId = joinLobbyInput.value.trim();
-    if (!lobbyId && errorMessageElement) {
-      errorMessageElement.innerText = 'Lobby ID cannot be blank';
+    if (!lobbyId && joinErrorMessage) {
+      joinErrorMessage.innerText = 'Lobby ID cannot be blank';
       return;
     }
     socket.emit('lobby:join', lobbyId);
@@ -60,8 +61,8 @@ export function mount(
   });
 
   socket.on('lobby:joinError', (message) => {
-    if (errorMessageElement) {
-      errorMessageElement.innerText = message;
+    if (joinErrorMessage) {
+      joinErrorMessage.innerText = message;
     }
   });
 }

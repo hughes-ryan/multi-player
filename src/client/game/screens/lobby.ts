@@ -1,11 +1,12 @@
 import socket from '../../network/socketClient';
 import type { LobbyState, RouteName } from '../../../shared/types';
+import './styling/ui.css';
 
 let isHost: boolean = false;
 let container: HTMLElement;
 let lobbyTitle: HTMLElement | null = null;
 let lobbyIdDisplay: HTMLElement | null = null;
-let playersListContainer: HTMLElement | null = null;
+let playersList: HTMLElement | null = null;
 let nameChangeForm: HTMLElement | null = null;
 let nameChangeInput: HTMLInputElement | null = null;
 let nameChangeErrorMessage: HTMLElement | null = null;
@@ -19,9 +20,7 @@ let navigate: (name: RouteName) => void;
 let emitNameChange: (e: Event) => void;
 let handleLobbyIdClick: () => void = () => {};
 let handleExitClick: () => void = () => {};
-const handleStartClick = () => {
-  socket.emit('game:start');
-};
+let handleStartClick: () => void = () => {};
 
 export function mount(
   containerEl: HTMLElement,
@@ -34,20 +33,25 @@ export function mount(
       <div class="panel">
         <h1 id="lobby-title">Lobby</h1>
         <div>
-          <p id="lobby-id-label">Lobby ID</p>
+          <h2 id="lobby-id-label">Lobby ID</h2>
           <p id="lobby-id-display"></p>
         </div>
-        <div id="players-list-container"></div>
-        <form id="name-change-form">
-          <input id="name-change-input" class="input-field" placeholder="Enter new name">
-          <button id="form-submit" class="btn-primary" type="submit">Change Name</button>
-          <div id="name-change-error-message" class="error-message"></div>
-        </form>
+        <div>
+          <h2>Players</h2>
+          <ul id="players-list"></ul>
+        </div>
+        <div>
+          <form id="name-change-form">
+            <input id="name-change-input" class="input-field" placeholder="Enter new name" autocomplete="off">
+            <button id="form-submit" class="btn-primary" type="submit">Change Name</button>
+          </form>
+          <div id="name-change-error-message" class="error-message" hidden></div>
+        </div>
         <div class="actions">
           <div id="start-game-container">
             <button id="start-game-btn" class="btn-primary" hidden>Start Game</button>
             <div id="start-game-error-message" class="error-message" hidden></div>
-            <div id="lobby-message" class="lobby-message">Waiting on host to start the game</div>
+            <div id="lobby-message" class="lobby-message">Waiting for the host to start the game</div>
           </div>
           <button id="exit-lobby-btn" class="btn-negative">Exit Lobby</button>
         </div>
@@ -64,9 +68,18 @@ export function mount(
 
   emitNameChange = (e: Event) => {
     e.preventDefault();
+    const display = nameChangeErrorMessage;
+    if (!display) return;
+    display.innerText = '';
     if (!nameChangeInput) return;
     const newName = nameChangeInput.value.trim();
     socket.emit('lobby:nameChange', newName);
+    let nameErrorTimeout: ReturnType<typeof setTimeout> | null = null;
+    if (nameErrorTimeout) clearTimeout(nameErrorTimeout);
+    nameErrorTimeout = setTimeout(() => {
+      display.hidden = true;
+      display.textContent = '';
+    }, 2000);
   };
   nameChangeForm?.addEventListener('submit', emitNameChange);
 
@@ -89,11 +102,17 @@ export function mount(
   });
 
   socket.on('lobby:nameError', (message) => {
-    if (nameChangeErrorMessage) nameChangeErrorMessage.innerText = message;
+    if (nameChangeErrorMessage) {
+      nameChangeErrorMessage.hidden = false;
+      nameChangeErrorMessage.innerText = message;
+    }
   });
 
   socket.on('lobby:startError', (message) => {
-    if (startGameErrorMessage) startGameErrorMessage.innerText = message;
+    if (startGameErrorMessage) {
+      startGameErrorMessage.hidden = false;
+      startGameErrorMessage.innerText = message;
+    }
   });
 
   socket.on('lobby:failed', (message: string) => {
@@ -126,7 +145,7 @@ export function unmount() {
 function init() {
   lobbyTitle = container.querySelector('#lobby-title');
   lobbyIdDisplay = container.querySelector('#lobby-id-display');
-  playersListContainer = container.querySelector('#players-list-container');
+  playersList = container.querySelector('#players-list');
   nameChangeForm = container.querySelector('#name-change-form');
   nameChangeInput = container.querySelector('#name-change-input');
   nameChangeErrorMessage = container.querySelector(
@@ -150,28 +169,31 @@ function render(lobbyState: LobbyState) {
     lobbyIdDisplay.textContent = lobbyState.lobbyId;
   }
 
-  const playersListContainer = container.querySelector(
-    '#players-list-container',
-  );
-  if (playersListContainer) {
-    playersListContainer.innerHTML = `
-        <h3>Players</h3>
-        <div>
-          ${lobbyState.players.map((player) => `<p>${player.name}</p>`).join('')}
-        </div>
-      `;
+  if (playersList) {
+    playersList.innerHTML = `${lobbyState.players.map((player) => `<li>${player.name}</li>`).join('')}`;
   }
 
   if (localStorage.getItem('playerId') === lobbyState.hostId && !isHost) {
     isHost = true;
   }
 
+  handleStartClick = () => {
+    const display = startGameErrorMessage;
+    socket.emit('game:start');
+    if (!display) return;
+    let startErrorTimeout: ReturnType<typeof setTimeout> | null = null;
+    if (startErrorTimeout) clearTimeout(startErrorTimeout);
+    startErrorTimeout = setTimeout(() => {
+      display.hidden = true;
+      display.textContent = '';
+    }, 2000);
+  };
+
   if (startGameContainer && isHost) {
     if (startGameButton) {
       startGameButton.hidden = false;
       startGameButton.addEventListener('click', handleStartClick);
     }
-    if (startGameErrorMessage) startGameErrorMessage.hidden = false;
     if (lobbyMessage) lobbyMessage.hidden = true;
   }
 
