@@ -40,7 +40,7 @@ io.on('connection', (socket) => {
   socket.on('lobby:join', (lobbyId: string) => {
     const lobbySession = sessions.get(lobbyId);
     if (!lobbySession) {
-      socket.emit('lobby:failed', 'Please enter a correct Lobby ID');
+      socket.emit('lobby:joinError', 'Please enter a correct Lobby ID');
       console.error('Join failed: lobby session not found');
       return;
     }
@@ -49,7 +49,7 @@ io.on('connection', (socket) => {
       lobbySession.addPlayer(playerId);
     } catch (err) {
       if (err instanceof Error) {
-        socket.emit('lobby:failed', 'Lobby full');
+        socket.emit('lobby:joinError', 'Lobby full');
         console.log(err.message);
       }
       return;
@@ -83,7 +83,7 @@ io.on('connection', (socket) => {
     );
   });
 
-  socket.on('lobby:name-change', (newName: string): void => {
+  socket.on('lobby:nameChange', (newName: string): void => {
     const lobbyId = findLobbyId(socket);
     if (!lobbyId) return;
     const lobbySession = sessions.get(lobbyId);
@@ -92,7 +92,7 @@ io.on('connection', (socket) => {
       lobbySession.setPlayerName(playerId, newName);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      socket.emit('game:announce', message);
+      socket.emit('lobby:nameError', message);
     }
     console.log(lobbySession.getPlayerName(playerId));
     io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
@@ -150,13 +150,13 @@ io.on('connection', (socket) => {
     if (!lobbyId) return;
     const lobbySession = sessions.get(lobbyId);
     if (!lobbySession) {
-      socket.emit('game:announce', 'Failed to start game');
+      socket.emit('lobby:startError', 'Failed to start game');
       console.error('Start failed: lobby session not found');
       return;
     }
 
     if (lobbySession.getPlayers().size < 2) {
-      socket.emit('game:announce', 'Not enough players to start');
+      socket.emit('lobby:startError', 'Not enough players to start');
       console.log('Start failed: not enough players to start.');
       return;
     }
