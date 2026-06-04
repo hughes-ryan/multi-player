@@ -199,3 +199,8 @@ form input {
 #lobby .actions {
   gap: var(--spacing-s);
 }
+
+#lobby-message {
+  padding: var(--spacing-s);
+  text-align: center;
+}

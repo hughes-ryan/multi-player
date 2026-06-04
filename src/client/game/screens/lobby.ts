@@ -51,7 +51,7 @@ export function mount(
           <div id="start-game-container">
             <button id="start-game-btn" class="btn-primary" hidden>Start Game</button>
             <div id="start-game-error-message" class="error-message" hidden></div>
-            <div id="lobby-message" class="lobby-message">Waiting for the host to start the game</div>
+            <div id="lobby-message" class="lobby-message">Waiting for the host to start the game...</div>
           </div>
           <button id="exit-lobby-btn" class="btn-negative">Exit Lobby</button>
         </div>
@@ -71,8 +71,10 @@ export function mount(
     const display = nameChangeErrorMessage;
     if (!display) return;
     display.innerText = '';
+
     if (!nameChangeInput) return;
     const newName = nameChangeInput.value.trim();
+
     socket.emit('lobby:nameChange', newName);
     let nameErrorTimeout: ReturnType<typeof setTimeout> | null = null;
     if (nameErrorTimeout) clearTimeout(nameErrorTimeout);
