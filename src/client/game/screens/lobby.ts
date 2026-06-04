@@ -142,6 +142,7 @@ export function unmount() {
   socket.off('lobby:failed');
   socket.off('lobby:startError');
   socket.off('lobby:nameError');
+  isHost = false;
 }
 
 function init() {
