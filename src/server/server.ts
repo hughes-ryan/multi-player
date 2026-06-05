@@ -22,6 +22,7 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
 const sessions = new Map<string, LobbySession>();
 
 io.on('connection', (socket) => {
+  console.log('server Date.now():', Date.now());
   const playerId: string = socket.handshake.auth.playerId;
   console.log(
     `Client connected: ${socket.id} with playerId: ${playerId.substring(0, 3)}`,
@@ -161,8 +162,13 @@ io.on('connection', (socket) => {
       return;
     }
 
-    lobbySession.initGame(onTick, () => onGameEnd(lobbyId));
+    lobbySession.initGame(onTick);
     io.to(lobbyId).emit('game:launch');
+    lobbySession.setEndTime();
+    console.log('endTime:', lobbySession.getGameState().endTime);
+    console.log('now:', Date.now());
+    console.log('diff:', lobbySession.getGameState().endTime! - Date.now());
+    lobbySession.startTimer(() => onGameEnd(lobbyId));
     io.to(lobbyId).emit('game:started', lobbySession.getGameState());
     console.log('Game started!');
   });

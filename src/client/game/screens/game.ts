@@ -67,6 +67,9 @@ export function mount(
   });
 
   socket.on('game:started', (gameState: GameState) => {
+    console.log('client received at:', Date.now());
+    console.log('endTime:', gameState.endTime);
+    console.log('remainingMs:', gameState.endTime! - Date.now());
     localStorage.setItem('inGame', 'true');
     orchestrator?.onStartOrRejoin(gameState);
     currentSnapshot = gameState;

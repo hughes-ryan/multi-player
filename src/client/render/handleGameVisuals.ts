@@ -31,7 +31,7 @@ export function initTimer(time: number) {
 
   const updateTimer = () => {
     const remainingMs = Math.max(0, endTime - Date.now());
-    remainingSeconds = Math.ceil(remainingMs / 1000);
+    remainingSeconds = Math.round((remainingMs / 1000) * 10) / 10;
 
     if (remainingSeconds <= 0 && interval !== null) {
       clearInterval(interval);

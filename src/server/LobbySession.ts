@@ -52,14 +52,9 @@ export class LobbySession {
     return this.lobbyId;
   }
 
-  initGame(
-    onTick: (gameState: GameState, lobbyId: string) => void,
-    onGameEnd: () => void,
-  ): void {
-    this.setEndTime();
+  initGame(onTick: (gameState: GameState, lobbyId: string) => void): void {
     this.createCoins();
     this.startGameLoop(onTick);
-    this.startTimer(onGameEnd);
     this.inGame = true;
   }
 
@@ -300,7 +295,7 @@ export class LobbySession {
     clearTimeout(this.endGameTimeout);
   }
 
-  private setEndTime(): void {
+  setEndTime(): void {
     const now: number = Date.now();
     this.endTime = now + GAME_DURATION;
   }
