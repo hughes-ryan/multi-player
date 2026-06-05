@@ -2,7 +2,7 @@ import socket from '../../network/socketClient';
 import type { LobbyState, RouteName } from '../../../shared/types';
 import './styling/ui.css';
 
-let isHost: boolean = false;
+// Elements
 let container: HTMLElement;
 let lobbyTitle: HTMLElement | null = null;
 let lobbyIdDisplay: HTMLElement | null = null;
@@ -16,11 +16,18 @@ let startGameErrorMessage: HTMLElement | null = null;
 let lobbyMessage: HTMLElement | null = null;
 let exitLobbyButton: HTMLElement | null = null;
 
+// Functions
 let navigate: (name: RouteName) => void;
 let emitNameChange: (e: Event) => void;
 let handleLobbyIdClick: () => void = () => {};
 let handleExitClick: () => void = () => {};
 let handleStartClick: () => void = () => {};
+
+// Variables
+let isHost: boolean = false;
+let nameErrorTimeout: ReturnType<typeof setTimeout> | null = null;
+let copyTimeout: ReturnType<typeof setTimeout> | null = null;
+let startErrorTimeout: ReturnType<typeof setTimeout> | null = null;
 
 export function mount(
   containerEl: HTMLElement,
@@ -66,17 +73,14 @@ export function mount(
     socket.emit('lobby:fetch', lobbyId);
   }
 
+  // Event Listeners
   emitNameChange = (e: Event) => {
     e.preventDefault();
     const display = nameChangeErrorMessage;
-    if (!display) return;
+    if (!display || !nameChangeInput) return;
     display.innerText = '';
-
-    if (!nameChangeInput) return;
     const newName = nameChangeInput.value.trim();
-
     socket.emit('lobby:nameChange', newName);
-    let nameErrorTimeout: ReturnType<typeof setTimeout> | null = null;
     if (nameErrorTimeout) clearTimeout(nameErrorTimeout);
     nameErrorTimeout = setTimeout(() => {
       display.hidden = true;
@@ -90,15 +94,33 @@ export function mount(
     if (!lobbyId || !display) return;
     navigator.clipboard.writeText(lobbyId);
     display.textContent = 'Copied!';
-    let copyTimeout: ReturnType<typeof setTimeout> | null = null;
     if (copyTimeout) clearTimeout(copyTimeout);
     copyTimeout = setTimeout(() => {
       display.textContent = lobbyId;
     }, 2000);
   };
-
   lobbyIdDisplay?.addEventListener('click', handleLobbyIdClick);
 
+  handleStartClick = () => {
+    const display = startGameErrorMessage;
+    socket.emit('game:start');
+    if (!display) return;
+    if (startErrorTimeout) clearTimeout(startErrorTimeout);
+    startErrorTimeout = setTimeout(() => {
+      display.hidden = true;
+      display.textContent = '';
+    }, 2000);
+  };
+  startGameButton?.addEventListener('click', handleStartClick);
+
+  handleExitClick = () => {
+    socket.emit('lobby:exit');
+    localStorage.removeItem('lobbyId');
+    navigate('Home');
+  };
+  exitLobbyButton?.addEventListener('click', handleExitClick);
+
+  // Sockets
   socket.on('lobby:update', (lobbyState: LobbyState) => {
     render(lobbyState);
   });
@@ -173,38 +195,22 @@ function render(lobbyState: LobbyState) {
   }
 
   if (playersList) {
-    playersList.innerHTML = `${lobbyState.players.map((player) => `<li>${player.name}</li>`).join('')}`;
+    playersList.innerHTML = '';
+    lobbyState.players.forEach((player) => {
+      const li = document.createElement('li');
+      li.textContent = player.name;
+      playersList?.appendChild(li);
+    });
   }
 
   if (localStorage.getItem('playerId') === lobbyState.hostId && !isHost) {
     isHost = true;
   }
 
-  handleStartClick = () => {
-    const display = startGameErrorMessage;
-    socket.emit('game:start');
-    if (!display) return;
-    let startErrorTimeout: ReturnType<typeof setTimeout> | null = null;
-    if (startErrorTimeout) clearTimeout(startErrorTimeout);
-    startErrorTimeout = setTimeout(() => {
-      display.hidden = true;
-      display.textContent = '';
-    }, 2000);
-  };
-
   if (startGameContainer && isHost) {
     if (startGameButton) {
       startGameButton.hidden = false;
-      startGameButton.addEventListener('click', handleStartClick);
     }
     if (lobbyMessage) lobbyMessage.hidden = true;
   }
-
-  handleExitClick = () => {
-    socket.emit('lobby:exit');
-    localStorage.removeItem('lobbyId');
-    navigate('Home');
-  };
-
-  exitLobbyButton?.addEventListener('click', handleExitClick);
 }
