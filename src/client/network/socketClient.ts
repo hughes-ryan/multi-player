@@ -11,7 +11,7 @@ localStorage.setItem('playerId', playerId);
 
 // Create & Export a single socket instance
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
-  SOCKET_URL,
+  window.location.origin,
   { auth: { playerId } },
 );
 

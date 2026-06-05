@@ -1,4 +1,6 @@
 import express from 'express';
+import { fileURLToPath } from 'node:url';
+import path from 'path';
 import { createServer } from 'node:http';
 import { Server, Socket } from 'socket.io';
 import { LobbySession } from './LobbySession';
@@ -12,10 +14,18 @@ import {
 
 const port = 3000;
 const app = express();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+app.use(express.static(path.join(__dirname, '../../dist')));
+app.get(/.*/, (req, res) => {
+  res.sendFile(path.join(__dirname, '../../dist/index.html'));
+});
+
 const server = createServer(app);
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
   cors: {
-    origin: 'http://localhost:5173',
+    origin: '*',
   },
 });
 
@@ -94,7 +104,6 @@ io.on('connection', (socket) => {
       const message = error instanceof Error ? error.message : String(error);
       socket.emit('lobby:nameError', message);
     }
-    console.log(lobbySession.getPlayerName(playerId));
     io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
   });
 
@@ -161,10 +170,10 @@ io.on('connection', (socket) => {
       return;
     }
 
-    lobbySession.initGame(onTick, () => onGameEnd(lobbyId));
     io.to(lobbyId).emit('game:launch');
 
     setTimeout(() => {
+      lobbySession.initGame(onTick, () => onGameEnd(lobbyId));
       io.to(lobbyId).emit('game:started', lobbySession.getGameState());
       console.log('Game started!');
     }, 4000);
