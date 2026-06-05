@@ -163,8 +163,11 @@ io.on('connection', (socket) => {
 
     lobbySession.initGame(onTick, () => onGameEnd(lobbyId));
     io.to(lobbyId).emit('game:launch');
-    io.to(lobbyId).emit('game:started', lobbySession.getGameState());
-    console.log('Game started!');
+
+    setTimeout(() => {
+      io.to(lobbyId).emit('game:started', lobbySession.getGameState());
+      console.log('Game started!');
+    }, 4000);
   });
 
   socket.on('game:rejoin', (lobbyId) => {

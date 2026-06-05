@@ -17,6 +17,7 @@ import { mountPauseScreen } from './overlays/mountPauseScreen';
 import { RenderOrchestrator } from '../../render/RenderGameOrchestrator';
 import { resetKeyState } from '../systems/keyboardInput';
 import { TICK_RATE } from '../../../shared/gameConfig';
+import { mountCountdownScreen } from './overlays/mountCountdownScreen';
 
 // Sound Effects
 const gameStartSound = new Audio('/sounds/game-start.mp3');
@@ -39,6 +40,7 @@ let currentSnapshot: GameState | null = null;
 let lastUpdateTime: number | null = null;
 let animationFrameId: number;
 let thisPlayersScore = 0;
+let gameStartCountdownInterval: NodeJS.Timeout | null = null;
 
 let keyState: KeyState = {
   w: false,
@@ -69,6 +71,7 @@ export function mount(
   orchestrator.mount();
 
   const overlay = container.querySelector<HTMLElement>('#screen-overlay');
+  if (overlay) gameStartCountdownInterval = mountCountdownScreen(overlay);
 
   const lobbyId = localStorage.getItem('lobbyId');
   if (
@@ -91,6 +94,13 @@ export function mount(
     animationFrameId = requestAnimationFrame(gameLoop);
     isGameOver = false;
     keyState = resetKeyState();
+    if (overlay) {
+      if (gameStartCountdownInterval) {
+        clearInterval(gameStartCountdownInterval);
+        gameStartCountdownInterval = null;
+      }
+      overlay.innerHTML = '';
+    }
     gameStartSound.currentTime = 0;
     gameStartSound
       .play()
