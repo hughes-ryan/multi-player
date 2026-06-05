@@ -1,4 +1,4 @@
-#screen-overlay {
+/* #screen-overlay {
     position: absolute;
     inset: 0;
     z-index: 101;
@@ -26,4 +26,4 @@
 
 .winningPlayerMessage {
     color: gold;
-}
+} */
