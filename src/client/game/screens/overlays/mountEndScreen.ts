@@ -6,15 +6,20 @@ export function mountEndScreen(
   navigate: (name: RouteName) => void,
   gameState: GameState,
 ) {
-  container.innerHTML = `<div class="blur-overlay">
-      <div class="menu-content">
+  container.innerHTML = `
+    <div class="blur-overlay">
+      <div class="panel-dark">
         <h2>Game Over</h2>
-        <h1 class="winningPlayerMessage"></h1>
-        <p>Player Scoreboard</p>
-        <div class="scoreboard"></div>
-        <div class="exit-content">Waiting on host to start the next game</div>
-        <button class="replay-btn">Play Again</button>
-        <button class="exit-btn">Exit Game</button>
+        <h3 id="winning-player-message"></h3>
+        <div>
+          <p>Player Scoreboard</p>
+          <div class="scoreboard"></div>
+        </div>
+        <div>
+          <div class="screen-content">Waiting for host to restart</div>
+          <button id="replay-btn" class="btn-primary">Play Again</button>
+          <button id="exit-game-btn" class="btn-negative">Exit Game</button>
+        </div>
       </div>
     </div>
 `;
@@ -27,7 +32,7 @@ export function mountEndScreen(
   const tie = winner?.score === firstRunnerUp?.score;
 
   const winningPlayerMessage = container.querySelector<HTMLElement>(
-    '.winningPlayerMessage',
+    '#winning-player-message',
   );
 
   if (winningPlayerMessage && winner)
@@ -47,29 +52,32 @@ export function mountEndScreen(
     }
   }
 
-  const exitContent = container.querySelector('.exit-content');
-  if (exitContent) {
+  const screenContent: HTMLElement | null =
+    container.querySelector('.screen-content');
+  if (screenContent) {
     if (playerId === gameState.hostId) {
-      exitContent?.setAttribute('hidden', 'true');
+      screenContent.hidden = true;
     }
   }
 
-  const exitBtn = container.querySelector('.exit-btn');
+  const exitBtn = container.querySelector('#exit-game-btn');
   exitBtn?.addEventListener('click', () => {
     socket.emit('lobby:exit');
     localStorage.removeItem('lobbyId');
     navigate('Home');
   });
 
-  const replayBtn = container.querySelector('.replay-btn');
+  const replayBtn: HTMLElement | null = container.querySelector('#replay-btn');
   replayBtn?.addEventListener('click', () => {
     socket.emit('game:start');
   });
-  if (playerId !== gameState.hostId) {
-    replayBtn?.setAttribute('hidden', 'true');
+  if (replayBtn && playerId !== gameState.hostId) {
+    replayBtn.hidden = true;
   }
 
   socket.on('game:launch', () => {
     navigate('Game');
   });
 }
+
+// TODO: unmount event listeners

@@ -16,7 +16,7 @@ body {
 }
 
 body {
-  font-family: "JetBrains Mono", monospace;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 #game {
@@ -78,7 +78,7 @@ body {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  height:50px;
+  height: 50px;
   width: 50px;
   vertical-align: middle;
   font-size: 2rem;
@@ -100,15 +100,27 @@ body {
   position: absolute;
   bottom: 0;
   left: 50%;
+  transform: translateX(-50%);
   color: black;
   font-size: 4rem;
   font-weight: bold;
 }
 
 #announcement-overlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  color: white;
+  font-size: 1.2rem;
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #fffcf2;
+  color: #111;
+  border: 2px solid black;
+  border-radius: 4px;
+  padding: 4px;
   z-index: 102;
+  white-space: nowrap;
+}
+
+#announcement-overlay:empty {
+  display: none;
 }
