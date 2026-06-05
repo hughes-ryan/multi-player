@@ -239,6 +239,10 @@ form input {
   margin-bottom: var(--spacing-m);
 }
 
+.game-start-countdown {
+  color: var(--primary-color);
+}
+
 #winning-player-message {
   color: var(--primary-color);
 }
