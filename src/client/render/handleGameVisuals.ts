@@ -4,6 +4,7 @@ import '../network/socketClient';
 import { BOARD_HEIGHT, BOARD_WIDTH } from '../../shared/gameConfig';
 
 let board: HTMLElement | null = null;
+let entityContainer: HTMLElement | null = null;
 let timerElement: HTMLElement | null = null;
 let announcement: HTMLElement | null = null;
 let scale: number = 1;
@@ -16,6 +17,7 @@ const scoreElements: Map<string, HTMLElement> = new Map();
 
 export function initBoard(): void {
   board = document.getElementById('board')!;
+  entityContainer = document.getElementById('entity-container');
   timerElement = document.querySelector('.countdown')!;
   announcement = document.getElementById('announcement-overlay')!;
 
@@ -54,7 +56,7 @@ export function freezeTimer(): void {
 }
 
 export function createPlayerElements(players: PlayerSnapshot[]) {
-  if (!board) return;
+  if (!board || !entityContainer) return;
   for (const player of players) {
     const playerElement = document.createElement('div');
     playerElement.setAttribute('id', player.id);
@@ -62,7 +64,7 @@ export function createPlayerElements(players: PlayerSnapshot[]) {
     playerElement.style.height = `${player.size}px`;
     playerElement.style.width = `${player.size}px`;
     playerElement.style.transform = `translate(${player.coordinates.x - player.size / 2}px, ${player.coordinates.y - player.size / 2}px)`;
-    board.appendChild(playerElement);
+    entityContainer.appendChild(playerElement);
     playerElements.set(player.id, playerElement);
   }
 }
@@ -77,7 +79,7 @@ export function updatePlayerElements(players: PlayerSnapshot[]) {
 }
 
 export function createCoinElements(coins: Coin[]) {
-  if (!board) return;
+  if (!board || !entityContainer) return;
   for (const coin of coins) {
     const coinElement = document.createElement('div');
     coinElement.setAttribute('id', coin.id);
@@ -85,7 +87,7 @@ export function createCoinElements(coins: Coin[]) {
     coinElement.style.height = `${coin.size}px`;
     coinElement.style.width = `${coin.size}px`;
     coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;
-    board.appendChild(coinElement);
+    entityContainer.appendChild(coinElement);
     coinElements.set(coin.id, coinElement);
   }
 }

@@ -10,7 +10,7 @@ import type {
 } from '../../../shared/types';
 import './styling/game.css';
 import './styling/overlayScreens.css';
-import socket from '../../network/socketClient';
+import socket, { playerId } from '../../network/socketClient';
 import { pauseOrResumeGame } from '../systems/pauseOrResumeGame';
 import { mountEndScreen } from './overlays/mountEndScreen';
 import { mountPauseScreen } from './overlays/mountPauseScreen';
@@ -18,11 +18,27 @@ import { RenderOrchestrator } from '../../render/RenderGameOrchestrator';
 import { resetKeyState } from '../systems/keyboardInput';
 import { TICK_RATE } from '../../../shared/gameConfig';
 
+// Sound Effects
+const gameStartSound = new Audio('/sounds/game-start.mp3');
+gameStartSound.preload = 'auto';
+const gameEndSound = new Audio('/sounds/game-end.mp3');
+gameEndSound.preload = 'auto';
+const coinPickupSound = new Audio('/sounds/coin-pickup.mp3');
+coinPickupSound.preload = 'auto';
+const gamePausedSound = new Audio('/sounds/game-paused.mp3');
+gamePausedSound.preload = 'auto';
+const gameUnpausedSound = new Audio('/sounds/game-unpaused.mp3');
+gameUnpausedSound.preload = 'auto';
+const notificationSound = new Audio('/sounds/notification.mp3');
+notificationSound.preload = 'auto';
+
+// Variables
 let orchestrator: RenderOrchestrator | null = null;
 let previousSnapshot: GameState | null = null;
 let currentSnapshot: GameState | null = null;
 let lastUpdateTime: number | null = null;
 let animationFrameId: number;
+let thisPlayersScore = 0;
 
 let keyState: KeyState = {
   w: false,
@@ -41,6 +57,7 @@ export function mount(
 ): void {
   container.innerHTML = `<div id="game">
         <div id="board">
+          <div id="entity-container"></div>
           <div class="countdown"></div>
           <div id="score-container"></div>
         </div>
@@ -72,9 +89,12 @@ export function mount(
     currentSnapshot = gameState;
     previousSnapshot = gameState;
     animationFrameId = requestAnimationFrame(gameLoop);
-
     isGameOver = false;
     keyState = resetKeyState();
+    gameStartSound.currentTime = 0;
+    gameStartSound
+      .play()
+      .catch((err) => console.error('Audio play failed:', err));
   });
 
   socket.on('game:rejoined', ({ success, gameState }: GameRejoinResponse) => {
@@ -97,6 +117,18 @@ export function mount(
     currentSnapshot = previousSnapshot;
     previousSnapshot = gameState;
     lastUpdateTime = Date.now();
+
+    for (const player of gameState.players.values()) {
+      if (playerId === player.id) {
+        if (thisPlayersScore !== player.score) {
+          thisPlayersScore = player.score;
+          coinPickupSound.currentTime = 0;
+          coinPickupSound
+            .play()
+            .catch((err) => console.error('Audio play failed:', err));
+        }
+      }
+    }
   });
 
   socket.on('game:paused', (pausedBy: PausedPlayer) => {
@@ -105,6 +137,10 @@ export function mount(
     orchestrator?.onPause();
     gameIsPaused = true;
     console.log(`Game paused by ${pausedBy.playerName}`);
+    gamePausedSound.currentTime = 0;
+    gamePausedSound
+      .play()
+      .catch((err) => console.error('Audio play failed:', err));
   });
 
   socket.on('game:resumed', (endTime: number) => {
@@ -112,6 +148,10 @@ export function mount(
     orchestrator?.onResume(endTime);
     gameIsPaused = false;
     console.log('Game resumed');
+    gameUnpausedSound.currentTime = 0;
+    gameUnpausedSound
+      .play()
+      .catch((err) => console.error('Audio play failed:', err));
   });
 
   socket.on('game:ended', (gameState) => {
@@ -123,6 +163,11 @@ export function mount(
     cancelAnimationFrame(animationFrameId);
     if (isGameOver && overlay && gameState)
       mountEndScreen(overlay, navigate, gameState);
+    gameEndSound.currentTime = 0;
+    gameEndSound
+      .play()
+      .catch((err) => console.error('Audio play failed:', err));
+    thisPlayersScore = 0;
   });
 
   socket.on('lobby:deleted', () => {
@@ -134,6 +179,10 @@ export function mount(
   socket.on('game:announce', (message: string) => {
     console.log(message);
     orchestrator?.onAnnouncement(message);
+    notificationSound.currentTime = 0;
+    notificationSound
+      .play()
+      .catch((err) => console.error('Audio play failed:', err));
   });
 
   addKeyboardListeners();
