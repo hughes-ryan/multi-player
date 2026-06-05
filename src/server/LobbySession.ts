@@ -110,16 +110,16 @@ export class LobbySession {
   setPlayerName(playerId: string, newName: string): void {
     newName = newName.trim();
     if (!newName || newName === '') {
-      throw new Error('Name cannot be empty.');
+      throw new Error('Name cannot be empty');
     }
     if (newName.length > 10) {
-      throw new Error('Name cannot be exceed 10 characters.');
+      throw new Error('Name cannot be exceed 10 characters');
     }
     if ([...this.players.values()].some((player) => player.name === newName)) {
-      throw new Error('Name already in use.');
+      throw new Error('Name already in use');
     }
     const player = this.players.get(playerId);
-    if (!player) throw new Error('Player not found.');
+    if (!player) throw new Error('Player not found');
     player.name = newName;
   }
 
