@@ -1,14 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import {
-  COIN_NUMBER,
+  NORMAL_COIN_NUMBER,
   COIN_SIZE,
   GAME_DURATION,
   MAX_COIN_GENERATION_ATTEMPTS,
   PLAYER_SIZE,
+  PLAYER_SPEED,
   TICK_RATE,
+  POWER_COIN_NUMBER,
+  POWER_COIN_DURATION,
 } from '../shared/gameConfig';
 import type {
   Coin,
+  CoinType,
   GameEntity,
   GameState,
   HitBox,
@@ -87,6 +91,7 @@ export class LobbySession {
       size: PLAYER_SIZE,
       score: 0,
       input: { w: false, a: false, s: false, d: false },
+      speedBoostEndTime: null,
     });
     this.availablePlayerNumbers.delete(playerNumber);
   }
@@ -132,21 +137,29 @@ export class LobbySession {
   }
 
   createCoins(): void {
-    for (let i = 0; i < COIN_NUMBER; i++) {
-      let coin: Coin;
-      let attempts = 0;
-      while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
-        coin = {
-          coordinates: generateCoinCoordinates(),
-          size: COIN_SIZE,
-          id: 'coin_' + (this.lastCoinId + 1),
-        };
-        attempts++;
-        if (this.isFreePosition(coin)) {
-          this.coins.push(coin);
-          this.lastCoinId++;
-          break;
-        }
+    for (let i = 0; i < NORMAL_COIN_NUMBER; i++) {
+      this.createCoin('normal');
+    }
+    for (let i = 0; i < POWER_COIN_NUMBER; i++) {
+      this.createCoin('power');
+    }
+  }
+
+  createCoin(type: CoinType): void {
+    let coin: Coin;
+    let attempts = 0;
+    while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
+      coin = {
+        coordinates: generateCoinCoordinates(),
+        size: COIN_SIZE,
+        id: 'coin_' + (this.lastCoinId + 1),
+        type: type,
+      };
+      attempts++;
+      if (this.isFreePosition(coin)) {
+        this.coins.push(coin);
+        this.lastCoinId++;
+        break;
       }
     }
   }
@@ -180,7 +193,14 @@ export class LobbySession {
 
   private updatePlayerPosition(deltaTime: number): void {
     for (const player of this.players.values()) {
-      const { dx, dy } = getDeltaMovement(player.input, deltaTime);
+      const isBoosted =
+        player.speedBoostEndTime !== null &&
+        player.speedBoostEndTime > Date.now();
+      const { dx, dy } = getDeltaMovement(
+        player.input,
+        deltaTime,
+        isBoosted ? PLAYER_SPEED * 2 : PLAYER_SPEED,
+      );
       player.coordinates.x += dx;
       player.coordinates.y += dy;
       keepWithinBounds(player);
@@ -195,6 +215,8 @@ export class LobbySession {
         const playerHitBox: HitBox = getEntityHitBox(player);
         const coinHitBox: HitBox = getEntityHitBox(coin);
         if (checkAABBCollision(playerHitBox, coinHitBox)) {
+          if (coin.type === 'power')
+            player.speedBoostEndTime = Date.now() + POWER_COIN_DURATION;
           coinCollected = true;
           player.score++;
           if (this.respawnCoin(coin)) coinsToKeep.push(coin);
@@ -258,6 +280,7 @@ export class LobbySession {
         coordinates: player.coordinates,
         size: player.size,
         score: player.score,
+        speedBoostEndTime: player.speedBoostEndTime,
       })),
       coins: this.coins,
       endTime: this.endTime,

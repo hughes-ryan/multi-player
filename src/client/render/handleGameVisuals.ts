@@ -83,7 +83,7 @@ export function createCoinElements(coins: Coin[]) {
   for (const coin of coins) {
     const coinElement = document.createElement('div');
     coinElement.setAttribute('id', coin.id);
-    coinElement.classList.add('coin');
+    coinElement.classList.add('coin', `${coin.type}-coin`);
     coinElement.style.height = `${coin.size}px`;
     coinElement.style.width = `${coin.size}px`;
     coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;

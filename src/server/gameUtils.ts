@@ -77,8 +77,9 @@ export const playerSpawnPositions: Coordinates[] = [
 export function getDeltaMovement(
   keyState: KeyState,
   deltaTime: number,
+  playerSpeed: number,
 ): { dx: number; dy: number } {
-  const diagonalSpeed: number = PLAYER_SPEED / Math.sqrt(2);
+  const diagonalSpeed: number = playerSpeed / Math.sqrt(2);
 
   const verticalMovement = (keyState.s ? 1 : 0) - (keyState.w ? 1 : 0);
   const horizontalMovement = (keyState.d ? 1 : 0) - (keyState.a ? 1 : 0);
@@ -86,7 +87,7 @@ export function getDeltaMovement(
   const speed =
     horizontalMovement !== 0 && verticalMovement !== 0
       ? diagonalSpeed
-      : PLAYER_SPEED;
+      : playerSpeed;
 
   const dx: number = horizontalMovement * speed * deltaTime;
   const dy: number = verticalMovement * speed * deltaTime;

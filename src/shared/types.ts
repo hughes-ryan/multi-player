@@ -26,13 +26,18 @@ export type GameEntity = {
   id: string;
 };
 
-export type Coin = GameEntity;
+export type Coin = GameEntity & {
+  type: CoinType;
+};
+
+export type CoinType = 'normal' | 'power';
 
 export type Player = GameEntity & {
   number: number;
   name: string;
   score: number;
   input: KeyState;
+  speedBoostEndTime: number | null;
 };
 
 // --- Game Session Types ---
@@ -40,6 +45,7 @@ export type Player = GameEntity & {
 export type PlayerSnapshot = GameEntity & {
   score: number;
   name: string;
+  speedBoostEndTime: number | null;
 };
 
 export type LobbyState = {
