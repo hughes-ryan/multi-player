@@ -25,12 +25,12 @@ export function getEntityHitBox(entity: GameEntity): HitBox {
   };
 }
 
-export function expandHitBox(hitBox: HitBox): HitBox {
+export function expandHitBox(hitBox: HitBox, buffer: number): HitBox {
   return {
-    left: hitBox.left - SPAWN_BUFFER,
-    right: hitBox.right + SPAWN_BUFFER,
-    top: hitBox.top - SPAWN_BUFFER,
-    bottom: hitBox.bottom + SPAWN_BUFFER,
+    left: hitBox.left - buffer,
+    right: hitBox.right + buffer,
+    top: hitBox.top - buffer,
+    bottom: hitBox.bottom + buffer,
   };
 }
 

@@ -83,7 +83,8 @@ export function createCoinElements(coins: Coin[]) {
   for (const coin of coins) {
     const coinElement = document.createElement('div');
     coinElement.setAttribute('id', coin.id);
-    coinElement.classList.add('coin', `${coin.type}-coin`);
+    coinElement.classList.add('coin');
+    if (coin.type === 'power') coinElement.classList.add('power-coin');
     coinElement.style.height = `${coin.size}px`;
     coinElement.style.width = `${coin.size}px`;
     coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;
@@ -94,23 +95,13 @@ export function createCoinElements(coins: Coin[]) {
 
 export function updateCoinElements(coins: Coin[]) {
   removeStaleElements(coins, coinElements);
-  updateEvilCoinColor(coins, coinElements);
-  for (const coin of coins) {
-    const coinElement = coinElements.get(coin.id);
-    if (!coinElement) continue;
-    coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;
-  }
-}
 
-// TODO
-function updateEvilCoinColor(
-  coins: Coin[],
-  elementsMap: Map<string, HTMLElement>,
-): void {
   for (const coin of coins) {
     const coinElement = coinElements.get(coin.id);
     if (!coinElement) continue;
     coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;
+    if (coin.type === 'evil')
+      coinElement.classList.toggle('evil-coin', coin.isEvil!);
   }
 }
 
