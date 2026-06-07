@@ -28,9 +28,10 @@ export type GameEntity = {
 
 export type Coin = GameEntity & {
   type: CoinType;
+  evilStatus: boolean | null;
 };
 
-export type CoinType = 'normal' | 'power';
+export type CoinType = 'normal' | 'power' | 'evil';
 
 export type Player = GameEntity & {
   number: number;

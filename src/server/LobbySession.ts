@@ -9,6 +9,7 @@ import {
   TICK_RATE,
   POWER_COIN_NUMBER,
   POWER_COIN_DURATION,
+  EVIL_COIN_NUMBER,
 } from '../shared/gameConfig';
 import type {
   Coin,
@@ -143,6 +144,10 @@ export class LobbySession {
     for (let i = 0; i < POWER_COIN_NUMBER; i++) {
       this.createCoin('power');
     }
+
+    for (let i = 0; i < EVIL_COIN_NUMBER; i++) {
+      this.createCoin('evil');
+    }
   }
 
   createCoin(type: CoinType): void {
@@ -154,6 +159,7 @@ export class LobbySession {
         size: COIN_SIZE,
         id: 'coin_' + (this.lastCoinId + 1),
         type: type,
+        evilStatus: type === 'evil' ? false : null,
       };
       attempts++;
       if (this.isFreePosition(coin)) {
@@ -172,6 +178,7 @@ export class LobbySession {
       const deltaTime = (currentTick - lastTick) / 1000;
       lastTick = currentTick;
       this.updatePlayerPosition(deltaTime);
+      this.detectEvilCoinProximity();
       this.handleCoinCollision();
       onTick(this.getGameState(), this.lobbyId);
     };
@@ -228,6 +235,22 @@ export class LobbySession {
     this.coins = coinsToKeep;
   }
 
+  private detectEvilCoinProximity(): void {
+    const evilCoins = this.coins.filter((coin) => coin.type === 'evil');
+    for (const coin of evilCoins) {
+      for (const player of this.players.values()) {
+        const playerHitBox: HitBox = getEntityHitBox(player);
+        const coinHitBox: HitBox = getEntityHitBox(coin);
+        const expandedCoinHitBox: HitBox = expandHitBox(coinHitBox);
+        if (checkAABBCollision(playerHitBox, expandedCoinHitBox)) {
+          if (coin.evilStatus === null || coin.evilStatus === false) {
+            coin.evilStatus = true;
+          }
+        }
+      }
+    }
+  }
+
   private respawnCoin(coin: Coin): boolean {
     let attempts = 0;
     while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
@@ -241,16 +264,27 @@ export class LobbySession {
   }
 
   private isFreePosition(entity: GameEntity): boolean {
+    return (
+      this.isFreePositionFromPlayers(entity) &&
+      this.isFreePositionFromCoins(entity)
+    );
+  }
+
+  private isFreePositionFromPlayers(entity: GameEntity): boolean {
     const entityHitBox = getEntityHitBox(entity);
     const expandedHitBox: HitBox = expandHitBox(entityHitBox);
-
     for (const player of this.players.values()) {
       const playerHitBox: HitBox = getEntityHitBox(player);
       const expandedPlayerHitBox: HitBox = expandHitBox(playerHitBox);
       if (checkAABBCollision(expandedHitBox, expandedPlayerHitBox))
         return false;
     }
+    return true;
+  }
 
+  private isFreePositionFromCoins(entity: GameEntity): boolean {
+    const entityHitBox = getEntityHitBox(entity);
+    const expandedHitBox: HitBox = expandHitBox(entityHitBox);
     for (const coin of this.coins) {
       if (entity === coin) continue;
       const coinHitBox: HitBox = getEntityHitBox(coin);

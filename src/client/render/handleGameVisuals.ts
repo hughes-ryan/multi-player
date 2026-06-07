@@ -94,6 +94,19 @@ export function createCoinElements(coins: Coin[]) {
 
 export function updateCoinElements(coins: Coin[]) {
   removeStaleElements(coins, coinElements);
+  updateEvilCoinColor(coins, coinElements);
+  for (const coin of coins) {
+    const coinElement = coinElements.get(coin.id);
+    if (!coinElement) continue;
+    coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;
+  }
+}
+
+// TODO
+function updateEvilCoinColor(
+  coins: Coin[],
+  elementsMap: Map<string, HTMLElement>,
+): void {
   for (const coin of coins) {
     const coinElement = coinElements.get(coin.id);
     if (!coinElement) continue;
