@@ -1,43 +1,96 @@
-# Multiplayer Web Game
+# 🪙 The Coin Game
 
-## Development Mode
+A fun interactive coin collection web game for 2 to 4 players
 
-To run frontend with Vite:
+## 🌏 Overview
 
-```bash
-npm run dev
-```
+- A web-based interactive coin collection game that allows multiple players to play together.
+- Uses `RequestAnimationFrame` for smooth rendering.
+- Allows multiple games to take place simultaneously in different lobbies.
+- Served in one port and is easily deployed.
 
-To run server:
+## 💻 Tech Stack
 
-```bash
-npm run server
-```
+- Frontend: Vite and TypeScript
+- Backend: Node.js
+- Real-time communication via Socket.IO
+- Server-authoritative game state
 
-Frontend is served at port 5173.  
-Backend is served at port 3000.
+## 🚀 Installation instructions
 
-## Production Mode
+### Cloning the repository
 
-```bash
-npm run build
-npm run server
-```
+`git clone https://gitea.kood.tech/ryanhughes/multi-player.git`
+`cd multi-player`
 
-Frontend and backend are served at port 3000
+### Running in Development Mode
 
-## Set up Ngrok
+Frontend: `npm run dev` (served at `http://localhost:5173`)  
+Backend: `npm run server` (served at `http://localhost:3000`)
 
-1. Create an account (https://ngrok.com/)
-2. Follow instructions in the ngrok website to download ngrok agent
-3. Add authtoken to the default ngrok.yml
+### Running in Production Mode
 
 ```bash
-ngrok config add-authtoken $YOUR_AUTHTOKEN
+npm run build && npm run server
 ```
 
-4. While the app server is running:
+Frontend and backend are both served at port 3000
 
-```bash
-ngrok http 3000
-```
+### Setting up Ngrok
+
+Ngrok could be used to tunnel traffic into the server and exposes an URL to players
+
+1. Create an account in [ngrok](https://ngrok.com/)
+2. Follow instructions in the website to download ngrok agent
+3. Add authtoken to the default `ngrok.yml`: `ngrok config add-authtoken $YOUR_AUTHTOKEN`
+4. Run ngrok while the server is running: `ngrok http 3000`
+5. Ngrok URL that exposes the game server is returned in the terminal
+
+## 🔧 Usage guide
+
+### 🚪 Lobby
+
+- Users can create a lobby or join an existing lobby by entering a correct lobby ID.
+- User who created a lobby becomes the host.
+- Each lobby can have up to 4 players. Users cannot join a full lobby.
+- The default player names are `player 1`, `player 2`, `player 3` and `player 4`.
+- Users can change player name, which must be unique.
+- The host can start a game when there are at least 2 players in the lobby.
+
+![Home page](docs/home.png)
+![Lobby page](docs/lobby.png)
+
+### 🎮 Gameplay
+
+- Users can control the sprites by the keys `W` (up), `A` (left), `S` (down), `D` (right).
+- Players' score increases by 1 with each coin taken.
+- The user with the highest score when time is up wins.
+- The default game duration is 30 seconds. The game duration can be configured in `src/shared/gameConfig.ts`.
+
+![Game page](docs/game.png)
+
+### Pause
+
+- Users can pause the game by pressing `ESC`
+- The game can be unpaused only by the user who paused the game
+- Any user can exit the game during pause
+
+![Pause screen ](docs/pause.png)
+
+### Game End
+
+- Game results are announced when time is up
+- Only the host can restart game
+- Any user can exit the game after the game has ended
+
+![Game end screen](docs/end.png)
+
+## Additional features
+
+- Audio: sound effect added to events such as pause, resume, message, coin collection, game start and finish.
+- Lobby: the game supports simultaneous gameplay in different lobbies
+
+## Contributors
+
+- [Ryan Hughes](https://github.com/hughes-ryan)
+- [Bacon Chan](https://github.com/chanbacon)
