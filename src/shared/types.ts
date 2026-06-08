@@ -100,6 +100,7 @@ export type ServerToClientEvents = {
   'game:rejoined': (response: GameRejoinResponse) => void;
   'game:update': (gameState: GameState) => void;
   'game:paused': (pausedPlayer: PausedPlayer) => void;
+  'game:resuming': () => void;
   'game:resumed': (endTime: number) => void;
   'game:announce': (message: string) => void;
   'game:ended': (gameState: GameState) => void;

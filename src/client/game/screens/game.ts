@@ -153,8 +153,19 @@ export function mount(
       .catch((err) => console.error('Audio play failed:', err));
   });
 
+  socket.on('game:resuming', () => {
+    if (overlay) {
+      overlay.innerHTML = '';
+      gameStartCountdownInterval = mountCountdownScreen(overlay);
+    }
+  });
+
   socket.on('game:resumed', (endTime: number) => {
     if (overlay) overlay.innerHTML = '';
+    if (gameStartCountdownInterval) {
+      clearInterval(gameStartCountdownInterval);
+      gameStartCountdownInterval = null;
+    }
     orchestrator?.onResume(endTime);
     gameIsPaused = false;
     console.log('Game resumed');

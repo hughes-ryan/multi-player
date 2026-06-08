@@ -223,15 +223,20 @@ io.on('connection', (socket) => {
       console.error('Resume failed: lobby session not found');
       return;
     }
-
-    if (lobbySession.resume(playerId)) {
-      lobbySession.startTimer(() => onGameEnd(lobbyId));
-      io.to(lobbyId).emit('game:resumed', lobbySession.getGameState().endTime!);
-      console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
-    } else
-      console.log(
-        `Player ${playerId.substring(0, 3)} failed to unpause the game`,
-      );
+    io.to(lobbyId).emit('game:resuming');
+    setTimeout(() => {
+      if (lobbySession.resume(playerId)) {
+        lobbySession.startTimer(() => onGameEnd(lobbyId));
+        io.to(lobbyId).emit(
+          'game:resumed',
+          lobbySession.getGameState().endTime!,
+        );
+        console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
+      } else
+        console.log(
+          `Player ${playerId.substring(0, 3)} failed to unpause the game`,
+        );
+    }, 4000);
   });
 
   socket.on('game:input', (keyState: KeyState) => {
