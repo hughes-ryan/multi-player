@@ -61,8 +61,8 @@ export function generateCoinCoordinates(): Coordinates {
 
 export const playerSpawnPositions: Coordinates[] = [
   { x: 50, y: 50 },
-  { x: 50, y: BOARD_HEIGHT - 50 },
   { x: BOARD_WIDTH - 50, y: 50 },
+  { x: 50, y: BOARD_HEIGHT - 50 },
   { x: BOARD_WIDTH - 50, y: BOARD_HEIGHT - 50 },
 ];
 

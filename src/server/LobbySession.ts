@@ -339,6 +339,7 @@ export class LobbySession {
     return {
       players: Array.from(this.players.values()).map((player) => ({
         id: player.id,
+        number: player.number,
         name: player.name,
         coordinates: player.coordinates,
         size: player.size,
