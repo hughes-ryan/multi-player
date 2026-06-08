@@ -183,10 +183,17 @@ io.on('connection', (socket) => {
     const lobbySession = sessions.get(lobbyId);
     const success = lobbySession?.rejoinPlayer(playerId) ?? false;
 
+    if (!lobbySession) {
+      socket.emit('lobby:joinError', 'Lobby session not found');
+      console.error('Join failed: lobby session not found');
+      socket.emit('game:rejoined', { success });
+      return;
+    }
     if (success) socket.join(lobbyId);
     const response: GameRejoinResponse = {
       success,
-      gameState: success ? lobbySession?.getGameState() : undefined,
+      gameState: success ? lobbySession.getGameState() : undefined,
+      pausedBy: lobbySession?.getPausedBy(),
     };
     socket.emit('game:rejoined', response);
     console.log(

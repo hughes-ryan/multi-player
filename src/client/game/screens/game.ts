@@ -71,7 +71,8 @@ export function mount(
   orchestrator.mount();
 
   const overlay = container.querySelector<HTMLElement>('#screen-overlay');
-  if (overlay) gameStartCountdownInterval = mountCountdownScreen(overlay);
+  if (overlay && !localStorage.getItem('inGame'))
+    gameStartCountdownInterval = mountCountdownScreen(overlay);
 
   const lobbyId = localStorage.getItem('lobbyId');
   if (
@@ -107,21 +108,30 @@ export function mount(
       .catch((err) => console.error('Audio play failed:', err));
   });
 
-  socket.on('game:rejoined', ({ success, gameState }: GameRejoinResponse) => {
-    if (success) {
-      if (gameState) {
-        orchestrator?.onStartOrRejoin(gameState);
-        currentSnapshot = gameState;
-        previousSnapshot = gameState;
-        animationFrameId = requestAnimationFrame(gameLoop);
+  socket.on(
+    'game:rejoined',
+    ({ success, gameState, pausedBy }: GameRejoinResponse) => {
+      if (success) {
+        if (gameState) {
+          orchestrator?.onStartOrRejoin(gameState);
+          currentSnapshot = gameState;
+          previousSnapshot = gameState;
+          animationFrameId = requestAnimationFrame(gameLoop);
+          if (pausedBy) {
+            if (pausedBy.playerId === playerId) thisPlayerPaused = true;
+            if (overlay) mountPauseScreen(overlay, navigate, pausedBy);
+            orchestrator?.onPause();
+            gameIsPaused = true;
+          }
+        }
+        isGameOver = false;
+      } else {
+        localStorage.removeItem('inGame');
+        localStorage.removeItem('lobbyId');
+        navigate('Home');
       }
-      isGameOver = false;
-    } else {
-      localStorage.removeItem('inGame');
-      localStorage.removeItem('lobbyId');
-      navigate('Home');
-    }
-  });
+    },
+  );
 
   socket.on('game:update', (gameState: GameState) => {
     currentSnapshot = previousSnapshot;

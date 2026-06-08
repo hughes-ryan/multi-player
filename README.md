@@ -1,4 +1,4 @@
-# 🪙 The Coin Game
+# 🪙 Coin Rush | Web Game
 
 A fun interactive coin collection web game for 2 to 4 players
 
