@@ -63,32 +63,48 @@ Ngrok could be used to tunnel traffic into the server and exposes an URL to play
 ### 🎮 Gameplay
 
 - Users can control the sprites by the keys `W` (up), `A` (left), `S` (down), `D` (right).
-- Players' score increases by 1 with each coin taken.
+- Players' score changes as coins are collected
 - The user with the highest score when time is up wins.
 - The default game duration is 30 seconds. The game duration can be configured in `src/shared/gameConfig.ts`.
 
-![Game page](docs/game.png)
+  ![Game page](docs/game.png)
+
+### 🪙 Coins
+
+#### Normal Coins
+
+- Players' score increases by 1 after collecting a normal coin.
+
+#### Power Coins
+
+- Players' score increases by 1 after collecting a speed coin.
+- Players' speed is also doubled for 3 seconds after collecting a speed coin.
+
+#### Evil Coins
+
+- Players' score decreases by 10 after collecting an evil coin.
+- Evil coins turn from yellow (like normal coins) to red only when any player is close by.
 
 ### Pause
 
-- Users can pause the game by pressing `ESC`
-- The game can be unpaused only by the user who paused the game
-- Any user can exit the game during pause
+- Users can pause the game by pressing `ESC`.
+- The game can be unpaused only by the user who paused the game.
+- Any user can exit the game during pause.
 
 ![Pause screen ](docs/pause.png)
 
 ### Game End
 
-- Game results are announced when time is up
-- Only the host can restart game
-- Any user can exit the game after the game has ended
+- Game results are announced when time is up.
+- Only the host can restart game.
+- Any user can exit the game after the game has ended.
 
 ![Game end screen](docs/end.png)
 
 ## Additional features
 
 - Audio: sound effect added to events such as pause, resume, message, coin collection, game start and finish.
-- Lobby: the game supports simultaneous gameplay in different lobbies
+- Lobby: the game supports simultaneous gameplay in different lobbies.
 
 ## Contributors
 

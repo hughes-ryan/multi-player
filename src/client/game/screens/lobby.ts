@@ -62,6 +62,7 @@ export function mount(
           </div>
           <button id="exit-lobby-btn" class="btn-negative">Exit Lobby</button>
         </div>
+        <div id="instructions">Press W A S D to move and ESC to pause</div>
       </div>
     </section>`;
 

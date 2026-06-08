@@ -66,6 +66,14 @@ body {
   background-color: #f4d35e;
 }
 
+.power-coin {
+  background-color: darkgreen;
+}
+
+.evil-coin {
+  background-color: darkred;
+}
+
 #score-container span {
   vertical-align: middle;
   font-weight: bold;

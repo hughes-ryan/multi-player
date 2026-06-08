@@ -251,3 +251,9 @@ form input {
   padding: 0;
   margin: 0;
 }
+
+#instructions {
+  font-size: 0.8rem;
+  color: darkslategray;
+  text-align: center;
+}
