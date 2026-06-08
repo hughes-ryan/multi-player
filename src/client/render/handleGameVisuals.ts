@@ -60,7 +60,7 @@ export function createPlayerElements(players: PlayerSnapshot[]) {
   for (const player of players) {
     const playerElement = document.createElement('div');
     playerElement.setAttribute('id', player.id);
-    playerElement.classList.add('player');
+    playerElement.classList.add('player', `player-${player.number}`);
     playerElement.style.height = `${player.size}px`;
     playerElement.style.width = `${player.size}px`;
     playerElement.style.transform = `translate(${player.coordinates.x - player.size / 2}px, ${player.coordinates.y - player.size / 2}px)`;
@@ -114,7 +114,7 @@ export function createScoreElements(players: PlayerSnapshot[]) {
     scoreElement.setAttribute('id', `${player.id}-score`);
     scoreElement.innerHTML = `
     <span>${player.name}</span>
-    <span class="coin-score">${player.score}</span>
+    <span class="coin-score player-${player.number}">${player.score}</span>
     `;
     scoreElement.classList.add('score');
     scoreContainer.appendChild(scoreElement);
@@ -129,7 +129,7 @@ export function updateScoreElements(players: PlayerSnapshot[]) {
     if (!scoreElement) continue;
     scoreElement.innerHTML = `
     <span>${player.name}</span>
-    <span class="coin-score">${player.score}</span>
+    <span class="coin-score player-${player.number}">${player.score}</span>
     `;
   }
 }

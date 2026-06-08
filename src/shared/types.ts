@@ -44,6 +44,7 @@ export type Player = GameEntity & {
 // --- Game Session Types ---
 
 export type PlayerSnapshot = GameEntity & {
+  number: number;
   score: number;
   name: string;
   speedBoostEndTime: number | null;
