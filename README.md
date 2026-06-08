@@ -71,21 +71,24 @@ Ngrok could be used to tunnel traffic into the server and exposes an URL to play
 
 ### 🪙 Coins
 
-#### Normal Coins
+#### 🟡 Normal Coins
 
 - Players' score increases by 1 after collecting a normal coin.
 
-#### Power Coins
+#### 🔵 Bonus Coins
 
-- Players' score increases by 1 after collecting a speed coin.
-- Players' speed is also doubled for 3 seconds after collecting a speed coin.
+- Players' score increases by 5 after collecting a bonus coin.
 
-#### Evil Coins
+#### 🟢 Power Coins
 
-- Players' score decreases by 10 after collecting an evil coin.
+- Players' speed is increased for 3 seconds after collecting a speed coin.
+
+#### 🔴 Evil Coins
+
+- Players' score decreases by 5 after collecting an evil coin.
 - Evil coins turn from yellow (like normal coins) to red only when any player is close by.
 
-### Pause
+### ⏯️ Pause
 
 - Users can pause the game by pressing `ESC`.
 - The game can be unpaused only by the user who paused the game.
@@ -93,7 +96,7 @@ Ngrok could be used to tunnel traffic into the server and exposes an URL to play
 
 ![Pause screen ](docs/pause.png)
 
-### Game End
+### ⏹️ Game End
 
 - Game results are announced when time is up.
 - Only the host can restart game.
