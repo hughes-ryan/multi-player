@@ -231,14 +231,23 @@ io.on('connection', (socket) => {
       return;
     }
 
-    if (lobbySession.resume(playerId)) {
-      lobbySession.startTimer(() => onGameEnd(lobbyId));
-      io.to(lobbyId).emit('game:resumed', lobbySession.getGameState().endTime!);
-      console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
-    } else
-      console.log(
-        `Player ${playerId.substring(0, 3)} failed to unpause the game`,
-      );
+    io.to(lobbyId).emit(
+      'game:announce',
+      `${lobbySession.getPausedBy().playerName} unpaused! Game resuming in 3... 2... 1...`,
+    );
+    setTimeout(() => {
+      if (lobbySession.resume(playerId)) {
+        lobbySession.startTimer(() => onGameEnd(lobbyId));
+        io.to(lobbyId).emit(
+          'game:resumed',
+          lobbySession.getGameState().endTime!,
+        );
+        console.log(`Player ${playerId.substring(0, 3)} unpaused the game`);
+      } else
+        console.log(
+          `Player ${playerId.substring(0, 3)} failed to unpause the game`,
+        );
+    }, 3000);
   });
 
   socket.on('game:input', (keyState: KeyState) => {
