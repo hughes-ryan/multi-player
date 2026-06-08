@@ -1,6 +1,6 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
-import path from 'path';
+import path from 'node:path';
 import { createServer } from 'node:http';
 import { Server, Socket } from 'socket.io';
 import { LobbySession } from './LobbySession';
