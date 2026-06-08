@@ -85,6 +85,7 @@ export function createCoinElements(coins: Coin[]) {
     coinElement.setAttribute('id', coin.id);
     coinElement.classList.add('coin');
     if (coin.type === 'power') coinElement.classList.add('power-coin');
+    if (coin.type === 'bonus') coinElement.classList.add('bonus-coin');
     coinElement.style.height = `${coin.size}px`;
     coinElement.style.width = `${coin.size}px`;
     coinElement.style.transform = `translate(${coin.coordinates.x - coin.size / 2}px, ${coin.coordinates.y - coin.size / 2}px)`;

@@ -67,11 +67,15 @@ body {
 }
 
 .power-coin {
-  background-color: darkgreen;
+  background-color: #9ef01a;
+}
+
+.bonus-coin {
+  background-color: #48cae4;
 }
 
 .evil-coin {
-  background-color: darkred;
+  background-color: #ef233c;
 }
 
 #score-container span {

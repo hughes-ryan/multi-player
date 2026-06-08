@@ -1,17 +1,28 @@
 // Player
-export const PLAYER_SPEED = 350;
+export const PLAYER_BASE_SPEED = 350;
+export const PLAYER_BOOSTED_SPEED = 500;
 export const MAX_PLAYERS = 4;
 export const PLAYER_SIZE = 50;
 
-// Coins
+// Coin Generation
 export const MAX_COIN_GENERATION_ATTEMPTS = 10;
 export const COIN_SIZE = 26;
-export const NORMAL_COIN_NUMBER = 15;
-export const POWER_COIN_NUMBER = 10;
-export const EVIL_COIN_NUMBER = 10;
-export const POWER_COIN_DURATION = 3000;
 export const SPAWN_BUFFER = 20;
-export const EVIL_COIN_BUFFER = 50;
+
+// Coin Types & Values
+// Normal
+export const NORMAL_COIN_AMOUNT = 10;
+export const NORMAL_COIN_VALUE = 1;
+// Power
+export const POWER_COIN_AMOUNT = 3;
+export const POWER_COIN_DURATION = 3000;
+// Bonus
+export const BONUS_COIN_AMOUNT = 5;
+export const BONUS_COIN_VALUE = 5;
+// Evil
+export const EVIL_COIN_AMOUNT = 5;
+export const EVIL_COIN_VALUE = -5;
+export const EVIL_COIN_DETECTION = 80;
 
 // Game
 export const BOARD_WIDTH = 1280;

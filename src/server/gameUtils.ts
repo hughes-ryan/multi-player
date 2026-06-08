@@ -1,10 +1,4 @@
-import {
-  BOARD_HEIGHT,
-  BOARD_WIDTH,
-  COIN_SIZE,
-  PLAYER_SPEED,
-  SPAWN_BUFFER,
-} from '../shared/gameConfig';
+import { BOARD_HEIGHT, BOARD_WIDTH, COIN_SIZE } from '../shared/gameConfig';
 import type {
   Coordinates,
   GameEntity,

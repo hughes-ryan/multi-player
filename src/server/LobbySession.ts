@@ -1,17 +1,23 @@
 import { randomUUID } from 'node:crypto';
 import {
-  NORMAL_COIN_NUMBER,
+  NORMAL_COIN_AMOUNT,
   COIN_SIZE,
   GAME_DURATION,
   MAX_COIN_GENERATION_ATTEMPTS,
   PLAYER_SIZE,
-  PLAYER_SPEED,
+  PLAYER_BASE_SPEED,
   TICK_RATE,
-  POWER_COIN_NUMBER,
+  POWER_COIN_AMOUNT,
   POWER_COIN_DURATION,
-  EVIL_COIN_NUMBER,
+  EVIL_COIN_AMOUNT,
   SPAWN_BUFFER,
-  EVIL_COIN_BUFFER,
+  EVIL_COIN_DETECTION,
+  EVIL_COIN_VALUE,
+  BONUS_COIN_VALUE,
+  BONUS_COIN_AMOUNT,
+  PLAYER_BOOSTED_SPEED,
+  MAX_PLAYERS,
+  NORMAL_COIN_VALUE,
 } from '../shared/gameConfig';
 import type {
   Coin,
@@ -33,6 +39,8 @@ import {
   keepWithinBounds,
   playerSpawnPositions,
 } from './gameUtils';
+
+type CoinSpec = { type: CoinType; count: number };
 
 export class LobbySession {
   private lobbyId: string = '';
@@ -80,7 +88,7 @@ export class LobbySession {
   }
 
   addPlayer(playerId: string): void {
-    if (this.players.size >= 4)
+    if (this.players.size >= MAX_PLAYERS)
       throw new Error('Cannot add more than 4 players.');
     if (this.players.has(playerId)) return;
     const playerNumber = this.availablePlayerNumbers.values().next().value!;
@@ -140,15 +148,16 @@ export class LobbySession {
   }
 
   createCoins(): void {
-    for (let i = 0; i < NORMAL_COIN_NUMBER; i++) {
-      this.createCoin('normal');
-    }
-    for (let i = 0; i < POWER_COIN_NUMBER; i++) {
-      this.createCoin('power');
-    }
-
-    for (let i = 0; i < EVIL_COIN_NUMBER; i++) {
-      this.createCoin('evil');
+    const coins: CoinSpec[] = [
+      { type: 'normal', count: NORMAL_COIN_AMOUNT },
+      { type: 'power', count: POWER_COIN_AMOUNT },
+      { type: 'bonus', count: BONUS_COIN_AMOUNT },
+      { type: 'evil', count: EVIL_COIN_AMOUNT },
+    ];
+    for (const { type, count } of coins) {
+      for (let i = 0; i < count; i++) {
+        this.createCoin(type);
+      }
     }
   }
 
@@ -208,7 +217,7 @@ export class LobbySession {
       const { dx, dy } = getDeltaMovement(
         player.input,
         deltaTime,
-        isBoosted ? PLAYER_SPEED * 2 : PLAYER_SPEED,
+        isBoosted ? PLAYER_BOOSTED_SPEED : PLAYER_BASE_SPEED,
       );
       player.coordinates.x += dx;
       player.coordinates.y += dy;
@@ -224,12 +233,19 @@ export class LobbySession {
         const playerHitBox: HitBox = getEntityHitBox(player);
         const coinHitBox: HitBox = getEntityHitBox(coin);
         if (checkAABBCollision(playerHitBox, coinHitBox)) {
-          if (coin.type === 'evil') {
-            player.score -= 10;
-          } else {
-            player.score++;
-            if (coin.type === 'power')
+          switch (coin.type) {
+            case 'bonus':
+              player.score += BONUS_COIN_VALUE;
+              break;
+            case 'evil':
+              player.score += EVIL_COIN_VALUE;
+              break;
+            case 'power':
               player.speedBoostEndTime = Date.now() + POWER_COIN_DURATION;
+              break;
+            default:
+              player.score += NORMAL_COIN_VALUE;
+              break;
           }
           coinCollected = true;
           if (this.respawnCoin(coin)) coinsToKeep.push(coin);
@@ -250,7 +266,7 @@ export class LobbySession {
         const coinHitBox: HitBox = getEntityHitBox(evilCoin);
         const expandedCoinHitBox: HitBox = expandHitBox(
           coinHitBox,
-          EVIL_COIN_BUFFER,
+          EVIL_COIN_DETECTION,
         );
         if (checkAABBCollision(playerHitBox, expandedCoinHitBox)) {
           anyPlayerClose = true;
