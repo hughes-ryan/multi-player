@@ -15,7 +15,7 @@ export function mount(
   container.innerHTML = `
     <section id="home">
       <div class="panel">
-        <h1>The Coin Game</h1>
+        <h1>COIN🪙RUSH</h1>
         <div class="actions">
           <button id="create-lobby-btn" class="btn-primary">Create Lobby</button>
           <div>

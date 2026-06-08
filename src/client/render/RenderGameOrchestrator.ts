@@ -31,7 +31,6 @@ export class RenderOrchestrator {
     const { players, coins, endTime } = gameState;
     if (endTime) {
       this.currentEndTime = endTime;
-      initTimer(this.currentEndTime);
     }
     createPlayerElements(players);
     createCoinElements(coins);

@@ -72,6 +72,7 @@ export type PausedPlayer = {
 export type GameRejoinResponse = {
   success: boolean;
   gameState?: GameState | undefined;
+  pausedBy?: PausedPlayer | null;
 };
 
 // --- Socket Event Types ---
