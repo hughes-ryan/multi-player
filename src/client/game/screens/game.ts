@@ -3,8 +3,6 @@ import type {
   KeyState,
   GameRejoinResponse,
   RouteName,
-  PlayerSnapshot,
-  Coordinates,
   PausedPlayer,
 } from '../../../shared/types';
 import './styling/game.css';
@@ -17,9 +15,9 @@ import {
   resetKeyState,
   setUpKeyboardListeners,
 } from '../systems/keyboardInput';
-import { TICK_RATE } from '../../../shared/gameConfig';
 import { mountCountdownScreen } from './overlays/mountCountdownScreen';
 import { SoundManager } from '../systems/SoundManager';
+import { startGameLoop } from '../systems/gameLoop';
 
 // Sound Manager
 const soundManager = new SoundManager({
@@ -33,13 +31,18 @@ const soundManager = new SoundManager({
 
 // Variables
 let orchestrator: RenderOrchestrator | null = null;
-let previousSnapshot: GameState | null = null;
-let currentSnapshot: GameState | null = null;
-let lastUpdateTime: number | null = null;
-let animationFrameId: number;
-let thisPlayersScore = 0;
+let currentScore = 0;
 let gameStartCountdownInterval: NodeJS.Timeout | null = null;
-let cleanUpKeyboardListeners: () => void;
+let cleanupKeyboardListeners: () => void;
+let cleanupGameLoop: (() => void) | null = null;
+const gameState = {
+  currentSnapshot: null as GameState | null,
+  previousSnapshot: null as GameState | null,
+  lastUpdateTime: null as number | null,
+};
+const getCurrentSnapshot = () => gameState.currentSnapshot;
+const getPreviousSnapshot = () => gameState.previousSnapshot;
+const getLastUpdateTime = () => gameState.lastUpdateTime;
 let keyState: KeyState = {
   w: false,
   a: false,
@@ -67,7 +70,7 @@ export function mount(
   orchestrator = new RenderOrchestrator();
   orchestrator.mount();
 
-  cleanUpKeyboardListeners = setUpKeyboardListeners(
+  cleanupKeyboardListeners = setUpKeyboardListeners(
     keyState,
     () => isGameOver,
     () => isGamePaused,
@@ -90,12 +93,9 @@ export function mount(
     navigate('Game');
   });
 
-  socket.on('game:started', (gameState: GameState) => {
+  socket.on('game:started', (incomingGameState: GameState) => {
     localStorage.setItem('inGame', 'true');
-    orchestrator?.onStartOrRejoin(gameState);
-    currentSnapshot = gameState;
-    previousSnapshot = gameState;
-    animationFrameId = requestAnimationFrame(gameLoop);
+    onStartRejoin(incomingGameState);
     isGameOver = false;
     keyState = resetKeyState();
     if (overlay) {
@@ -110,13 +110,14 @@ export function mount(
 
   socket.on(
     'game:rejoined',
-    ({ success, gameState, pausedBy }: GameRejoinResponse) => {
+    ({
+      success,
+      gameState: incomingGameState,
+      pausedBy,
+    }: GameRejoinResponse) => {
       if (success) {
-        if (gameState) {
-          orchestrator?.onStartOrRejoin(gameState);
-          currentSnapshot = gameState;
-          previousSnapshot = gameState;
-          animationFrameId = requestAnimationFrame(gameLoop);
+        if (incomingGameState) {
+          onStartRejoin(incomingGameState);
           if (pausedBy) {
             if (overlay) mountPauseScreen(overlay, navigate, pausedBy);
             orchestrator?.onPause();
@@ -132,15 +133,15 @@ export function mount(
     },
   );
 
-  socket.on('game:update', (gameState: GameState) => {
-    currentSnapshot = previousSnapshot;
-    previousSnapshot = gameState;
-    lastUpdateTime = Date.now();
+  socket.on('game:update', (incomingGameState: GameState) => {
+    gameState.previousSnapshot = gameState.currentSnapshot;
+    gameState.currentSnapshot = incomingGameState;
+    gameState.lastUpdateTime = Date.now();
 
-    for (const player of gameState.players.values()) {
+    for (const player of incomingGameState.players.values()) {
       if (playerId === player.id) {
-        if (thisPlayersScore !== player.score) {
-          thisPlayersScore = player.score;
+        if (currentScore !== player.score) {
+          currentScore = player.score;
           soundManager.play('coinPickup');
         }
       }
@@ -164,17 +165,17 @@ export function mount(
     soundManager.play('gameUnpaused');
   });
 
-  socket.on('game:ended', (gameState) => {
+  socket.on('game:ended', (incomingGameState) => {
     localStorage.removeItem('inGame');
     console.log('Game Ended!');
-    currentSnapshot = null;
-    previousSnapshot = null;
+    gameState.currentSnapshot = null;
+    gameState.previousSnapshot = null;
     isGameOver = true;
-    cancelAnimationFrame(animationFrameId);
-    if (isGameOver && overlay && gameState)
-      mountEndScreen(overlay, navigate, gameState);
+    if (cleanupGameLoop) cleanupGameLoop();
+    cleanupGameLoop = null;
+    if (isGameOver && overlay && incomingGameState)
+      mountEndScreen(overlay, navigate, incomingGameState);
     soundManager.play('gameEnd');
-    thisPlayersScore = 0;
   });
 
   socket.on('lobby:deleted', () => {
@@ -199,63 +200,22 @@ export function unmount() {
   socket.off('game:resumed');
   socket.off('game:launch');
   socket.off('lobby:deleted');
-  cleanUpKeyboardListeners();
+  cleanupKeyboardListeners();
   orchestrator?.unmount();
   isGamePaused = false;
-  cancelAnimationFrame(animationFrameId);
 }
 
-function gameLoop(): void {
-  if (currentSnapshot && previousSnapshot && lastUpdateTime) {
-    const alpha = Math.min(
-      (Date.now() - lastUpdateTime) / (1000 / TICK_RATE),
-      1,
+function onStartRejoin(incomingGameState: GameState) {
+  orchestrator?.onStartOrRejoin(incomingGameState);
+  gameState.currentSnapshot = incomingGameState;
+  gameState.previousSnapshot = incomingGameState;
+  gameState.lastUpdateTime = Date.now();
+  if (orchestrator) {
+    cleanupGameLoop = startGameLoop(
+      orchestrator,
+      () => getCurrentSnapshot(),
+      () => getPreviousSnapshot(),
+      () => getLastUpdateTime(),
     );
-    const interpolatedPlayers = interpolatePlayers(
-      currentSnapshot.players,
-      previousSnapshot.players,
-      alpha,
-    );
-    orchestrator?.onUpdate({
-      ...previousSnapshot,
-      players: interpolatedPlayers,
-    });
   }
-  animationFrameId = requestAnimationFrame(gameLoop);
-}
-
-function interpolatePlayers(
-  previousPlayers: PlayerSnapshot[],
-  currentPlayers: PlayerSnapshot[],
-  alpha: number,
-): PlayerSnapshot[] {
-  // creating a map of players in last snapshot for efficient look-up
-  const previousPlayersMap = new Map<string, PlayerSnapshot>();
-  for (const player of previousPlayers) {
-    previousPlayersMap.set(player.id, player);
-  }
-
-  const interpolatedPlayers: PlayerSnapshot[] = [];
-  for (const currentPlayer of currentPlayers) {
-    const previousPlayer: PlayerSnapshot | undefined = previousPlayersMap.get(
-      currentPlayer.id,
-    );
-    if (!previousPlayer) {
-      interpolatedPlayers.push(currentPlayer);
-      continue;
-    }
-    const interpolatedCoordinates: Coordinates = {
-      x:
-        previousPlayer.coordinates.x +
-        (currentPlayer.coordinates.x - previousPlayer.coordinates.x) * alpha,
-      y:
-        previousPlayer.coordinates.y +
-        (currentPlayer.coordinates.y - previousPlayer.coordinates.y) * alpha,
-    };
-    interpolatedPlayers.push({
-      ...currentPlayer,
-      coordinates: interpolatedCoordinates,
-    });
-  }
-  return interpolatedPlayers;
 }
