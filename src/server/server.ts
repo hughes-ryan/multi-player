@@ -39,7 +39,7 @@ io.on('connection', (socket) => {
 
   socket.on('lobby:create', () => {
     const lobbySession = new LobbySession();
-    const lobbyId = lobbySession.initSession(playerId);
+    const lobbyId = lobbySession.initLobby(playerId);
     sessions.set(lobbyId, lobbySession);
 
     socket.join(lobbyId);
@@ -137,11 +137,10 @@ io.on('connection', (socket) => {
     } else {
       // Resume game if the player who paused left the game
       const playerName = lobbySession.getPlayerName(playerId);
-      if (inGame && lobbySession.getPausedBy().playerId === playerId) {
+      if (inGame && lobbySession.getPausedBy()!.playerId === playerId) {
         notifyPlayers(lobbyId, `${playerName} left. Game resuming`);
         setTimeout(() => {
-          lobbySession.resume(playerId);
-          lobbySession.startTimer(() => onGameEnd(lobbyId));
+          lobbySession.resume(playerId, () => onGameEnd(lobbyId));
           io.to(lobbyId).emit('game:resumed', gameState.endTime!);
         }, 3000);
         console.log(`Resume: player who started the pause left`);
@@ -214,7 +213,7 @@ io.on('connection', (socket) => {
 
     if (lobbySession.pause(playerId)) {
       console.log(`Player ${playerId.substring(0, 3)} paused the game`);
-      io.to(lobbyId).emit('game:paused', lobbySession.getPausedBy());
+      io.to(lobbyId).emit('game:paused', lobbySession.getPausedBy()!);
     } else
       console.log(
         `Player ${playerId.substring(0, 3)} failed to pause the game`,
@@ -237,11 +236,10 @@ io.on('connection', (socket) => {
     }
     io.to(lobbyId).emit(
       'game:announce',
-      `${lobbySession.getPausedBy().playerName} unpaused! Game resuming in 3... 2... 1...`,
+      `${lobbySession.getPausedBy()!.playerName} unpaused! Game resuming in 3... 2... 1...`,
     );
     setTimeout(() => {
-      if (lobbySession.resume(playerId)) {
-        lobbySession.startTimer(() => onGameEnd(lobbyId));
+      if (lobbySession.resume(playerId, () => onGameEnd(lobbyId))) {
         io.to(lobbyId).emit(
           'game:resumed',
           lobbySession.getGameState().endTime!,
