@@ -5,26 +5,17 @@ import {
   GAME_DURATION,
   MAX_COIN_GENERATION_ATTEMPTS,
   PLAYER_SIZE,
-  PLAYER_BASE_SPEED,
   TICK_RATE,
   POWER_COIN_AMOUNT,
-  POWER_COIN_DURATION,
   EVIL_COIN_AMOUNT,
-  SPAWN_BUFFER,
-  EVIL_COIN_DETECTION,
-  EVIL_COIN_VALUE,
-  BONUS_COIN_VALUE,
   BONUS_COIN_AMOUNT,
-  PLAYER_BOOSTED_SPEED,
   MAX_PLAYERS,
-  NORMAL_COIN_VALUE,
   PLAYER_NUMBERS,
   MAX_PLAYER_NAME_LENGTH,
 } from '../shared/gameConfig';
 import type {
   Coin,
   CoinType,
-  GameEntity,
   GameState,
   HitBox,
   KeyState,
@@ -32,15 +23,19 @@ import type {
   PausedPlayer,
   Player,
 } from '../shared/types';
+import { checkAABBCollision, getEntityHitBox } from './utils/hitBoxUtils';
 import {
-  checkAABBCollision,
-  expandHitBox,
-  generateCoinCoordinates,
-  getDeltaMovement,
-  getEntityHitBox,
-  keepWithinBounds,
   playerSpawnPositions,
-} from './gameUtils';
+  resetPlayerInput,
+  updatePlayerPosition,
+} from './utils/playerUtils';
+import {
+  detectEvilCoinProximity,
+  generateCoinCoordinates,
+  handleCoinCollection,
+  isFreePosition,
+  respawnCoin,
+} from './utils/coinUtils';
 
 type CoinSpec = { type: CoinType; count: number };
 
@@ -63,8 +58,7 @@ export class LobbySession {
   private endGameTimeout: NodeJS.Timeout | undefined;
   private inGame: boolean = false;
 
-  // Initialisation
-
+  // --- Initialisation ---
   initLobby(playerId: string): string {
     this.addHost(playerId);
     this.lobbyId = randomUUID();
@@ -82,13 +76,31 @@ export class LobbySession {
     this.inGame = true;
   }
 
+  startGameLoop(onTick: (state: GameState, roomId: string) => void): void {
+    let lastTick = Date.now();
+    const tick = () => {
+      if (this.isPaused) {
+        this.gameLoopId = setTimeout(tick, 1000 / TICK_RATE);
+        return;
+      }
+      const currentTick = Date.now();
+      const deltaTime = (currentTick - lastTick) / 1000;
+      lastTick = currentTick;
+      const players = Array.from(this.players.values());
+      const evilCoins = this.coins.filter((coin) => coin.type === 'evil');
+      updatePlayerPosition(deltaTime, players);
+      detectEvilCoinProximity(evilCoins, players);
+      this.handleCoinCollision();
+      onTick(this.getGameState(), this.lobbyId);
+      this.gameLoopId = setTimeout(tick, 1000 / TICK_RATE);
+    };
+    this.gameLoopId = setTimeout(tick, 1000 / TICK_RATE);
+  }
+
+  // --- Player Logic ----
   addHost(playerId: string): void {
     this.hostId = playerId;
     this.addPlayer(playerId);
-  }
-
-  getPausedBy(): PausedPlayer | null {
-    return this.pausedBy;
   }
 
   addPlayer(playerId: string): void {
@@ -120,6 +132,15 @@ export class LobbySession {
     this.players.delete(playerId);
   }
 
+  rejoinPlayer(playerId: string): boolean {
+    if (this.players.has(playerId)) {
+      const player = this.players.get(playerId);
+      if (player) resetPlayerInput(player);
+      return true;
+    }
+    return false;
+  }
+
   getPlayers(): Map<string, Player> {
     return this.players;
   }
@@ -146,14 +167,17 @@ export class LobbySession {
     player.name = newName;
   }
 
-  rejoinPlayer(playerId: string): boolean {
-    if (this.players.has(playerId)) {
-      this.resetPlayerInput(playerId);
-      return true;
-    }
-    return false;
+  getPausedBy(): PausedPlayer | null {
+    return this.pausedBy;
   }
 
+  updatePlayerInput(playerId: string, keyState: KeyState): void {
+    const player = this.players.get(playerId);
+    if (!player) return;
+    player.input = keyState;
+  }
+
+  // --- Coin Logic ---
   createCoins(): void {
     const coins: CoinSpec[] = [
       { type: 'normal', count: NORMAL_COIN_AMOUNT },
@@ -180,7 +204,13 @@ export class LobbySession {
         isEvil: type === 'evil' ? false : null,
       };
       attempts++;
-      if (this.isFreePosition(coin)) {
+      if (
+        isFreePosition(
+          coin,
+          Array.from(this.coins.values()),
+          Array.from(this.players.values()),
+        )
+      ) {
         this.coins.push(coin);
         this.lastCoinId++;
         break;
@@ -188,57 +218,6 @@ export class LobbySession {
     }
   }
 
-  startGameLoop(onTick: (state: GameState, roomId: string) => void): void {
-    let lastTick = Date.now();
-    const tick = () => {
-      if (this.isPaused) {
-        this.gameLoopId = setTimeout(tick, 1000 / TICK_RATE);
-        return;
-      }
-      const currentTick = Date.now();
-      const deltaTime = (currentTick - lastTick) / 1000;
-      lastTick = currentTick;
-      this.updatePlayerPosition(deltaTime);
-      this.detectEvilCoinProximity();
-      this.handleCoinCollision();
-      onTick(this.getGameState(), this.lobbyId);
-      this.gameLoopId = setTimeout(tick, 1000 / TICK_RATE);
-    };
-    this.gameLoopId = setTimeout(tick, 1000 / TICK_RATE);
-  }
-
-  // Game loop / Update
-
-  updatePlayerInput(playerId: string, keyState: KeyState): void {
-    const player = this.players.get(playerId);
-    if (!player) return;
-    player.input = keyState;
-  }
-
-  private resetPlayerInput(playerId: string): void {
-    const keyState: KeyState = { w: false, a: false, s: false, d: false };
-    this.updatePlayerInput(playerId, keyState);
-  }
-
-  private updatePlayerPosition(deltaTime: number): void {
-    const players = Array.from(this.players.values());
-    const clampedDeltaTime = Math.min(deltaTime, 0.1);
-    for (const player of players) {
-      const isBoosted =
-        player.speedBoostEndTime !== null &&
-        player.speedBoostEndTime > Date.now();
-      const { dx, dy } = getDeltaMovement(
-        player.input,
-        clampedDeltaTime,
-        isBoosted ? PLAYER_BOOSTED_SPEED : PLAYER_BASE_SPEED,
-      );
-      player.coordinates.x += dx;
-      player.coordinates.y += dy;
-      keepWithinBounds(player);
-    }
-  }
-
-  // Coin Logic
   private handleCoinCollision(): void {
     const players = Array.from(this.players.values());
     this.coins = this.coins.filter((coin) => {
@@ -246,87 +225,15 @@ export class LobbySession {
         const playerHitBox: HitBox = getEntityHitBox(player);
         const coinHitBox: HitBox = getEntityHitBox(coin);
         if (checkAABBCollision(playerHitBox, coinHitBox)) {
-          this.handleCoinCollection(coin, player);
-          return this.respawnCoin(coin);
+          handleCoinCollection(coin, player);
+          return respawnCoin(coin, Array.from(this.coins.values()), players);
         }
       }
       return true;
     });
   }
 
-  private handleCoinCollection(coin: Coin, player: Player): void {
-    switch (coin.type) {
-      case 'bonus':
-        player.score += BONUS_COIN_VALUE;
-        break;
-      case 'evil':
-        player.score += EVIL_COIN_VALUE;
-        break;
-      case 'power':
-        player.speedBoostEndTime = Date.now() + POWER_COIN_DURATION;
-        break;
-      default:
-        player.score += NORMAL_COIN_VALUE;
-        break;
-    }
-  }
-
-  private detectEvilCoinProximity(): void {
-    const evilCoins = this.coins.filter((coin) => coin.type === 'evil');
-    const players = Array.from(this.players.values());
-    for (const evilCoin of evilCoins) {
-      const coinHitBox: HitBox = getEntityHitBox(evilCoin);
-      const expandedCoinHitBox: HitBox = expandHitBox(
-        coinHitBox,
-        EVIL_COIN_DETECTION,
-      );
-      evilCoin.isEvil = players.some((player) => {
-        const playerHitBox: HitBox = getEntityHitBox(player);
-        return checkAABBCollision(playerHitBox, expandedCoinHitBox);
-      });
-    }
-  }
-
-  private respawnCoin(coin: Coin): boolean {
-    let attempts = 0;
-    while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
-      coin.coordinates = generateCoinCoordinates();
-      if (this.isFreePosition(coin)) {
-        return true;
-      }
-      attempts++;
-    }
-    return false;
-  }
-
-  private isFreePosition(entity: GameEntity): boolean {
-    return this.handleIsFreePosition(entity);
-  }
-
-  private handleIsFreePosition(entity: GameEntity): boolean {
-    const entityHitBox = getEntityHitBox(entity);
-    const expandedHitBox: HitBox = expandHitBox(entityHitBox, SPAWN_BUFFER);
-    const players = Array.from(this.players.values());
-    const coins = Array.from(this.coins.values());
-    for (const player of players) {
-      const playerHitBox: HitBox = getEntityHitBox(player);
-      const expandedPlayerHitBox: HitBox = expandHitBox(
-        playerHitBox,
-        SPAWN_BUFFER,
-      );
-      if (checkAABBCollision(expandedHitBox, expandedPlayerHitBox))
-        return false;
-    }
-    for (const coin of coins) {
-      if (entity === coin) continue;
-      const coinHitBox: HitBox = getEntityHitBox(coin);
-      const expandedCoinHitBox: HitBox = expandHitBox(coinHitBox, SPAWN_BUFFER);
-      if (checkAABBCollision(expandedHitBox, expandedCoinHitBox)) return false;
-    }
-    return true;
-  }
-
-  // State
+  // --- Lobby & Game State ---
   getLobbyState(): LobbyState {
     return {
       lobbyId: this.lobbyId,
@@ -356,12 +263,12 @@ export class LobbySession {
     };
   }
 
-  // Time
-
+  // --- Game Time ---
   pause(playerId: string): boolean {
     if (this.isPaused) return false;
-    for (const player of this.players.keys()) {
-      this.resetPlayerInput(player);
+    const players = Array.from(this.players.values());
+    for (const player of players) {
+      resetPlayerInput(player);
     }
     this.isPaused = true;
     this.pausedAt = Date.now();
@@ -398,8 +305,7 @@ export class LobbySession {
     this.endTime = now + GAME_DURATION;
   }
 
-  // Cleanup
-
+  // --- Cleanup ---
   stopGameLoop(): void {
     if (this.gameLoopId) {
       clearInterval(this.gameLoopId);
