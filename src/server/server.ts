@@ -229,7 +229,11 @@ io.on('connection', (socket) => {
       console.error('Resume failed: lobby session not found');
       return;
     }
-
+    if (lobbySession.getPausedBy().playerId !== playerId) {
+      socket.emit('game:announce', 'You did not pause the game.');
+      console.error('Resume failed: this player did not pause the game');
+      return;
+    }
     io.to(lobbyId).emit(
       'game:announce',
       `${lobbySession.getPausedBy()!.playerName} unpaused! Game resuming in 3... 2... 1...`,
