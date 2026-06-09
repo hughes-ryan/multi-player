@@ -1,9 +1,10 @@
 // Player
 export const PLAYER_BASE_SPEED = 350;
 export const PLAYER_BOOSTED_SPEED = 500;
-export const MAX_PLAYERS = 4;
 export const PLAYER_SIZE = 50;
-
+export const MAX_PLAYER_NAME_LENGTH = 10;
+export const MAX_PLAYERS = 4;
+export const PLAYER_NUMBERS = [1, 2, 3, 4] as const;
 // Coin Generation
 export const MAX_COIN_GENERATION_ATTEMPTS = 10;
 export const COIN_SIZE = 26;
