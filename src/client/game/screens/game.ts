@@ -1,7 +1,6 @@
 import type {
   GameState,
   KeyState,
-  MovementKeys,
   GameRejoinResponse,
   RouteName,
   PlayerSnapshot,
@@ -11,11 +10,13 @@ import type {
 import './styling/game.css';
 import './styling/overlayScreens.css';
 import socket, { playerId } from '../../network/socketClient';
-import { pauseOrResumeGame } from '../systems/pauseOrResumeGame';
 import { mountEndScreen } from './overlays/mountEndScreen';
 import { mountPauseScreen } from './overlays/mountPauseScreen';
 import { RenderOrchestrator } from '../../render/RenderGameOrchestrator';
-import { resetKeyState } from '../systems/keyboardInput';
+import {
+  resetKeyState,
+  setUpKeyboardListeners,
+} from '../systems/keyboardInput';
 import { TICK_RATE } from '../../../shared/gameConfig';
 import { mountCountdownScreen } from './overlays/mountCountdownScreen';
 import { SoundManager } from '../systems/SoundManager';
@@ -38,7 +39,7 @@ let lastUpdateTime: number | null = null;
 let animationFrameId: number;
 let thisPlayersScore = 0;
 let gameStartCountdownInterval: NodeJS.Timeout | null = null;
-
+let cleanUpKeyboardListeners: () => void;
 let keyState: KeyState = {
   w: false,
   a: false,
@@ -46,8 +47,7 @@ let keyState: KeyState = {
   d: false,
 };
 
-let thisPlayerPaused: boolean = false;
-let gameIsPaused: boolean = false;
+let isGamePaused: boolean = false;
 let isGameOver: boolean;
 
 export function mount(
@@ -66,6 +66,12 @@ export function mount(
 
   orchestrator = new RenderOrchestrator();
   orchestrator.mount();
+
+  cleanUpKeyboardListeners = setUpKeyboardListeners(
+    keyState,
+    () => isGameOver,
+    () => isGamePaused,
+  );
 
   const overlay = container.querySelector<HTMLElement>('#screen-overlay');
   if (overlay && !localStorage.getItem('inGame'))
@@ -112,10 +118,9 @@ export function mount(
           previousSnapshot = gameState;
           animationFrameId = requestAnimationFrame(gameLoop);
           if (pausedBy) {
-            if (pausedBy.playerId === playerId) thisPlayerPaused = true;
             if (overlay) mountPauseScreen(overlay, navigate, pausedBy);
             orchestrator?.onPause();
-            gameIsPaused = true;
+            isGamePaused = true;
           }
         }
         isGameOver = false;
@@ -146,7 +151,7 @@ export function mount(
     keyState = resetKeyState();
     if (overlay) mountPauseScreen(overlay, navigate, pausedBy);
     orchestrator?.onPause();
-    gameIsPaused = true;
+    isGamePaused = true;
     console.log(`Game paused by ${pausedBy.playerName}`);
     soundManager.play('gamePaused');
   });
@@ -154,7 +159,7 @@ export function mount(
   socket.on('game:resumed', (endTime: number) => {
     if (overlay) overlay.innerHTML = '';
     orchestrator?.onResume(endTime);
-    gameIsPaused = false;
+    isGamePaused = false;
     console.log('Game resumed');
     soundManager.play('gameUnpaused');
   });
@@ -183,8 +188,6 @@ export function mount(
     orchestrator?.onAnnouncement(message);
     soundManager.play('notification');
   });
-
-  addKeyboardListeners();
 }
 
 export function unmount() {
@@ -196,53 +199,10 @@ export function unmount() {
   socket.off('game:resumed');
   socket.off('game:launch');
   socket.off('lobby:deleted');
-  removeKeyboardListeners();
+  cleanUpKeyboardListeners();
   orchestrator?.unmount();
-  gameIsPaused = false;
+  isGamePaused = false;
   cancelAnimationFrame(animationFrameId);
-}
-
-// TODO move below listener functions and logic to keyboardInput.ts
-
-function addKeyboardListeners(): void {
-  globalThis.addEventListener('keydown', handleKeyDown);
-  globalThis.addEventListener('keyup', handleKeyUp);
-}
-
-function removeKeyboardListeners(): void {
-  globalThis.removeEventListener('keydown', handleKeyDown);
-  globalThis.removeEventListener('keyup', handleKeyUp);
-}
-
-function handleKeyDown(e: KeyboardEvent): void {
-  if (isGameOver) return;
-  // Pause/Resume
-  if (e.key === 'Escape') {
-    if (gameIsPaused && !thisPlayerPaused) return;
-    thisPlayerPaused = true;
-    pauseOrResumeGame(gameIsPaused);
-    console.log(
-      gameIsPaused ? 'Game resume requested' : 'Game pause requested',
-    );
-  }
-  // Start Movement
-  const key = e.key.toLowerCase() as MovementKeys;
-  if (key in keyState) {
-    if (gameIsPaused) return;
-    keyState[key] = true;
-    socket.emit('game:input', keyState);
-  }
-}
-
-function handleKeyUp(e: KeyboardEvent): void {
-  if (isGameOver) return;
-  // Stop Movement
-  const key = e.key.toLowerCase() as MovementKeys;
-  if (key in keyState) {
-    if (gameIsPaused) return;
-    keyState[key] = false;
-    socket.emit('game:input', keyState);
-  }
 }
 
 function gameLoop(): void {
