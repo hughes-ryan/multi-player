@@ -192,7 +192,7 @@ export class LobbySession {
     }
   }
 
-  createCoin(type: CoinType): void {
+  private createCoin(type: CoinType): void {
     let coin: Coin;
     let attempts = 0;
     while (attempts < MAX_COIN_GENERATION_ATTEMPTS) {
