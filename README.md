@@ -20,13 +20,20 @@ A fun interactive coin collection web game for 2 to 4 players
 
 ### Cloning the repository
 
-`git clone https://gitea.kood.tech/ryanhughes/multi-player.git`
-`cd multi-player`
+```bash
+git clone https://gitea.kood.tech/ryanhughes/multi-player.git 
+cd multi-player
+```
+
+### Installation
+```bash
+npm install
+```
 
 ### Running in Development Mode
 
-Frontend: `npm run dev` (served at `http://localhost:5173`)  
-Backend: `npm run server` (served at `http://localhost:3000`)
+Frontend: `npm run dev` at project root (served at `http://localhost:5173`)  
+Backend: `npm run server` at project root (served at `http://localhost:3000`)
 
 ### Running in Production Mode
 
@@ -34,7 +41,7 @@ Backend: `npm run server` (served at `http://localhost:3000`)
 npm run build && npm run server
 ```
 
-Frontend and backend are both served at port 3000
+Frontend and backend are both served at `http://localhost:3000`
 
 ### Setting up Ngrok
 
