@@ -140,16 +140,24 @@ io.on('connection', (socket) => {
       if (inGame && lobbySession.getPausedBy()!.playerId === playerId) {
         notifyPlayers(lobbyId, `${playerName} left. Game resuming`);
         setTimeout(() => {
-          lobbySession.resume(playerId, () => onGameEnd(lobbyId));
-          io.to(lobbyId).emit('game:resumed', gameState.endTime!);
+          if (lobbySession.resume(playerId, () => onGameEnd(lobbyId))) {
+            io.to(lobbyId).emit(
+              'game:resumed',
+              lobbySession.getGameState().endTime!,
+            );
+          }
         }, 3000);
         console.log(`Resume: player who started the pause left`);
+        lobbySession.removePlayer(playerId);
+        socket.leave(lobbyId);
+        io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
+        return;
       }
       // Remove the player and announce
       lobbySession.removePlayer(playerId);
       socket.leave(lobbyId);
       io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
-      io.to(lobbyId).emit('game:announce', `${playerName} left`);
+      notifyPlayers(lobbyId, `${playerName} left`);
     }
   });
 
@@ -229,13 +237,13 @@ io.on('connection', (socket) => {
       console.error('Resume failed: lobby session not found');
       return;
     }
-    if (lobbySession.getPausedBy().playerId !== playerId) {
+    if (lobbySession.getPausedBy()!.playerId !== playerId) {
       socket.emit('game:announce', 'You did not pause the game.');
       console.error('Resume failed: this player did not pause the game');
       return;
     }
-    io.to(lobbyId).emit(
-      'game:announce',
+    notifyPlayers(
+      lobbyId,
       `${lobbySession.getPausedBy()!.playerName} unpaused! Game resuming in 3... 2... 1...`,
     );
     setTimeout(() => {
