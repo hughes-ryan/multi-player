@@ -8,7 +8,7 @@ export function setUpKeyboardListeners(
 ) {
   const handleKeyDown = (e: KeyboardEvent) => {
     if (isGameOver()) return;
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !e.repeat) {
       if (isGamePaused()) socket.emit('game:resume');
       if (!isGamePaused()) socket.emit('game:pause');
       return;
