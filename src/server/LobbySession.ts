@@ -322,6 +322,7 @@ export class LobbySession {
     this.isPaused = false;
     this.pausedAt = null;
     this.pausedBy = null;
+    this.inGame = false;
 
     // reset player data
     for (const player of this.players.values()) {

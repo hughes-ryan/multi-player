@@ -33,7 +33,7 @@ const soundManager = new SoundManager({
 let orchestrator: RenderOrchestrator | null = null;
 let currentScore = 0;
 let gameStartCountdownInterval: NodeJS.Timeout | null = null;
-let cleanupKeyboardListeners: () => void;
+let cleanupKeyboardListeners: (() => void) | null = null;
 let cleanupGameLoop: (() => void) | null = null;
 const gameState = {
   currentSnapshot: null as GameState | null,
@@ -69,12 +69,12 @@ export function mount(
 
   orchestrator = new RenderOrchestrator();
   orchestrator.mount();
-
   cleanupKeyboardListeners = setUpKeyboardListeners(
     keyState,
     () => isGameOver,
     () => isGamePaused,
   );
+  isGameOver = false;
 
   const overlay = container.querySelector<HTMLElement>('#screen-overlay');
   if (overlay && !localStorage.getItem('inGame'))
@@ -170,9 +170,12 @@ export function mount(
     console.log('Game Ended!');
     gameState.currentSnapshot = null;
     gameState.previousSnapshot = null;
+    isGamePaused = false;
     isGameOver = true;
     if (cleanupGameLoop) cleanupGameLoop();
     cleanupGameLoop = null;
+    if (cleanupKeyboardListeners) cleanupKeyboardListeners();
+    cleanupKeyboardListeners = null;
     if (isGameOver && overlay && incomingGameState)
       mountEndScreen(overlay, navigate, incomingGameState);
     soundManager.play('gameEnd');
@@ -200,7 +203,8 @@ export function unmount() {
   socket.off('game:resumed');
   socket.off('game:launch');
   socket.off('lobby:deleted');
-  cleanupKeyboardListeners();
+  if (cleanupKeyboardListeners) cleanupKeyboardListeners();
+  cleanupKeyboardListeners = null;
   orchestrator?.unmount();
   isGamePaused = false;
 }

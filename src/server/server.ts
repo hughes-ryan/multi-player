@@ -125,20 +125,20 @@ io.on('connection', (socket) => {
     // Close lobby if host left
     if (isHost) {
       socket.leave(lobbyId);
-      notifyPlayers(lobbyId, 'Host has left the lobby. Lobby closing.');
+      notifyLobby(lobbyId, 'Host has left the lobby. Lobby closing.');
       setTimeout(() => cleanupLobby(lobbyId, lobbySession), 3000);
       console.log('Lobby closed: host left lobby');
       // Close lobby if in game and too few players
     } else if (inGame && tooFewPlayers) {
       socket.leave(lobbyId);
-      notifyPlayers(lobbyId, 'Not enough players to continue. Lobby closing.');
+      notifyLobby(lobbyId, 'Not enough players to continue. Lobby closing.');
       setTimeout(() => cleanupLobby(lobbyId, lobbySession), 3000);
       console.log('Lobby closed: not enough players to continue.');
     } else {
       // Resume game if the player who paused left the game
       const playerName = lobbySession.getPlayerName(playerId);
       if (inGame && lobbySession.getPausedBy()?.playerId === playerId) {
-        notifyPlayers(lobbyId, `${playerName} left. Game resuming`);
+        notifyLobby(lobbyId, `${playerName} left. Game resuming`);
         setTimeout(() => {
           if (lobbySession.resume(playerId, () => onGameEnd(lobbyId))) {
             io.to(lobbyId).emit(
@@ -157,7 +157,7 @@ io.on('connection', (socket) => {
       lobbySession.removePlayer(playerId);
       socket.leave(lobbyId);
       io.to(lobbyId).emit('lobby:update', lobbySession.getLobbyState());
-      notifyPlayers(lobbyId, `${playerName} left`);
+      notifyLobby(lobbyId, `${playerName} left`);
     }
   });
 
@@ -182,7 +182,7 @@ io.on('connection', (socket) => {
     setTimeout(() => {
       lobbySession.initGame(onTick, () => onGameEnd(lobbyId));
       io.to(lobbyId).emit('game:started', lobbySession.getGameState());
-      console.log('Game started!');
+      console.log('Game Started!');
     }, 4000);
   });
 
@@ -214,8 +214,13 @@ io.on('connection', (socket) => {
     const lobbySession = sessions.get(lobbyId);
 
     if (!lobbySession) {
-      socket.emit('game:announce', 'Failed to pause game');
+      notifyPlayer(socket, 'Failed to pause game');
       console.error('Pause failed: lobby session not found');
+      return;
+    }
+    if (!lobbySession.getGameState().inGame) {
+      notifyPlayer(socket, 'Cannot pause during countdown');
+      console.error('Pause failed: game has not started');
       return;
     }
 
@@ -238,22 +243,22 @@ io.on('connection', (socket) => {
     if (!lobbyId) return;
     const lobbySession = sessions.get(lobbyId);
     if (!lobbySession) {
-      socket.emit('game:announce', 'Failed to resume game');
+      notifyPlayer(socket, 'Failed to resume game');
       console.error('Resume failed: lobby session not found');
       return;
     }
     const pausedBy = lobbySession.getPausedBy();
     if (!pausedBy) {
-      socket.emit('game:announce', 'Failed to resume game');
+      notifyPlayer(socket, 'Failed to resume game');
       console.error('Resume failed: player who paused not found');
       return;
     }
     if (pausedBy.playerId !== playerId) {
-      socket.emit('game:announce', 'You did not pause the game.');
+      notifyPlayer(socket, 'You did not pause the game.');
       console.error('Resume failed: this player did not pause the game');
       return;
     }
-    notifyPlayers(
+    notifyLobby(
       lobbyId,
       `${pausedBy.playerName} unpaused! Game resuming in 3... 2... 1...`,
     );
@@ -308,7 +313,11 @@ function findLobbyId(socket: Socket): string | undefined {
   return lobbyId;
 }
 
-function notifyPlayers(lobbyId: string, message: string) {
+function notifyPlayer(socket: Socket, message: string) {
+  socket.emit('game:announce', message);
+}
+
+function notifyLobby(lobbyId: string, message: string) {
   io.to(lobbyId).emit('game:announce', message);
 }
 
